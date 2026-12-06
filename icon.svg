@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#00875A"/><stop offset="1" stop-color="#0B5C8C"/>
-    </linearGradient>
-    <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDF3F7"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <!-- กระแสน้ำด้านล่าง -->
-  <path d="M0 392c48-22 96-22 144 0s96 22 144 0 96-22 144 0 64 16 80 10V512H0z" fill="#ffffff" opacity=".14"/>
-  <path d="M0 430c48-20 96-20 144 0s96 20 144 0 96-20 144 0 64 14 80 8V512H0z" fill="#ffffff" opacity=".12"/>
-  <!-- หยดน้ำ -->
-  <path d="M256 70C256 70 128 214 128 300a128 128 0 0 0 256 0C384 214 256 70 256 70z" fill="url(#drop)"/>
-  <!-- หน้าตัดท่อระบายน้ำ (ท่อกลม + ระดับน้ำในท่อ) -->
-  <circle cx="256" cy="306" r="74" fill="none" stroke="#00744B" stroke-width="22"/>
-  <circle cx="256" cy="306" r="52" fill="#ffffff"/>
-  <path d="M204 318a52 52 0 0 0 104 0z" fill="#1E8FC6"/>
-  <path d="M210 318c12-8 24-8 36 0s24 8 36 0 18-6 26 0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00A86B"/><stop offset="1" stop-color="#1E88E5"/></linearGradient>
+<linearGradient id="drop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDF3F7"/></linearGradient>
+<linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FD3F5"/><stop offset=".5" stop-color="#2A9DDB"/><stop offset="1" stop-color="#0B5FA5"/></linearGradient>
+<clipPath id="in"><circle cx="256" cy="306" r="52"/></clipPath></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<path d="M0 392c48-22 96-22 144 0s96 22 144 0 96-22 144 0 64 16 80 10V512H0z" fill="#fff" opacity=".14"/>
+<path d="M0 430c48-20 96-20 144 0s96 20 144 0 96-20 144 0 64 14 80 8V512H0z" fill="#fff" opacity=".12"/>
+<g transform="translate(256 250) scale(.82) translate(-256 -256)">
+<path d="M256 70C256 70 128 214 128 300a128 128 0 0 0 256 0C384 214 256 70 256 70z" fill="url(#drop)"/>
+<circle cx="256" cy="306" r="74" fill="none" stroke="#00744B" stroke-width="22"/>
+<circle cx="256" cy="306" r="52" fill="#fff"/>
+<g clip-path="url(#in)">
+<path d="M196 300c10-9 20-9 30 0s20 9 30 0 20-9 30 0 20 9 30 0V370H196z" fill="url(#wt)"/>
+<path d="M196 300c10-9 20-9 30 0s20 9 30 0 20-9 30 0 20 9 30 0" fill="none" stroke="#E6F8FF" stroke-width="5" stroke-linecap="round"/>
+<path d="M210 322c8-5 16-5 24 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+<circle cx="276" cy="330" r="5" fill="#fff" opacity=".7"/><circle cx="288" cy="318" r="3.2" fill="#fff" opacity=".6"/><circle cx="242" cy="344" r="3.5" fill="#fff" opacity=".5"/>
+</g>
+<circle cx="256" cy="306" r="52" fill="none" stroke="#0B5C8C" stroke-width="2" opacity=".25"/>
+</g>
+<path d="M191.419 453.864V480.0H201.187V453.798C201.187 451.686 200.65900000000002 449.64 199.80100000000002 448.056H210.031C212.407 448.056 213.72700000000003 449.376 213.72700000000003 451.818V480.0H223.495V449.97C223.495 443.436 219.53500000000003 439.74 212.407 439.74H196.36900000000003L188.84500000000003 448.32C190.495 449.244 191.419 451.422 191.419 453.864Z M246.33100000000005 480.462H248.57500000000005L257.28700000000003 470.694V457.428L244.94500000000005 448.056H256.759L262.03900000000004 439.74H237.22300000000004L230.49100000000004 447.594V450.234C235.63900000000004 450.63 244.28500000000003 455.514 247.65100000000004 460.992V472.146C244.54900000000004 471.024 241.90900000000005 468.78 240.12700000000004 466.536L234.12100000000004 473.466C236.62900000000005 476.766 242.63500000000005 480.066 246.33100000000005 480.462Z M293.45500000000004 451.818V480.0H303.223V450.894C303.223 443.832 299.197 439.476 290.55100000000004 439.278L279.00100000000003 445.548V439.74H269.497V480.0H279.26500000000004V453.27L290.947 447.198C292.46500000000003 447.726 293.45500000000004 448.914 293.45500000000004 451.818Z M317.47900000000004 480.924 324.73900000000003 473.928 317.47900000000004 466.998 310.21900000000005 473.928Z" fill="#fff"/></svg>
