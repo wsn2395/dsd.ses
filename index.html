@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<title>อัพเดท One Sheet · กลุ่มงานวิศวกรรมท่อระบายน้ำ กองระบบท่อระบายน้ำ</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#1f3864;--ink:#1d2433;--muted:#667085;--line:#e4e7ec;--bg:#f5f6f8;--ok:#1a7f37;--okbg:#e6f4ea;--no:#b42318;--nobg:#fdecea;--accent:#c07800}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Sarabun,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px}
+  header{background:var(--navy);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+  header h1{font-size:18px;margin:0;font-weight:700;flex:1}
+  header button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:14px}
+  main{max-width:720px;margin:0 auto;padding:16px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+  .people{display:grid;grid-template-columns:1fr;gap:8px}
+  .btn-person{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;font:inherit;font-size:17px}
+  .btn-person:active{background:#eef2f7}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .card.tap{cursor:pointer}
+  .card .top{display:flex;gap:8px;align-items:flex-start}
+  .card .no{color:var(--muted);font-size:14px;min-width:28px}
+  .card .title{font-weight:600;flex:1;line-height:1.35}
+  .meta{color:var(--muted);font-size:13px;margin-top:6px}
+  .chip{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .chip.ok{color:var(--ok);background:var(--okbg)} .chip.no{color:var(--no);background:var(--nobg)}
+  .bar{height:6px;background:#eef0f3;border-radius:4px;margin-top:10px;position:relative;overflow:hidden}
+  .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--navy);border-radius:4px}
+  .bar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--accent)}
+  .pct{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
+  .summary{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+  .summary strong{font-size:20px}
+  label{display:block;font-weight:600;margin:16px 0 6px;font-size:15px}
+  label small{font-weight:400;color:var(--muted)}
+  input,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #cfd4dc;border-radius:8px;background:#fff}
+  textarea{min-height:110px;resize:vertical;line-height:1.5}
+  input:focus,textarea:focus{outline:2px solid #9db4dd;border-color:#9db4dd}
+  .row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .row2 label{margin-top:0}
+  .diff{padding:10px 12px;border-radius:8px;background:#f2f4f7;font-weight:700;text-align:center}
+  .info{font-size:14px;color:var(--muted);line-height:1.6}
+  .actions{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:16px 0 8px;display:flex;gap:10px}
+  .primary{flex:1;background:var(--navy);color:#fff;border:0;border-radius:10px;padding:14px;font:inherit;font-size:17px;font-weight:700}
+  .primary:disabled{opacity:.6}
+  .ghost{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;font:inherit}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;display:none;z-index:9;max-width:90%}
+  .err{background:var(--nobg);color:var(--no);padding:10px 12px;border-radius:8px;margin-top:12px;display:none}
+  .loading{color:var(--muted);text-align:center;padding:40px 0}
+  .search{margin-bottom:12px}
+  .who{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:6px;color:#344054}
+  .who b{font-weight:600}
+  .sec{display:flex;justify-content:space-between;align-items:center;font-weight:700;padding:10px 4px;margin:14px 0 8px;border-bottom:2px solid var(--line)}
+  .sec-mine{color:var(--navy);border-color:var(--navy)}
+  .sec-other{color:var(--muted)}
+  .sec-todo{font-size:13px;font-weight:600}
+  .card.mine{border-left:4px solid var(--navy)}
+  .dash{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:6px}
+  .dash-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+  .dash-big{font-size:26px;font-weight:700;line-height:1}
+  .dash-sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .dash-pct{font-size:30px;font-weight:700}
+  .dash-h{font-weight:700;margin:16px 0 6px;font-size:14px} .dash-h small{font-weight:400;color:var(--muted)}
+  .dash-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-top:1px solid #f0f1f3;cursor:pointer;border-radius:6px}
+  .dash-row.on{background:#eef2f9}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none} .dot.ok{background:var(--ok)} .dot.no{background:var(--no)}
+  .dash-name{flex:1} .dash-cnt{color:var(--muted);font-size:14px;min-width:40px;text-align:right}
+  .dash-left{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;min-width:54px;text-align:center}
+  .dash-left.ok{color:var(--ok);background:var(--okbg)} .dash-left.no{color:var(--no);background:var(--nobg)}
+  .chip.st{color:#7a4b00;background:#fff3d6;max-width:46%;white-space:normal;text-align:center}
+  .sec-out{color:#667085;border-color:#98a2b3;margin-top:22px}
+  .os-btn{display:block;width:100%;background:#fff;border:1px solid var(--navy);color:var(--navy);border-radius:10px;padding:12px;font:inherit;font-weight:700;margin-bottom:12px}
+  .ph-box{background:#fff;border:1px dashed #98a2b3;border-radius:10px;padding:12px}
+  .ph-prev{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .ph-prev img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+  .nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:52px;z-index:4;-webkit-overflow-scrolling:touch}
+  .nav button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;white-space:nowrap}
+  .nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #cfd4dc;border-radius:8px;background:#fff}
+  .maplink{display:inline-block;margin-top:8px;font-size:13px;color:var(--navy);font-weight:600;text-decoration:none;border:1px solid #c7d2e6;border-radius:999px;padding:3px 10px}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+  .tile .t{font-weight:700;font-size:14px} .tile .n{font-size:24px;font-weight:700;margin:4px 0}
+  .tile .s{font-size:12px;color:var(--muted);line-height:1.6}
+  .days{font-size:12px;margin-top:6px;color:#344054} .days b.late{color:var(--no)}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .kv{font-size:14px;line-height:1.7} .kv b{color:var(--muted);font-weight:600}
+  .me-tag{background:#e8eef9;color:var(--navy);border-radius:999px;padding:0 8px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hdr">อัพเดท One Sheet กรท.</h1>
+  <button id="btnSwitch" style="display:none" onclick="logout()">ออกจากระบบ</button>
+</header>
+<nav id="nav" class="nav" style="display:none"></nav>
+<main id="app"><div class="loading">กำลังโหลด…</div></main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
+   จำลอง google.script.run ให้โค้ดเดิมใช้ต่อได้โดยไม่ต้องแก้ */
+var API_URL = 'https://script.google.com/macros/s/AKfycbzWT5mDP_uuUGUjuwKum8knbUcTgGRRAYnb-SQuKJKRWPUx3wQwITvBMcVq5806USb8-w/exec';
+var API_FUNCS = ['getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects'];
+function apiRunner_(ok, fail){
+  var r = {
+    withSuccessHandler: function(f){ return apiRunner_(f, fail); },
+    withFailureHandler: function(f){ return apiRunner_(ok, f); }
+  };
+  API_FUNCS.forEach(function(fn){
+    r[fn] = function(arg){
+      fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, arg: arg === undefined ? null : arg }) })
+        .then(function(res){
+          if (!res.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด (' + res.status + ')');
+          return res.json();
+        })
+        .then(function(j){
+          if (j && j.ok) { if (ok) ok(j.data); }
+          else if (fail) fail(new Error(j && j.error ? j.error : 'ไม่ทราบสาเหตุ'));
+        }, function(e){
+          if (fail) fail(new Error('เชื่อมต่อไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่ (' + (e && e.message ? e.message : e) + ')'));
+        });
+    };
+  });
+  return r;
+}
+var google = { script: { run: apiRunner_() } };
+</script>
+
+<script>
+var state = { person: null, pin: null, admin: false, projects: [], current: null, filter: null };
+function setFilter(n){ state.filter = (n && n !== state.filter) ? n : null; showList(); }
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e) { return null; } }
+function toast(msg){ var t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(function(){ t.style.display = 'none'; }, 2500); }
+function cred(){ return { name: state.person, pin: state.pin }; }
+function call(fn, arg, ok, fail){
+  google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){
+    var msg = e && e.message ? e.message : String(e);
+    if (msg.indexOf('AUTH:') >= 0) { store('os_pin', null); state.pin = null; showPin(state.person, 'รหัสไม่ถูกต้อง หรือรหัสถูกเปลี่ยน กรุณาใส่ใหม่'); return; }
+    (fail || showError)(msg);
+  })[fn](arg);
+}
+function showError(msg){ document.getElementById('app').innerHTML = '<div class="err" style="display:block">' + esc(msg) + '</div><p style="text-align:center"><button class="ghost" onclick="logout()">กลับหน้าแรก</button></p>'; }
+function logout(){ hideNav(); store('os_person', null); store('os_pin', null); state.person = null; state.pin = null; showPeople(); }
+
+/* ---------- หน้าเลือกชื่อ ---------- */
+function showPeople(){
+  document.getElementById('btnSwitch').style.display = 'none';
+  document.getElementById('hdr').textContent = 'อัพเดท One Sheet กรท.';
+  document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดรายชื่อ…</div>';
+  call('getPeople', null, function(list){
+    var h = '<p class="hint">เลือกชื่อของคุณ</p><input class="search" placeholder="ค้นหาชื่อ" oninput="filterPeople(this.value)"><div class="people" id="plist">';
+    list.forEach(function(n){ h += '<button class="btn-person" data-n="' + esc(n) + '" onclick="tryName(this.dataset.n)">' + esc(n) + '</button>'; });
+    h += '</div>';
+    document.getElementById('app').innerHTML = h;
+  });
+}
+function filterPeople(q){
+  document.querySelectorAll('#plist .btn-person').forEach(function(b){ b.style.display = b.textContent.indexOf(q) >= 0 ? '' : 'none'; });
+}
+
+/* ---------- เข้าใช้ (ถ้าไม่ต้องใช้รหัส จะเข้าได้เลย) ---------- */
+function tryName(name, pin){
+  state.person = name;
+  document.getElementById('app').innerHTML = '<div class="loading">กำลังเข้าใช้…</div>';
+  google.script.run.withSuccessHandler(function(u){
+    state.pin = pin || ''; state.admin = u.admin; state.oneSheet = u.oneSheet || null; store('os_person', name); setUser(u); goHome();
+  }).withFailureHandler(function(err){
+    var m = err && err.message ? err.message : String(err);
+    if (pin) store('os_pin', null);
+    if (m.indexOf('AUTH:') >= 0) showPin(name); else showError(m);
+  }).login({ name: name, pin: pin || '' });
+}
+
+/* ---------- หน้าใส่รหัส ---------- */
+function showPin(name, msg){
+  state.person = name;
+  document.getElementById('btnSwitch').style.display = '';
+  document.getElementById('hdr').textContent = 'เข้าใช้งาน';
+  document.getElementById('app').innerHTML = '<div class="card"><div class="title">' + esc(name) + '</div>'
+    + '<label for="f_pin">รหัสเข้าใช้</label>'
+    + '<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" onkeydown="if(event.key===\'Enter\')doLogin()">'
+    + '<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input id="f_rem" type="checkbox" checked style="width:auto"> จำรหัสในเครื่องนี้</label>'
+    + '<div class="err" id="perr"' + (msg ? ' style="display:block"' : '') + '>' + esc(msg || '') + '</div>'
+    + '<div class="actions" style="position:static"><button class="ghost" onclick="logout()">เปลี่ยนชื่อ</button><button class="primary" id="btnLogin" onclick="doLogin()">เข้าใช้</button></div></div>'
+    + '<p class="hint">ไม่ทราบรหัส ติดต่อผู้รวบรวม</p>';
+  setTimeout(function(){ var i = document.getElementById('f_pin'); if (i) i.focus(); }, 50);
+}
+function doLogin(){
+  var pin = document.getElementById('f_pin').value.trim(), e = document.getElementById('perr');
+  if (!pin) { e.textContent = 'กรุณาใส่รหัส'; e.style.display = 'block'; return; }
+  var btn = document.getElementById('btnLogin'); btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ…';
+  google.script.run.withSuccessHandler(function(u){
+    state.pin = pin; state.admin = u.admin; state.oneSheet = u.oneSheet || null;
+    store('os_person', state.person);
+    if (document.getElementById('f_rem').checked) store('os_pin', pin); else store('os_pin', null);
+    setUser(u); goHome();
+  }).withFailureHandler(function(err){
+    var m = (err && err.message ? err.message : String(err)).replace('AUTH: ', '');
+    btn.disabled = false; btn.textContent = 'เข้าใช้'; e.textContent = m; e.style.display = 'block';
+  }).login({ name: state.person, pin: pin });
+}
+
+/* ---------- หน้ารายการโครงการ ---------- */
+function showList(){
+  setNav('onesheet');
+  document.getElementById('btnSwitch').style.display = '';
+  document.getElementById('hdr').textContent = state.admin ? state.person + ' · ทุกโครงการ' : state.person;
+  document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดโครงการ…</div>';
+  call('getProjects', cred(), function(list){
+    state.projects = list;
+    var me = state.person;
+    var isMine = function(p){ return p.holder === me || p.lead === me; };
+    var todoOf = function(arr){ return arr.filter(function(p){ return p.inOS && !p.confirmed && p.budget !== '2570'; }).length; };
+    var card = function(p){
+      var i = list.indexOf(p);
+      var plan = p.plan === '' ? null : Number(p.plan), res = p.result === '' ? null : Number(p.result);
+      var role = p.holder === me ? 'ผู้ถือเอกสาร' : (p.lead === me ? 'หัวหน้า' : '');
+      var c = '<div class="card tap' + (state.admin && role ? ' mine' : '') + '" onclick="openForm(' + i + ')"><div class="top"><span class="no">#' + esc(p.no) + '</span>'
+        + '<span class="title">' + esc(p.name) + '</span>'
+        + (p.inOS ? '<span class="chip ' + (p.confirmed ? 'ok">อัพเดทแล้ว' : 'no">ยังไม่อัพเดท') + '</span>' : '<span class="chip st">' + esc(p.stage || 'ยังไม่ระบุขั้นตอน') + '</span>') + '</div>'
+        + '<div class="meta">งบ ' + esc(p.budget) + ' · ' + esc(p.khet) + (p.inOS ? '' : ' · นอก One Sheet') + (p.saved ? ' · บันทึก ' + esc(p.saved) : '') + (p.photos ? ' · 📷 ' + p.photos : '') + (p.slide ? ' · สไลด์ ' + esc(p.slide) : '') + '</div>' + daysLine(p)
+        + '<div class="who"><span>👷 หัวหน้า: <b>' + esc(p.lead || '-') + '</b></span><span>📁 ถือเอกสาร: <b>' + esc(p.holder || '-') + '</b></span>'
+        + (state.admin && role ? '<span class="me-tag">คุณเป็น' + role + '</span>' : '') + '</div>';
+      if (res !== null) {
+        c += '<div class="bar"><i style="width:' + Math.min(res, 100) + '%"></i>' + (plan !== null ? '<b style="left:' + Math.min(plan, 100) + '%"></b>' : '') + '</div>'
+          + '<div class="pct"><span>ผลงาน ' + res + '%</span><span>แผน ' + (plan !== null ? plan + '%' : '-') + '</span></div>';
+      }
+      return c + '</div>';
+    };
+    var outSec = function(arr){
+      var s = '<div class="sec sec-out"><span>นอก One Sheet · ยังไม่ปิดโครงการ (' + arr.length + ')</span><span class="sec-todo">ไม่นับการอัพเดท</span></div>';
+      arr.forEach(function(p){ s += card(p); });
+      return s;
+    };
+    var h = oneSheetBtn();
+    if (!list.length) h += '<p class="hint">ไม่พบโครงการของชื่อนี้</p>';
+    if (state.admin) {
+      // ----- แดชบอร์ดสถานะ -----
+      var active = list.filter(function(p){ return p.budget !== '2570' && p.inOS; });
+      var done = active.filter(function(p){ return p.confirmed; }).length;
+      var pct = active.length ? Math.round(done / active.length * 100) : 0;
+      var by = {};
+      active.forEach(function(p){ var k = p.holder || '(ไม่ระบุ)'; by[k] = by[k] || {d:0,t:0}; by[k].t++; if (p.confirmed) by[k].d++; });
+      var people = Object.keys(by).sort(function(a,b){ return (by[b].t-by[b].d) - (by[a].t-by[a].d) || a.localeCompare(b,'th'); });
+      h += '<div class="dash"><div class="dash-top"><div><div class="dash-big">' + done + ' / ' + active.length + '</div><div class="dash-sub">โครงการที่อัพเดทแล้ว (ไม่นับงบ 2570)</div></div>'
+        + '<div class="dash-pct" style="color:' + (pct === 100 ? 'var(--ok)' : 'var(--navy)') + '">' + pct + '%</div></div>'
+        + '<div class="bar" style="height:10px"><i style="width:' + pct + '%;background:' + (pct === 100 ? 'var(--ok)' : 'var(--navy)') + '"></i></div>'
+        + '<div class="dash-h">แยกตามผู้ถือเอกสาร <small>(แตะชื่อเพื่อดูเฉพาะคนนั้น)</small></div>';
+      people.forEach(function(n){
+        var x = by[n], left = x.t - x.d;
+        h += '<div class="dash-row' + (state.filter === n ? ' on' : '') + '" data-n="' + esc(n) + '" onclick="setFilter(this.dataset.n)">'
+          + '<span class="dot ' + (left ? 'no' : 'ok') + '"></span><span class="dash-name">' + esc(n) + '</span>'
+          + '<span class="dash-cnt">' + x.d + '/' + x.t + '</span>'
+          + '<span class="dash-left ' + (left ? 'no' : 'ok') + '">' + (left ? 'ค้าง ' + left : 'ครบ') + '</span></div>';
+      });
+      h += '</div>';
+      if (state.filter) {
+        var f = list.filter(function(p){ return (p.holder || '(ไม่ระบุ)') === state.filter; });
+        h += '<div class="sec sec-mine"><span>โครงการของ ' + esc(state.filter) + ' (' + f.length + ')</span><button class="ghost" style="padding:6px 12px" onclick="setFilter(null)">ดูทั้งหมด</button></div>';
+        f.forEach(function(p){ h += card(p); });
+        document.getElementById('app').innerHTML = h; return;
+      }
+      var osList = list.filter(function(p){ return p.inOS; }), outList = list.filter(function(p){ return !p.inOS; });
+      var mine = osList.filter(isMine), others = osList.filter(function(p){ return !isMine(p); });
+      var sec = function(title, arr, cls){
+        var t = todoOf(arr);
+        var s = '<div class="sec ' + cls + '"><span>' + title + ' (' + arr.length + ')</span><span class="sec-todo">' + (t ? 'ยังไม่อัพเดท ' + t : 'ครบแล้ว ✓') + '</span></div>';
+        if (!arr.length) s += '<p class="hint">ไม่มี</p>';
+        arr.forEach(function(p){ s += card(p); });
+        return s;
+      };
+      h += sec('โครงการที่คุณดูแล', mine, 'sec-mine') + sec('โครงการของคนอื่น', others, 'sec-other');
+      if (outList.length) h += outSec(outList);
+    } else {
+      var osL = list.filter(function(p){ return p.inOS; }), outL = list.filter(function(p){ return !p.inOS; });
+      var todo = todoOf(osL);
+      if (osL.length) h += '<div class="summary"><span>ยังไม่อัพเดท</span><strong style="color:' + (todo ? 'var(--no)' : 'var(--ok)') + '">' + todo + ' / ' + osL.length + '</strong></div>';
+      osL.forEach(function(p){ h += card(p); });
+      if (outL.length) h += outSec(outL);
+    }
+    document.getElementById('app').innerHTML = h;
+    window.scrollTo(0, 0);
+  });
+}
+
+/* ---------- หน้าแก้ไข ---------- */
+function openForm(i){
+  var p = state.projects[i]; state.current = p;
+  var filler = p.filler || (state.admin ? '' : state.person);
+  var h = '<div class="card"><div class="title">#' + esc(p.no) + ' ' + esc(p.name) + '</div>'
+    + '<div class="info">' + esc(p.khet) + '<br>ผู้รับจ้าง: ' + esc(p.contractor) + '<br>สัญญา ' + esc(p.contract) + ' · สิ้นสุด ' + esc(p.cEnd || p.end) + (p.cStart ? ' · เริ่ม ' + esc(p.cStart) : '') + daysInfo(p)
+    + '<br>หัวหน้า: ' + esc(p.lead) + ' · ผู้ถือเอกสาร: ' + esc(p.holder) + '</div></div>'
+    + (p.inOS ? '<div class="row2"><div><label>แผนงาน %</label><input id="f_plan" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="' + esc(planVal(p)) + '"' + (planLocked(p) ? ' readonly style="background:#f2f4f7"' : '') + ' oninput="calcDiff()">' + (p.planAuto !== '' && p.planAuto != null ? '<div class="info" style="font-size:12px">คำนวณอัตโนมัติ: ' + esc(p.planSrc) + '</div>' : '') + '</div>'
+    + '<div><label>ผลงาน %</label><input id="f_result" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="' + esc(p.result) + '" oninput="calcDiff()"></div>'
+    + '<div><label>เร็ว/ช้า</label><div class="diff" id="f_diff">-</div></div></div>'
+    + field('finish', 'คาดว่าจะแล้วเสร็จ', '<small>เช่น ธ.ค. 69</small>', p.finish, true)
+      : field('stage', 'ขั้นตอนปัจจุบัน', '<small>เช่น รอตรวจรับ, รอเบิกจ่ายงวดสุดท้าย</small>', p.stage, true))
+    + field('progress', 'ผลการดำเนินการ', '', p.progress)
+    + field('problem', 'ปัญหาอุปสรรค', '', p.problem)
+    + field('solution', 'แนวทางการแก้ไข', '', p.solution)
+    + field('pay', 'ผลการเบิกจ่าย', '', p.pay)
+    + field('note', 'หมายเหตุถึงผู้รวบรวม', '<small>(ถ้ามี เช่น ข้อมูลสัญญาผิด)</small>', p.note)
+    + (p.inOS ? photoField(p) : '')
+    + field('filler', 'ชื่อผู้กรอก', '', filler, true)
+    + '<div class="err" id="ferr"></div>'
+    + '<div class="actions"><button class="ghost" onclick="showList()">กลับ</button><button class="primary" id="btnSave" onclick="save()">' + (p.inOS ? 'บันทึก และยืนยันข้อมูลสัปดาห์นี้' : 'บันทึก') + '</button></div>';
+  document.getElementById('app').innerHTML = h;
+  calcDiff(); window.scrollTo(0, 0);
+  if (state.exec && p.holder !== state.person && p.lead !== state.person) { var b = document.getElementById('btnSave'); if (b) { b.disabled = true; b.textContent = 'ดูอย่างเดียว'; } }
+}
+function field(k, label, hint, val, single){
+  return '<label for="f_' + k + '">' + label + ' ' + (hint || '') + '</label>'
+    + (single ? '<input id="f_' + k + '" value="' + esc(val) + '">' : '<textarea id="f_' + k + '">' + esc(val) + '</textarea>');
+}
+function calcDiff(){
+  if (!document.getElementById('f_plan')) return;
+  var a = document.getElementById('f_plan').value, b = document.getElementById('f_result').value, d = document.getElementById('f_diff');
+  if (a === '' || b === '') { d.textContent = '-'; d.style.color = ''; return; }
+  var v = Math.round((Number(b) - Number(a)) * 10) / 10;
+  d.textContent = (v > 0 ? '+' : '') + v + '%'; d.style.color = v < 0 ? 'var(--no)' : 'var(--ok)';
+}
+function save(){
+  var e = document.getElementById('ferr'); e.style.display = 'none';
+  var val = function(k){ return document.getElementById('f_' + k).value; };
+  var data = { row: state.current.row, name: state.current.name, authName: state.person, authPin: state.pin };
+  ['plan','result','finish','stage','progress','problem','solution','pay','note','filler'].forEach(function(k){ if (document.getElementById('f_' + k)) data[k] = val(k); });
+  var bad = ['plan','result'].filter(function(k){ return (k in data) && data[k] !== '' && (isNaN(Number(data[k])) || data[k] < 0 || data[k] > 100); });
+  if (bad.length) { e.textContent = 'แผนงาน/ผลงาน ต้องเป็นตัวเลข 0–100'; e.style.display = 'block'; return; }
+  if (!data.filler.trim()) { e.textContent = 'กรุณาใส่ชื่อผู้กรอก'; e.style.display = 'block'; return; }
+  var btn = document.getElementById('btnSave'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  call('saveProject', data, function(){ uploadPhotos(btn); },
+    function(msg){ btn.disabled = false; btn.textContent = 'บันทึก'; e.textContent = msg; e.style.display = 'block'; });
+}
+
+/* ---------- รูปภาพ (สูงสุด 5 รูปต่อโครงการต่อสัปดาห์) ---------- */
+var PHOTO_MAX = 5, pendingPhotos = [];
+function oneSheetBtn(){
+  var o = state.oneSheet;
+  if (!o || !o.url) return '';
+  return '<button class="os-btn" onclick="window.open(state.oneSheet.url, \'_blank\')">📄 ดู One Sheet ล่าสุด' + (o.date ? ' (' + esc(o.date) + ')' : '') + '</button>';
+}
+function photoField(p){
+  pendingPhotos = [];
+  var left = PHOTO_MAX - (p.photos || 0);
+  return '<label>รูปภาพความคืบหน้า <small>(สูงสุด ' + PHOTO_MAX + ' รูป · แนบแล้วสัปดาห์นี้ ' + (p.photos || 0) + ' รูป)</small></label>'
+    + '<div class="ph-box">'
+    + (left > 0 ? '<input id="f_photo" type="file" accept="image/*" multiple onchange="pickPhotos(this)">'
+               : '<div class="info">แนบครบ ' + PHOTO_MAX + ' รูปแล้ว</div>')
+    + '<div class="ph-prev" id="ph_prev"></div>'
+    + (p.photos ? '<p style="margin:10px 0 0"><button class="ghost" style="padding:8px 12px" onclick="clearPhotos()">ลบรูปที่แนบแล้วของสัปดาห์นี้</button></p>' : '')
+    + '</div>';
+}
+function pickPhotos(inp){
+  var left = PHOTO_MAX - (state.current.photos || 0);
+  var files = Array.prototype.slice.call(inp.files || []);
+  if (files.length > left) { toast('แนบได้อีก ' + left + ' รูป ระบบเลือก ' + left + ' รูปแรกให้'); files = files.slice(0, left); }
+  pendingPhotos = [];
+  var box = document.getElementById('ph_prev'); box.innerHTML = '<span class="info">กำลังย่อรูป…</span>';
+  var i = 0;
+  (function next(){
+    if (i >= files.length) { box.innerHTML = pendingPhotos.map(function(d){ return '<img src="' + d + '">'; }).join(''); return; }
+    shrinkPhoto(files[i++]).then(function(d){ pendingPhotos.push(d); next(); }, function(e){ toast(e.message); next(); });
+  })();
+}
+function shrinkPhoto(file){
+  return new Promise(function(ok, fail){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var max = 1600, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+      var cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url); ok(cv.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); fail(new Error('เปิดรูป ' + file.name + ' ไม่ได้')); };
+    img.src = url;
+  });
+}
+function uploadPhotos(btn){
+  var list = pendingPhotos.slice(), n = 0;
+  if (!list.length) { toast('บันทึกแล้ว'); showList(); return; }
+  (function next(){
+    if (n >= list.length) { pendingPhotos = []; toast('บันทึกแล้ว พร้อมรูป ' + list.length + ' รูป'); showList(); return; }
+    btn.textContent = 'กำลังส่งรูป ' + (n + 1) + '/' + list.length + '…';
+    call('uploadPhoto', { row: state.current.row, name: state.current.name, authName: state.person, authPin: state.pin, image: list[n] },
+      function(){ n++; next(); },
+      function(msg){ pendingPhotos = list.slice(n); var e = document.getElementById('ferr'); btn.disabled = false; btn.textContent = 'บันทึก';
+        e.textContent = 'บันทึกข้อความแล้ว แต่ส่งรูปที่ ' + (n + 1) + ' ไม่สำเร็จ: ' + msg; e.style.display = 'block'; });
+  })();
+}
+function clearPhotos(){
+  if (!confirm('ลบรูปที่แนบแล้วของโครงการนี้ในสัปดาห์นี้ทั้งหมด?')) return;
+  call('clearPhotos', { row: state.current.row, name: state.current.name, authName: state.person, authPin: state.pin },
+    function(){ toast('ลบรูปแล้ว'); showList(); });
+}
+
+/* ===================== แอปหลายแท็บ ===================== */
+function setUser(u){
+  state.admin = !!u.admin; state.exec = !!u.exec; state.role = u.role || '';
+  state.home = u.home || 'onesheet'; state.tabs = u.tabs || []; state.oneSheet = u.oneSheet || null;
+}
+function goHome(){ if (state.home === 'overview') showOverview(); else showList(); }
+function hideNav(){ var n = document.getElementById('nav'); n.style.display = 'none'; n.innerHTML = ''; }
+function setNav(key){
+  state.tab = key;
+  var n = document.getElementById('nav'), items = [];
+  if (state.home === 'overview') items.push(['overview', '📊 ภาพรวม']);
+  items.push(['onesheet', '📝 One Sheet'], ['search', '🔍 ค้นหา']);
+  (state.tabs || []).forEach(function(t){ items.push([t.key, t.icon + ' ' + t.title]); });
+  n.innerHTML = items.map(function(x){ return '<button class="' + (x[0] === key ? 'on' : '') + '" onclick="openTab(\'' + x[0] + '\')">' + esc(x[1]) + '</button>'; }).join('');
+  n.style.display = 'flex';
+  var on = n.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function tabOf(key){ return (state.tabs || []).filter(function(t){ return t.key === key; })[0]; }
+function openTab(key){
+  if (key === 'overview') return showOverview();
+  if (key === 'onesheet') return showList();
+  if (key === 'search') return showSearch();
+  var t = tabOf(key); if (!t) return;
+  if (t.type === 'calendar') return showMeetings(t);
+  if (t.type === 'central') return showBudget(t);
+  showSheetTab(t);
+}
+function setHdr(s){ document.getElementById('hdr').textContent = s; document.getElementById('btnSwitch').style.display = ''; }
+function app(html){ document.getElementById('app').innerHTML = html; }
+function loading(msg){ app('<div class="loading">' + (msg || 'กำลังโหลด…') + '</div>'); }
+function authArg(extra){ var o = { name: state.person, pin: state.pin, authName: state.person, authPin: state.pin }; for (var k in (extra || {})) o[k] = extra[k]; return o; }
+function thDate(s){ var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[3]) + '/' + (+m[2]) + '/' + (+m[1] + 543) : String(s || ''); }
+function num(v){ var n = Number(v); return isNaN(n) || v === '' ? String(v) : n.toLocaleString('th-TH'); }
+function mapLink(lat, lng){
+  if (lat === '' || lng === '' || lat == null || lng == null || isNaN(Number(lat)) || isNaN(Number(lng))) return '';
+  return '<a class="maplink" target="_blank" rel="noopener" onclick="event.stopPropagation()" href="https://www.google.com/maps/search/?api=1&query=' + Number(lat) + ',' + Number(lng) + '">📍 เปิดใน Google Maps</a>';
+}
+
+/* ---------- วันสัญญา + แผนอัตโนมัติ (One Sheet) ---------- */
+function daysLine(p){
+  if (p.dTotal == null) return '';
+  var late = p.dLeft < 0;
+  return '<div class="days">⏱ ใช้ไป ' + p.dUsed + ' / ' + p.dTotal + ' วัน · ' + (late ? '<b class="late">เกินสัญญา ' + (-p.dLeft) + ' วัน</b>' : 'เหลือ ' + p.dLeft + ' วัน') + '</div>';
+}
+function daysInfo(p){
+  if (p.dTotal == null) return '<br>⏱ ยังคำนวณวันไม่ได้ (ไม่พบวันเริ่มสัญญา)';
+  return '<br>⏱ สัญญา ' + p.dTotal + ' วัน · ใช้ไป ' + p.dUsed + ' วัน · ' + (p.dLeft < 0 ? '<b style="color:var(--no)">เกินสัญญา ' + (-p.dLeft) + ' วัน</b>' : 'เหลือ ' + p.dLeft + ' วัน');
+}
+function planVal(p){ return planLocked(p) ? p.planAuto : p.plan; }
+function planLocked(p){ return p.planAuto !== '' && p.planAuto != null; }
+
+/* ---------- หน้าภาพรวม ---------- */
+function showOverview(){
+  setNav('overview'); setHdr('ภาพรวม · ' + state.person); loading();
+  call('getOverview', authArg(), function(o){
+    var h = oneSheetBtn(), os = o.os, pct = os.total ? Math.round(os.done / os.total * 100) : 0;
+    h += '<div class="dash" onclick="openTab(\'onesheet\')" style="cursor:pointer"><div class="dash-top"><div><div class="dash-big">' + os.done + ' / ' + os.total + '</div>'
+      + '<div class="dash-sub">One Sheet: โครงการที่อัพเดทสัปดาห์นี้' + (os.behind ? ' · <b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + ' โครงการ</b>' : '') + '</div></div>'
+      + '<div class="dash-pct" style="color:' + (pct === 100 ? 'var(--ok)' : 'var(--navy)') + '">' + pct + '%</div></div>'
+      + '<div class="bar" style="height:10px"><i style="width:' + pct + '%"></i></div>'
+      + (os.pending.length ? '<div class="dash-sub" style="margin-top:8px">ยังไม่อัพเดท: ' + os.pending.slice(0, 6).map(function(x){ return esc(x.name) + ' (' + x.n + ')'; }).join(', ') + '</div>' : '') + '</div>';
+    if (o.meetings) {
+      h += '<div class="sec sec-mine"><span>📅 ประชุม 7 วันข้างหน้า</span></div>';
+      h += o.meetings.length ? o.meetings.map(meetCard).join('') : '<p class="hint">ไม่มีนัดประชุม</p>';
+    }
+    if (o.tabs.length) {
+      h += '<div class="sec sec-mine"><span>ข้อมูลอื่น ๆ</span></div><div class="tiles">';
+      o.tabs.forEach(function(t){
+        h += '<div class="tile" onclick="openTab(\'' + t.key + '\')"><div class="t">' + t.icon + ' ' + esc(t.title) + '</div>';
+        if (t.error) { h += '<div class="s" style="color:var(--no)">' + esc(t.error) + '</div></div>'; return; }
+        h += '<div class="n">' + (t.sum != null ? num(t.sum) + ' <small style="font-size:13px">' + esc(t.sumUnit) + '</small>' : num(t.count) + ' <small style="font-size:13px">รายการ</small>') + '</div>'
+          + '<div class="s">' + Object.keys(t.status || {}).map(function(k){ return esc(k) + ' ' + t.status[k]; }).join('<br>') + '</div></div>';
+      });
+      h += '</div>';
+    }
+    app(h); window.scrollTo(0, 0);
+  });
+}
+
+/* ---------- ค้นหา ---------- */
+function showSearch(){
+  setNav('search'); setHdr('ค้นหาโครงการ');
+  app('<input id="q" class="search" placeholder="พิมพ์คำค้น เช่น ชื่อถนน เขต ผู้รับจ้าง เลขสัญญา" onkeydown="if(event.key===\'Enter\')doSearch()" value="' + esc(state.lastQ || '') + '">'
+    + '<button class="primary" style="width:100%;margin-bottom:12px" onclick="doSearch()">ค้นหา</button><div id="sres"><p class="hint">ค้นได้จากทุกช่องของโครงการ ทั้งโครงการใน One Sheet และฐานข้อมูลโครงการของกอง</p></div>');
+  setTimeout(function(){ var i = document.getElementById('q'); if (i) i.focus(); }, 50);
+}
+function doSearch(){
+  var q = document.getElementById('q').value.trim(); if (!q) return;
+  state.lastQ = q;
+  var box = document.getElementById('sres'); box.innerHTML = '<div class="loading">กำลังค้นหา…</div>';
+  call('searchProjects', authArg({ q: q }), function(r){
+    var h = '';
+    if (!r.os.length && !r.db.length) h = '<p class="hint">ไม่พบ "' + esc(q) + '"</p>';
+    if (r.os.length) {
+      h += '<div class="sec sec-mine"><span>ใน One Sheet (' + r.os.length + ')</span></div>';
+      state.searchOS = r.os;
+      r.os.forEach(function(p, i){
+        h += '<div class="card tap" onclick="openSearchOS(' + i + ')"><div class="top"><span class="no">#' + esc(p.no) + '</span><span class="title">' + esc(p.name) + '</span>'
+          + (p.slide ? '<span class="chip st">สไลด์ ' + esc(p.slide) + '</span>' : '') + '</div>'
+          + '<div class="meta">งบ ' + esc(p.budget) + ' · ' + esc(p.khet) + ' · ' + esc(p.contractor) + '</div>'
+          + (p.result !== '' ? '<div class="meta">ผลงาน ' + p.result + '% · แผน ' + (p.plan !== '' ? p.plan + '%' : '-') + '</div>' : '') + daysLine(p) + '</div>';
+      });
+    }
+    if (r.db.length) {
+      h += '<div class="sec sec-other"><span>ในฐานข้อมูลโครงการของกอง (' + r.db.length + ')</span></div>';
+      r.db.forEach(function(x){ h += budgetCard(x.sheet, x.headers, x.row, x.slide ? 'One Sheet สไลด์ ' + x.slide : (x.osNo ? 'อยู่ใน One Sheet #' + x.osNo : '')); });
+    }
+    if (state.oneSheet && state.oneSheet.url && r.os.length) h = oneSheetBtn() + h;
+    box.innerHTML = h;
+  }, function(msg){ box.innerHTML = '<div class="err" style="display:block">' + esc(msg) + '</div>'; });
+}
+function openSearchOS(i){
+  var p = state.searchOS[i];
+  var idx = (state.projects || []).map(function(x){ return x.row; }).indexOf(p.row);
+  if (idx < 0) { state.projects = (state.projects || []).concat([p]); idx = state.projects.length - 1; }
+  openForm(idx);
+}
+
+/* ---------- งบย้อนหลัง / โครงการเก่า ---------- */
+function col(headers, re){ for (var i = 0; i < headers.length; i++) if (re.test(headers[i])) return i; return -1; }
+function budgetCard(sheet, hd, r, note){
+  var g = function(re){ var i = col(hd, re); return i >= 0 ? r[i] : ''; };
+  var st = g(/^สถานะ/), pc = g(/^ร้อยละ/);
+  var id = 'b' + Math.random().toString(36).slice(2, 8);
+  var detail = hd.map(function(k, i){ return r[i] ? '<div><b>' + esc(k) + ':</b> ' + esc(r[i]).replace(/\n/g, '<br>') + '</div>' : ''; }).join('');
+  return '<div class="card tap" onclick="var d=document.getElementById(\'' + id + '\');d.style.display=d.style.display===\'none\'?\'\':\'none\'">'
+    + '<div class="top"><span class="title">' + esc(String(g(/^รายการ/)).split('\n')[0]) + '</span>' + (st ? '<span class="chip st">' + esc(st) + '</span>' : '') + '</div>'
+    + '<div class="meta">งบ ' + esc(sheet) + ' · ' + esc(g(/^เขต/)) + ' · ' + esc(g(/^วงเงิน/)) + ' บาท' + (pc ? ' · ' + esc(pc) + '%' : '') + '</div>'
+    + (note ? '<div class="days">📝 ' + esc(note) + '</div>' : '')
+    + '<div id="' + id + '" class="kv" style="display:none;margin-top:8px">' + detail + '</div></div>';
+}
+function showBudget(t){
+  setNav(t.key); setHdr(t.icon + ' ' + t.title); loading('กำลังโหลดฐานข้อมูลโครงการ…');
+  call('getBudgetDb', authArg(), function(db){
+    state.budget = db;
+    var years = db.map(function(s){ return s.sheet; }), sts = {};
+    db.forEach(function(s){ var i = col(s.headers, /^สถานะ/); s.rows.forEach(function(r){ if (i >= 0 && r[i]) sts[r[i]] = 1; }); });
+    app('<div class="filters"><select id="by" onchange="renderBudget()"><option value="">ทุกปีงบ</option>' + years.map(function(y){ return '<option>' + esc(y) + '</option>'; }).join('') + '</select>'
+      + '<select id="bs" onchange="renderBudget()"><option value="">ทุกสถานะ</option>' + Object.keys(sts).map(function(s){ return '<option>' + esc(s) + '</option>'; }).join('') + '</select></div>'
+      + '<input id="bq" class="search" placeholder="ค้นหาในรายการ" oninput="renderBudget()"><div id="blist"></div>');
+    renderBudget();
+  });
+}
+function renderBudget(){
+  var y = document.getElementById('by').value, st = document.getElementById('bs').value, q = document.getElementById('bq').value.trim().toLowerCase();
+  var out = [], n = 0;
+  state.budget.forEach(function(s){
+    if (y && s.sheet !== y) return;
+    var si = col(s.headers, /^สถานะ/);
+    s.rows.forEach(function(r){
+      if (st && r[si] !== st) return;
+      if (q && (s.sheet + ' ' + r.join(' ')).toLowerCase().indexOf(q) < 0) return;
+      n++; if (out.length < 150) out.push(budgetCard(s.sheet, s.headers, r, ''));
+    });
+  });
+  document.getElementById('blist').innerHTML = '<p class="hint">พบ ' + n + ' รายการ' + (n > 150 ? ' (แสดง 150 รายการแรก ใช้ตัวกรองเพื่อแคบลง)' : '') + ' · แตะเพื่อดูรายละเอียด · ข้อมูลจากฐานข้อมูลกอง (ดูอย่างเดียว)</p>' + out.join('');
+}
+
+/* ---------- ประชุม ---------- */
+function gcalDate(iso, allDay){ var d = new Date(iso); return allDay ? iso.slice(0, 10).replace(/-/g, '') : d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+function meetCard(m){
+  var s = new Date(m.start), e = new Date(m.end);
+  var when = s.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }) + (m.allDay ? ' · ทั้งวัน' : ' · ' + s.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + '–' + e.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.');
+  var add = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(m.title) + '&dates=' + gcalDate(m.start, m.allDay) + '/' + gcalDate(m.end, m.allDay)
+    + '&location=' + encodeURIComponent(m.location) + '&details=' + encodeURIComponent(m.desc);
+  return '<div class="card"><div class="title">' + esc(m.title) + '</div><div class="meta">🕘 ' + esc(when) + (m.location ? '<br>📍 ' + esc(m.location) : '') + '</div>'
+    + (m.desc ? '<div class="info" style="margin-top:6px;white-space:pre-line">' + esc(m.desc) + '</div>' : '')
+    + '<a class="maplink" target="_blank" rel="noopener" href="' + add + '">＋ เพิ่มลงปฏิทินของฉัน (มีแจ้งเตือน)</a></div>';
+}
+function showMeetings(t){
+  setNav(t.key); setHdr(t.icon + ' ' + t.title); loading('กำลังโหลดตารางประชุม…');
+  call('getMeetings', authArg(), function(list){
+    var h = t.perm === 'edit' ? '<button class="primary" style="width:100%;margin-bottom:12px" onclick="meetForm()">＋ นัดประชุมใหม่</button>' : '';
+    h += list.length ? list.map(meetCard).join('') : '<p class="hint">ไม่มีนัดประชุมใน 60 วันข้างหน้า</p>';
+    app(h); window.scrollTo(0, 0);
+  });
+}
+function meetForm(){
+  var d = new Date(); d.setDate(d.getDate() + 1);
+  var ds = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  app('<div class="card"><div class="title">นัดประชุมใหม่</div>'
+    + '<label>หัวข้อประชุม</label><input id="m_title">'
+    + '<div class="row2"><div><label>วันที่</label><input id="m_date" type="date" value="' + ds + '"></div><div><label>เริ่ม</label><input id="m_start" type="time" value="09:00"></div><div><label>ถึง</label><input id="m_end" type="time" value="10:00"></div></div>'
+    + '<label>สถานที่ / ลิงก์ออนไลน์</label><input id="m_loc">'
+    + '<label>รายละเอียด / ผู้เข้าร่วม / เอกสารที่ต้องเตรียม</label><textarea id="m_desc"></textarea>'
+    + '<div class="err" id="merr"></div>'
+    + '<div class="actions"><button class="ghost" onclick="openTab(\'meet\')">กลับ</button><button class="primary" id="btnMeet" onclick="saveMeet()">บันทึกลงปฏิทิน</button></div></div>');
+}
+function saveMeet(){
+  var v = function(k){ return document.getElementById('m_' + k).value; }, btn = document.getElementById('btnMeet'), e = document.getElementById('merr');
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  call('addMeeting', authArg({ title: v('title'), date: v('date'), start: v('start'), end: v('end'), location: v('loc'), desc: v('desc') }),
+    function(){ toast('บันทึกนัดประชุมแล้ว'); openTab('meet'); },
+    function(msg){ btn.disabled = false; btn.textContent = 'บันทึกลงปฏิทิน'; e.textContent = msg; e.style.display = 'block'; });
+}
+
+/* ---------- แท็บข้อมูลภาคสนาม (ล้างท่อ / รถดูดเลน / กระสอบทราย / บ่อสูบ) ---------- */
+var AUTO = ['ผู้กรอก', 'บันทึกล่าสุด'];
+function isDateH(h){ return /^วัน/.test(h); }
+function isNumH(h){ return /\((ม\.|ใบ|บาท|ลบ\.ม\.[^)]*)\)$/.test(h) || h === 'ละติจูด' || h === 'ลองจิจูด'; }
+function fmtVal(h, v){ if (v === '' || v == null) return ''; if (isDateH(h)) return thDate(v); if (isNumH(h) && h !== 'ละติจูด' && h !== 'ลองจิจูด') return num(v); return String(v); }
+function showSheetTab(t){
+  setNav(t.key); setHdr(t.icon + ' ' + t.title); loading();
+  call('getTab', authArg({ key: t.key }), function(d){
+    state.tabData = d; state.cur = t;
+    var h = (t.perm === 'edit' ? '<button class="primary" style="width:100%;margin-bottom:12px" onclick="rowForm(-1)">＋ เพิ่มรายการ</button>' : '')
+      + '<input id="tq" class="search" placeholder="ค้นหาใน' + esc(t.title) + '" oninput="renderRows()">'
+      + (t.statusCol ? '<select id="ts" onchange="renderRows()" style="margin-bottom:12px"><option value="">ทุกสถานะ</option>' + (t.choices[t.statusCol] || []).map(function(s){ return '<option>' + esc(s) + '</option>'; }).join('') + '</select>' : '')
+      + '<div id="tlist"></div>';
+    app(h); renderRows(); window.scrollTo(0, 0);
+  });
+}
+function renderRows(){
+  var t = state.cur, d = state.tabData, q = document.getElementById('tq').value.trim().toLowerCase();
+  var st = t.statusCol && document.getElementById('ts') ? document.getElementById('ts').value : '';
+  var rows = d.rows.map(function(r, i){ return { r: r, i: i }; }).filter(function(x){
+    if (st && x.r.v[t.statusCol] !== st) return false;
+    return !q || d.headers.map(function(h){ return fmtVal(h, x.r.v[h]); }).join(' ').toLowerCase().indexOf(q) >= 0;
+  });
+  var sum = 0; rows.forEach(function(x){ if (t.sumCol) sum += Number(x.r.v[t.sumCol]) || 0; });
+  var h = '<p class="hint">' + rows.length + ' รายการ' + (t.sumCol ? ' · รวม' + esc(t.sumCol.replace(/\s*\(.*\)/, '')) + ' ' + num(sum) + ' ' + esc(t.sumUnit) : '') + '</p>';
+  if (!d.rows.length) h += '<p class="hint">ยังไม่มีข้อมูล' + (t.perm === 'edit' ? ' กด "เพิ่มรายการ" เพื่อเริ่ม' : '') + '</p>';
+  rows.forEach(function(x){
+    var v = x.r.v, s = t.statusCol ? v[t.statusCol] : '';
+    var bad = /ซ่อม|ชำรุด|เลื่อน/.test(s), good = /พร้อม|ใช้งานได้|เสร็จ/.test(s);
+    h += '<div class="card tap" onclick="rowForm(' + x.i + ')"><div class="top"><span class="title">' + esc(fmtVal(t.titleCol, v[t.titleCol]) || '-') + '</span>'
+      + (s ? '<span class="chip ' + (bad ? 'no' : good ? 'ok' : 'st') + '">' + esc(s) + '</span>' : '') + '</div>'
+      + '<div class="meta">' + t.subCols.map(function(c){ var x2 = fmtVal(c, v[c]); return x2 ? esc(c.replace(/\s*\(.*\)/, '')) + ': ' + esc(x2) : ''; }).filter(String).join(' · ') + '</div>'
+      + (v['บันทึกล่าสุด'] ? '<div class="meta">อัปเดต ' + esc(v['บันทึกล่าสุด']) + (v['ผู้กรอก'] ? ' โดย ' + esc(v['ผู้กรอก']) : '') + '</div>' : '')
+      + mapLink(v['ละติจูด'], v['ลองจิจูด']) + '</div>';
+  });
+  document.getElementById('tlist').innerHTML = h;
+}
+function rowForm(i){
+  var t = state.cur, d = state.tabData, r = i >= 0 ? d.rows[i] : { row: 0, v: {} }, edit = t.perm === 'edit';
+  state.curRow = r;
+  var h = '<div class="card"><div class="title">' + (i >= 0 ? esc(fmtVal(t.titleCol, r.v[t.titleCol])) : 'เพิ่ม' + esc(t.title)) + '</div>' + mapLink(r.v['ละติจูด'], r.v['ลองจิจูด']) + '</div>';
+  d.headers.forEach(function(hd, k){
+    if (AUTO.indexOf(hd) >= 0) return;
+    var v = r.v[hd] == null ? '' : r.v[hd], id = 'r_' + k, dis = edit ? '' : ' disabled';
+    h += '<label for="' + id + '">' + esc(hd) + (hd === t.titleCol ? ' <small>(จำเป็น)</small>' : '') + '</label>';
+    if (t.choices[hd]) h += '<select id="' + id + '"' + dis + '><option value=""></option>' + t.choices[hd].map(function(c){ return '<option' + (c === v ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>';
+    else if (isDateH(hd)) h += '<input id="' + id + '" type="date" value="' + esc(v) + '"' + dis + '>';
+    else if (isNumH(hd)) h += '<input id="' + id + '" type="number" inputmode="decimal" step="any" value="' + esc(v) + '"' + dis + '>';
+    else if (/หมายเหตุ|สาเหตุ/.test(hd)) h += '<textarea id="' + id + '"' + dis + '>' + esc(v) + '</textarea>';
+    else h += '<input id="' + id + '" value="' + esc(v) + '"' + dis + '>';
+    if (hd === 'ลองจิจูด' && edit) h += '<button class="ghost" style="margin-top:8px;padding:8px 12px" onclick="useGps()">📍 ใช้ตำแหน่งปัจจุบันของฉัน</button>';
+  });
+  if (r.v['บันทึกล่าสุด']) h += '<p class="info">อัปเดตล่าสุด ' + esc(r.v['บันทึกล่าสุด']) + (r.v['ผู้กรอก'] ? ' โดย ' + esc(r.v['ผู้กรอก']) : '') + '</p>';
+  h += '<div class="err" id="rerr"></div><div class="actions"><button class="ghost" onclick="showSheetTab(state.cur)">กลับ</button>'
+    + (edit && i >= 0 ? '<button class="ghost" style="color:var(--no)" onclick="delRow()">ลบ</button>' : '')
+    + (edit ? '<button class="primary" id="btnRow" onclick="saveRow()">บันทึก</button>' : '') + '</div>';
+  app(h); window.scrollTo(0, 0);
+}
+function useGps(){
+  if (!navigator.geolocation) { toast('เครื่องนี้ไม่รองรับการหาตำแหน่ง'); return; }
+  toast('กำลังหาตำแหน่ง…');
+  navigator.geolocation.getCurrentPosition(function(p){
+    var hs = state.tabData.headers;
+    document.getElementById('r_' + hs.indexOf('ละติจูด')).value = p.coords.latitude.toFixed(6);
+    document.getElementById('r_' + hs.indexOf('ลองจิจูด')).value = p.coords.longitude.toFixed(6);
+    toast('ใส่พิกัดแล้ว');
+  }, function(){ toast('หาตำแหน่งไม่ได้ กรุณาอนุญาตการเข้าถึงตำแหน่ง'); }, { enableHighAccuracy: true, timeout: 15000 });
+}
+function saveRow(){
+  var t = state.cur, d = state.tabData, vals = {}, e = document.getElementById('rerr');
+  d.headers.forEach(function(hd, k){ var el = document.getElementById('r_' + k); if (el) vals[hd] = el.value; });
+  if (!String(vals[t.titleCol] || '').trim()) { e.textContent = 'กรุณากรอก "' + t.titleCol + '"'; e.style.display = 'block'; return; }
+  var btn = document.getElementById('btnRow'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  call('saveTabRow', authArg({ key: t.key, row: state.curRow.row, check: state.curRow.row ? displayOf(t.titleCol, state.curRow.v[t.titleCol]) : '', values: vals }),
+    function(){ toast('บันทึกแล้ว'); showSheetTab(t); },
+    function(msg){ btn.disabled = false; btn.textContent = 'บันทึก'; e.textContent = msg; e.style.display = 'block'; });
+}
+function displayOf(h, v){ return v == null ? '' : String(v); }
+function delRow(){
+  var t = state.cur;
+  if (!confirm('ลบรายการนี้?')) return;
+  call('deleteTabRow', authArg({ key: t.key, row: state.curRow.row, check: displayOf(t.titleCol, state.curRow.v[t.titleCol]) }),
+    function(){ toast('ลบแล้ว'); showSheetTab(t); });
+}
+
+/* ---------- เริ่ม ---------- */
+(function(){
+  var n = store('os_person'), p = store('os_pin');
+  if (n) { tryName(n, p || ''); } else { showPeople(); }
+})();
+</script>
+</body>
+</html>
