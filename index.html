@@ -163,7 +163,7 @@
   }
   .cal{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;margin-bottom:6px}
   .cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px} .cal-h b{font-size:17px} .cal-h .ghost{padding:6px 14px;font-size:18px}
-  .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+  .cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
   .cal-w{font-size:12px;color:var(--muted);padding:4px 0}
   .cal-d{border-radius:10px;padding:6px 0 4px;cursor:pointer;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
   .cal-d span{font-size:15px;width:28px;height:28px;line-height:28px;border-radius:50%}
@@ -175,6 +175,15 @@
   .meet-row{display:flex;gap:12px;align-items:center}
   .meet-row .mt{min-width:86px;font-weight:700;color:var(--navy);font-size:14px;line-height:1.3} .meet-row .mt small{display:block;color:var(--muted);font-weight:600}
   .chev{color:var(--muted);font-size:22px}
+  .wk{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 8px 10px;margin-bottom:4px}
+  .wk-h{display:flex;justify-content:space-between;align-items:center} .wk-h b{font-size:15px} .wk-h .ghost{padding:4px 14px;font-size:18px}
+  .wk-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin-top:4px}
+  .wk-d{border-radius:10px;padding:4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+  .wk-d small{font-size:11px;color:var(--muted)} .wk-d span{font-size:15px;width:30px;height:30px;line-height:30px;border-radius:50%}
+  .wk-d i{font-style:normal;color:#1E88E5;font-size:12px;line-height:10px;font-weight:700}
+  .wk-d.today span{background:#00A86B;color:#fff;font-weight:700} .wk-d.sel{background:#e3f1fb;outline:2px solid #1E88E5}
+  .wk-f{display:flex;gap:8px;justify-content:flex-end;margin-top:6px} .wk-f .ghost{padding:6px 12px;font-size:14px}
+  .cal-d em{font-style:normal;font-size:9.5px;line-height:1.2;color:#0B5C8C;background:#e3f1fb;border-radius:4px;padding:1px 2px;margin-top:2px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;width:95%}
 </style>
 </head>
 <body>
@@ -680,64 +689,105 @@ function meetCard(m){
     + (m.desc ? '<div class="info" style="margin-top:6px;white-space:pre-line">' + esc(m.desc) + '</div>' : '')
     + '<a class="maplink" target="_blank" rel="noopener" href="' + add + '">＋ เพิ่มลงปฏิทินของฉัน (มีแจ้งเตือน)</a></div>';
 }
+var TH_S = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 var TH_M = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 function ymd(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function showMeetings(t){
   var now = new Date();
   state.mt = t; state.cal = state.cal || { y: now.getFullYear(), m: now.getMonth(), sel: ymd(now) };
-  setNav(t.key); setHdr(t.icon + ' ' + t.title); loadMonth();
+  setNav(t.key); setHdr(t.icon + ' ' + t.title); state.cal.mode = 'week'; loadWeek();
 }
+function weekStart(k){ var d = new Date(k + 'T00:00:00'); d.setDate(d.getDate() - d.getDay()); return d; }
+function loadWeek(){
+  var c = state.cal; c.mode = 'week';
+  c.ws = weekStart(c.sel); c.we = new Date(c.ws); c.we.setDate(c.we.getDate() + 27);
+  loading('กำลังโหลดนัดประชุม…');
+  call('getMeetings', authArg({ from: ymd(c.ws), to: ymd(c.we) }), function(list){ indexMeet(list, c.we); renderWeek(); });
+}
+function indexMeet(list, end){
+  var c = state.cal;
+  c.list = list.sort(function(a, b){ return a.start < b.start ? -1 : 1; }); c.by = {};
+  list.forEach(function(m, i){
+    var s = new Date(m.start), e = new Date(m.end); if (m.allDay) e = new Date(e.getTime() - 1);
+    for (var d = new Date(s.getFullYear(), s.getMonth(), s.getDate()); d <= e && d <= end; d.setDate(d.getDate() + 1)) { var k = ymd(d); (c.by[k] = c.by[k] || []).push(i); }
+  });
+}
+function weekMove(k){
+  var c = state.cal, today = new Date();
+  if (!k) { c.sel = ymd(today); loadWeek(); return; }
+  var d = new Date(c.ws); d.setDate(d.getDate() + 7 * k);
+  var e = new Date(d); e.setDate(e.getDate() + 6);
+  c.sel = (today >= d && today <= e) ? ymd(today) : ymd(d); loadWeek();
+}
+function renderWeek(){
+  var c = state.cal, t = state.mt, today = ymd(new Date()), DW = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+  var h = t.perm === 'edit' ? '<button class="primary" style="width:100%;margin-bottom:12px" onclick="meetForm(state.cal.sel)">＋ นัดประชุมใหม่</button>' : '';
+  var we7 = new Date(c.ws); we7.setDate(we7.getDate() + 6);
+  h += '<div class="wk" id="wk"><div class="wk-h"><button class="ghost" onclick="weekMove(-1)">‹</button><b>' + c.ws.getDate() + ' ' + TH_S[c.ws.getMonth()] + ' – ' + we7.getDate() + ' ' + TH_S[we7.getMonth()] + ' ' + (we7.getFullYear() + 543) + '</b><button class="ghost" onclick="weekMove(1)">›</button></div><div class="wk-g">';
+  for (var i = 0; i < 7; i++) {
+    var d = new Date(c.ws); d.setDate(d.getDate() + i); var k = ymd(d), n = (c.by[k] || []).length;
+    h += '<div class="wk-d' + (k === today ? ' today' : '') + (k === c.sel ? ' sel' : '') + '" onclick="weekPick(\'' + k + '\')"><small>' + DW[i] + '</small><span>' + d.getDate() + '</span><i>' + (n ? new Array(Math.min(n, 3) + 1).join('•') : '&nbsp;') + '</i></div>';
+  }
+  h += '</div><div class="wk-f">' + (c.sel !== today ? '<button class="ghost" onclick="weekMove(0)">วันนี้</button>' : '') + '<button class="ghost" onclick="loadMonthView()">📅 ดูทั้งเดือน</button></div></div>';
+  // รายการเรียงตามวัน: ตั้งแต่ต้นสัปดาห์ 4 สัปดาห์ แสดงเฉพาะวันที่มีนัด + วันที่เลือก
+  var days = Object.keys(c.by); if (days.indexOf(c.sel) < 0) days.push(c.sel);
+  days = days.filter(function(k){ return k >= ymd(c.ws); }).sort();
+  days.forEach(function(k){
+    var ids = c.by[k] || [], dd = new Date(k + 'T00:00:00');
+    h += '<div class="sec ' + (k === c.sel ? 'sec-mine' : 'sec-other') + '" id="d' + k + '"><span>' + (k === today ? 'วันนี้ · ' : '') + dd.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short' }) + '</span><span class="sec-todo">' + (ids.length ? ids.length + ' นัด' : '') + '</span></div>'
+      + (ids.length ? ids.map(function(i){ return meetRow(c.list[i], i); }).join('') : '<p class="hint">ไม่มีนัดประชุม</p>');
+  });
+  h += '<p class="hint" style="text-align:center;margin-top:16px">แสดงนัด 4 สัปดาห์ · กด › เพื่อดูสัปดาห์ถัดไป</p>';
+  app(h);
+  var el = document.getElementById('d' + c.sel); if (el && c.sel !== ymd(c.ws)) el.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+  swipe(document.getElementById('wk'), function(dir){ weekMove(dir); });
+  setPdf(function(){ pdfClone('ตารางประชุม', '', document.getElementById('app')); });
+}
+function weekPick(k){ state.cal.sel = k; renderWeek(); }
+function swipe(el, fn){
+  if (!el) return; var x0 = null;
+  el.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, { passive: true });
+  el.addEventListener('touchend', function(e){ if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) fn(dx < 0 ? 1 : -1); });
+}
+function loadMonthView(){ var d = new Date(state.cal.sel + 'T00:00:00'); state.cal.y = d.getFullYear(); state.cal.m = d.getMonth(); state.cal.mode = 'month'; loadMonth(); }
 function calMove(k){
   var c = state.cal, d = new Date(c.y, c.m + k, 1), now = new Date();
   c.y = d.getFullYear(); c.m = d.getMonth();
   c.sel = (c.y === now.getFullYear() && c.m === now.getMonth()) ? ymd(now) : ymd(d);
   loadMonth();
 }
-function calToday(){ var n = new Date(); state.cal = { y: n.getFullYear(), m: n.getMonth(), sel: ymd(n) }; loadMonth(); }
 function loadMonth(){
   var c = state.cal, first = new Date(c.y, c.m, 1), last = new Date(c.y, c.m + 1, 0);
   c.gs = new Date(c.y, c.m, 1 - first.getDay()); c.ge = new Date(c.y, c.m + 1, 6 - last.getDay());
   loading('กำลังโหลดปฏิทิน…');
-  call('getMeetings', authArg({ from: ymd(c.gs), to: ymd(c.ge) }), function(list){
-    c.list = list.sort(function(a, b){ return a.start < b.start ? -1 : 1; });
-    c.by = {};
-    list.forEach(function(m, i){
-      var s = new Date(m.start), e = new Date(m.end); if (m.allDay) e = new Date(e.getTime() - 1);
-      for (var d = new Date(s.getFullYear(), s.getMonth(), s.getDate()); d <= e && d <= c.ge; d.setDate(d.getDate() + 1)) { var k = ymd(d); (c.by[k] = c.by[k] || []).push(i); }
-    });
-    renderCal();
-  });
+  call('getMeetings', authArg({ from: ymd(c.gs), to: ymd(c.ge) }), function(list){ indexMeet(list, c.ge); renderCal(); });
 }
 function renderCal(){
-  var c = state.cal, t = state.mt, today = ymd(new Date());
-  var h = t.perm === 'edit' ? '<button class="primary" style="width:100%;margin-bottom:12px" onclick="meetForm(state.cal.sel)">＋ นัดประชุมใหม่</button>' : '';
+  var c = state.cal, today = ymd(new Date());
+  var h = '<button class="ghost" style="margin-bottom:12px" onclick="loadWeek()">‹ กลับมุมมองรายการ</button>';
   h += '<div class="cal"><div class="cal-h"><button class="ghost" onclick="calMove(-1)">‹</button><b>' + TH_M[c.m] + ' ' + (c.y + 543) + '</b><button class="ghost" onclick="calMove(1)">›</button></div>'
     + '<div class="cal-g">' + ['อา','จ','อ','พ','พฤ','ศ','ส'].map(function(x){ return '<div class="cal-w">' + x + '</div>'; }).join('');
   for (var d = new Date(c.gs); d <= c.ge; d.setDate(d.getDate() + 1)) {
-    var k = ymd(d), n = (c.by[k] || []).length;
+    var k = ymd(d), ids = c.by[k] || [];
     h += '<div class="cal-d' + (d.getMonth() !== c.m ? ' out' : '') + (k === today ? ' today' : '') + (k === c.sel ? ' sel' : '') + '" onclick="calPick(\'' + k + '\')"><span>' + d.getDate() + '</span>'
-      + (n ? '<i>' + (n > 3 ? n : new Array(n + 1).join('•')) + '</i>' : '') + '</div>';
+      + ids.slice(0, 2).map(function(i){ return '<em>' + esc(c.list[i].title) + '</em>'; }).join('') + (ids.length > 2 ? '<em>+' + (ids.length - 2) + '</em>' : '') + '</div>';
   }
-  h += '</div>' + (c.sel !== today ? '<button class="ghost cal-today" onclick="calToday()">กลับไปวันนี้</button>' : '') + '</div>';
-  var sd = new Date(c.sel + 'T00:00:00'), ids = c.by[c.sel] || [];
-  h += '<div class="sec sec-mine"><span>' + sd.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '</span><span class="sec-todo">' + (ids.length ? ids.length + ' นัด' : '') + '</span></div>';
-  h += ids.length ? ids.map(function(i){ return meetRow(c.list[i], i); }).join('') : '<p class="hint">ไม่มีนัดประชุมวันนี้</p>';
-  var up = c.list.filter(function(m){ return ymd(new Date(m.start)) > c.sel; }).slice(0, 3);
-  if (up.length) h += '<div class="sec sec-other"><span>นัดถัดไปในเดือนนี้</span></div>' + up.map(function(m){ return meetRow(m, c.list.indexOf(m), true); }).join('');
-  app(h); setPdf(function(){ pdfClone('ตารางประชุม ' + TH_M[c.m] + ' ' + (c.y + 543), '', document.getElementById('app')); });
+  h += '</div></div><p class="hint" style="text-align:center">แตะวันเพื่อดูรายการนัด</p>';
+  app(h); window.scrollTo(0, 0); setPdf(function(){ pdfClone('ตารางประชุม ' + TH_M[c.m] + ' ' + (c.y + 543), '', document.getElementById('app')); });
 }
-function calPick(k){ state.cal.sel = k; var d = new Date(k + 'T00:00:00'); if (d.getMonth() !== state.cal.m) { state.cal.y = d.getFullYear(); state.cal.m = d.getMonth(); loadMonth(); } else renderCal(); }
+function calPick(k){ state.cal.sel = k; loadWeek(); }
 function meetRow(m, i, withDate){
   var s = new Date(m.start), e = new Date(m.end), tf = { hour: '2-digit', minute: '2-digit' };
   var tm = m.allDay ? 'ทั้งวัน' : s.toLocaleTimeString('th-TH', tf) + '–' + e.toLocaleTimeString('th-TH', tf);
   return '<div class="card tap meet-row" onclick="meetDetail(' + i + ')"><div class="mt">' + (withDate ? '<small>' + s.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + '</small>' : '') + esc(tm) + '</div>'
     + '<div style="flex:1"><div class="title">' + esc(m.title) + '</div>' + (m.location ? '<div class="meta">📍 ' + esc(m.location) + '</div>' : '') + '</div><span class="chev">›</span></div>';
 }
+function meetBack(){ if (state.cal.mode === 'month') renderCal(); else renderWeek(); }
 function meetDetail(i){
   var m = state.cal.list[i];
   var map = m.location && !/^https?:/.test(m.location) && !/zoom|meet|teams|ออนไลน์/i.test(m.location) ? '<a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.location) + '">🗺 เปิดแผนที่</a> ' : '';
   var link = /^https?:\/\//.test(m.location) ? '<a class="maplink" target="_blank" rel="noopener" href="' + esc(m.location) + '">🔗 เปิดลิงก์ประชุม</a> ' : '';
-  app('<button class="ghost" style="margin-bottom:12px" onclick="renderCal()">‹ กลับปฏิทิน</button>' + meetCard(m).replace('<a class="maplink"', map + link + '<a class="maplink"'));
+  app('<button class="ghost" style="margin-bottom:12px" onclick="meetBack()">‹ กลับ</button>' + meetCard(m).replace('<a class="maplink"', map + link + '<a class="maplink"'));
   window.scrollTo(0, 0); setPdf(function(){ pdfClone('นัดประชุม: ' + m.title, '', document.getElementById('app')); });
 }
 function meetForm(def){
