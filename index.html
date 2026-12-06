@@ -308,7 +308,7 @@ function showList(){
         + (p.inOS ? '<span class="chip ' + (p.confirmed ? 'ok">อัพเดทแล้ว' : 'no">ยังไม่อัพเดท') + '</span>' : '<span class="chip st">' + esc(p.stage || 'ยังไม่ระบุขั้นตอน') + '</span>') + '</div>'
         + '<div class="meta">งบ ' + esc(p.budget) + ' · ' + esc(p.khet) + (p.inOS ? '' : ' · นอก One Sheet') + (p.saved ? ' · บันทึก ' + esc(p.saved) : '') + (p.photos ? ' · 📷 ' + p.photos : '') + (p.slide ? ' · สไลด์ ' + esc(p.slide) : '') + '</div>' + daysLine(p)
         + '<div class="who"><span>👷 หัวหน้า: <b>' + esc(p.lead || '-') + '</b></span><span>📁 ถือเอกสาร: <b>' + esc(p.holder || '-') + '</b></span>'
-        + (state.admin && role ? '<span class="me-tag">คุณเป็น' + role + '</span>' : '') + '</div>';
+        + (state.admin && role ? '<span class="me-tag">คุณเป็น' + role + '</span>' : '') + (p.canEdit === false ? '<span style="color:var(--muted)">👀 ดูอย่างเดียว</span>' : '') + '</div>';
       if (res !== null) {
         c += '<div class="bar"><i style="width:' + Math.min(res, 100) + '%"></i>' + (plan !== null ? '<b style="left:' + Math.min(plan, 100) + '%"></b>' : '') + '</div>'
           + '<div class="pct"><span>ผลงาน ' + res + '%</span><span>แผน ' + (plan !== null ? plan + '%' : '-') + '</span></div>';
@@ -361,9 +361,17 @@ function showList(){
       if (outList.length) h += outSec(outList);
     } else {
       var osL = list.filter(function(p){ return p.inOS; }), outL = list.filter(function(p){ return !p.inOS; });
-      var todo = todoOf(osL);
-      if (osL.length) h += '<div class="summary"><span>ยังไม่อัพเดท</span><strong style="color:' + (todo ? 'var(--no)' : 'var(--ok)') + '">' + todo + ' / ' + osL.length + '</strong></div>';
-      osL.forEach(function(p){ h += card(p); });
+      var myL = osL.filter(function(p){ return p.canEdit; }), viewL = osL.filter(function(p){ return !p.canEdit; });
+      var todo = todoOf(myL);
+      if (myL.length) {
+        h += '<div class="summary"><span>โครงการของคุณ · ยังไม่อัพเดท</span><strong style="color:' + (todo ? 'var(--no)' : 'var(--ok)') + '">' + todo + ' / ' + myL.length + '</strong></div>';
+        myL.forEach(function(p){ h += card(p); });
+      }
+      if (viewL.length) {
+        var t2 = todoOf(viewL);
+        h += '<div class="sec sec-other"><span>' + (myL.length ? 'โครงการอื่น' : 'ทุกโครงการ') + ' (' + viewL.length + ') · ดูอย่างเดียว</span><span class="sec-todo">' + (t2 ? 'ยังไม่อัพเดท ' + t2 : 'ครบแล้ว ✓') + '</span></div>';
+        viewL.forEach(function(p){ h += card(p); });
+      }
       if (outL.length) h += outSec(outL);
     }
     document.getElementById('app').innerHTML = h;
@@ -396,7 +404,11 @@ function openForm(i){
     + '<div class="actions"><button class="ghost" onclick="showList()">กลับ</button><button class="primary" id="btnSave" onclick="save()">' + (p.inOS ? 'บันทึก และยืนยันข้อมูลสัปดาห์นี้' : 'บันทึก') + '</button></div>';
   document.getElementById('app').innerHTML = h;
   calcDiff(); window.scrollTo(0, 0);
-  if (state.exec && p.holder !== state.person && p.lead !== state.person) { var b = document.getElementById('btnSave'); if (b) { b.disabled = true; b.textContent = 'ดูอย่างเดียว'; } }
+  if (p.canEdit === false) {
+    document.querySelectorAll('#app input, #app textarea').forEach(function(x){ x.readOnly = true; x.style.background = '#f2f4f7'; if (x.type === 'file') x.style.display = 'none'; });
+    document.querySelectorAll('#app .ph-box button').forEach(function(x){ x.style.display = 'none'; });
+    var b = document.getElementById('btnSave'); if (b) { b.disabled = true; b.textContent = '👀 ดูอย่างเดียว (ไม่ใช่โครงการที่คุณรับผิดชอบ)'; }
+  }
 }
 function field(k, label, hint, val, single){
   return '<label for="f_' + k + '">' + label + ' ' + (hint || '') + '</label>'
