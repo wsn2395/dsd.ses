@@ -185,6 +185,28 @@
   .wk-f{display:flex;gap:8px;justify-content:flex-end;margin-top:6px} .wk-f .ghost{padding:6px 12px;font-size:14px}
   .cal-d em{font-style:normal;font-size:9.5px;line-height:1.2;color:#0B5C8C;background:#e3f1fb;border-radius:4px;padding:1px 2px;margin-top:2px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;width:95%}
 .sync{position:fixed;left:50%;top:62px;transform:translateX(-50%);background:#e8f0fe;color:#1a56b0;border:1px solid #c6d8fb;font-size:13px;padding:4px 12px;border-radius:999px;z-index:20;display:none;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.slide{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.sl-head{background:linear-gradient(120deg,#00744b,#1e88e5);color:#fff;padding:14px 16px;position:relative}
+.sl-no{font-size:13px;opacity:.85}.sl-title{font-size:19px;font-weight:700;line-height:1.35;margin-top:2px;padding-right:4px}
+.sl-tag{display:inline-block;margin-top:8px;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px;font-size:13px}
+.sl-info{display:grid;grid-template-columns:1fr;gap:4px;padding:12px 16px;font-size:14.5px;color:#344054;background:#f7faf9;border-bottom:1px solid var(--line)}
+.sl-info b{color:#00744b;font-weight:700;margin-right:2px}.bad-t{color:var(--no);font-weight:700}
+.sl-kpi{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}.sl-kpi.one{grid-template-columns:1fr}
+.sl-kpi>div{text-align:center;padding:10px 4px;border-right:1px solid var(--line)}.sl-kpi>div:last-child{border-right:0}
+.sl-kpi small{display:block;font-size:12px;color:var(--muted)}.sl-kpi b{font-size:20px;font-weight:700}
+.sl-kpi .ok b{color:#1a7f37}.sl-kpi .warn b{color:#c25e00}.sl-kpi .bad b{color:#b42318}
+.sl-kpi .ok{background:#e6f4ea}.sl-kpi .warn{background:#fff1e0}.sl-kpi .bad{background:#fdecea}
+.sl-bar{margin:0;border-radius:0;height:6px}
+.sl-body{display:grid;grid-template-columns:1fr;gap:0}
+.sl-sec{padding:12px 16px;border-bottom:1px solid #f0f1f3}
+.sl-sec h4{margin:0 0 6px;color:#00744b;font-size:15.5px;font-weight:700}
+.sl-sec ul{margin:0;padding-left:20px}.sl-sec li{margin:3px 0;line-height:1.6;font-size:15.5px}
+.sl-none{color:var(--muted)}
+.sl-foot{padding:10px 16px;font-size:13px;color:var(--muted);background:#fafbfc}
+.sl-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 30px}.sl-nav .primary{flex:1;padding:12px}.sl-nav .ghost{padding:12px 14px}
+.slide-link{width:100%;margin-bottom:10px;padding:10px}
+@media (min-width:760px){.sl-info{grid-template-columns:1fr 1fr}.sl-body{grid-template-columns:1fr 1fr}.sl-sec:nth-child(odd){border-right:1px solid #f0f1f3}.sl-title{font-size:22px}}
+@media (max-width:420px){.sl-kpi{grid-template-columns:1fr 1fr}.sl-kpi>div:nth-child(2){border-right:0}.sl-kpi>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -450,8 +472,9 @@ function showList(){
 }
 
 /* ---------- หน้าแก้ไข ---------- */
-function openForm(i){
+function openForm(i, edit){
   var p = state.projects[i]; state.current = p;
+  if (p.canEdit === false || (state.exec && !edit)) return viewProject(i);
   document.getElementById('app').classList.remove('listview'); setPdf(function(){ pdfProject(p); });
   var filler = p.filler || (state.admin ? '' : state.person);
   var h = '<div class="card"><div class="title">#' + esc(p.no) + ' ' + esc(p.name) + '</div>'
@@ -471,6 +494,7 @@ function openForm(i){
     + field('filler', 'ชื่อผู้กรอก', '', filler, true)
     + '<div class="err" id="ferr"></div>'
     + '<div class="actions"><button class="ghost" onclick="showList()">กลับ</button><button class="primary" id="btnSave" onclick="save()">' + (p.inOS ? 'บันทึก และยืนยันข้อมูลสัปดาห์นี้' : 'บันทึก') + '</button></div>';
+  h = '<button class="ghost slide-link" onclick="viewProject(' + i + ')">🖼 ดูแบบสไลด์</button>' + h;
   document.getElementById('app').innerHTML = h;
   calcDiff(); window.scrollTo(0, 0);
   if (p.canEdit === false) {
@@ -478,6 +502,46 @@ function openForm(i){
     document.querySelectorAll('#app .ph-box button').forEach(function(x){ x.style.display = 'none'; });
     var b = document.getElementById('btnSave'); if (b) { b.disabled = true; b.textContent = '👀 ดูอย่างเดียว (ไม่ใช่โครงการที่คุณรับผิดชอบ)'; }
   }
+}
+/* ---------- หน้าดูโครงการแบบสไลด์ (อ่านอย่างเดียว) ---------- */
+function bullets(t){
+  var lines = String(t || '').split(/\n+/).map(function(x){ return x.replace(/^\s*[-–•·]\s*/, '').trim(); }).filter(function(x){ return x && x !== '-'; });
+  if (!lines.length) return '<div class="sl-none">-</div>';
+  return '<ul>' + lines.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+}
+function viewProject(i){
+  var p = state.projects[i]; state.current = p;
+  var a = document.getElementById('app'); a.classList.remove('listview'); setPdf(function(){ pdfProject(p); });
+  var plan = planVal(p), res = p.result, d = (plan !== '' && plan != null && res !== '') ? Math.round((Number(res) - Number(plan)) * 10) / 10 : null;
+  var dc = d == null ? '' : (d >= 0 ? 'ok' : (d > -10 ? 'warn' : 'bad'));
+  var pc = function(v){ return v === '' || v == null ? '-' : (Number(v) === 0 ? '-%' : v + '%'); };
+  var h = '<div class="slide">'
+    + '<div class="sl-head"><div class="sl-no">#' + esc(p.no) + (p.slide ? ' · สไลด์ ' + esc(p.slide) : '') + '</div><div class="sl-title">' + esc(p.name) + '</div>'
+    + '<div class="sl-tag">' + esc(p.khet) + (p.budget ? ' · งบ ' + esc(p.budget) : '') + '</div></div>'
+    + '<div class="sl-info"><div><b>ผู้รับจ้าง</b> ' + esc(p.contractor || '-') + '</div><div><b>สัญญา</b> ' + esc(p.contract || '-') + '</div>'
+    + '<div>' + (p.cStart ? '<b>เริ่ม</b> ' + esc(p.cStart) + ' · ' : '') + '<b>สิ้นสุดสัญญา</b> ' + esc(p.cEnd || p.end || '-') + '</div>'
+    + (p.dTotal != null ? '<div><b>ระยะเวลา</b> ' + p.dTotal + ' วัน · ใช้ไป ' + p.dUsed + ' วัน · ' + (p.dLeft < 0 ? '<span class="bad-t">เกินสัญญา ' + (-p.dLeft) + ' วัน</span>' : 'เหลือ ' + p.dLeft + ' วัน') + '</div>' : '')
+    + '</div>';
+  if (p.inOS) {
+    h += '<div class="sl-kpi"><div><small>แผนงาน</small><b>' + pc(plan) + '</b></div><div><small>ผลงาน</small><b>' + pc(res) + '</b></div>'
+      + '<div class="' + dc + '"><small>เร็ว/ช้ากว่าแผน</small><b>' + (d == null ? '-' : (d > 0 ? '+' : '') + d + '%') + '</b></div>'
+      + '<div><small>คาดว่าจะแล้วเสร็จ</small><b>' + esc(p.finish || '-') + '</b></div></div>';
+    if (res !== '') h += '<div class="bar sl-bar"><i style="width:' + Math.min(Number(res), 100) + '%"></i>' + (plan !== '' && plan != null ? '<b style="left:' + Math.min(Number(plan), 100) + '%"></b>' : '') + '</div>';
+  } else {
+    h += '<div class="sl-kpi one"><div><small>ขั้นตอนปัจจุบัน</small><b>' + esc(p.stage || 'ยังไม่ระบุ') + '</b></div></div>';
+  }
+  h += '<div class="sl-body">'
+    + '<div class="sl-sec"><h4>ผลการดำเนินการ</h4>' + bullets(p.progress) + '</div>'
+    + '<div class="sl-sec"><h4>ปัญหาอุปสรรค</h4>' + bullets(p.problem) + '</div>'
+    + '<div class="sl-sec"><h4>แนวทางการแก้ไข</h4>' + bullets(p.solution) + '</div>'
+    + '<div class="sl-sec"><h4>ผลการเบิกจ่าย</h4>' + bullets(p.pay) + '</div></div>'
+    + '<div class="sl-foot">👷 หัวหน้าโครงการ: <b>' + esc(p.lead || '-') + '</b> · 📁 ผู้ถือเอกสาร: <b>' + esc(p.holder || '-') + '</b>'
+    + (p.saved ? ' · บันทึกล่าสุด ' + esc(p.saved) : '') + '</div></div>';
+  var nav = '<div class="sl-nav"><button class="ghost" onclick="showList()">‹ กลับรายการ</button>'
+    + (i > 0 ? '<button class="ghost" onclick="viewProject(' + (i - 1) + ')">‹ ก่อนหน้า</button>' : '')
+    + (i < state.projects.length - 1 ? '<button class="ghost" onclick="viewProject(' + (i + 1) + ')">ถัดไป ›</button>' : '')
+    + (p.canEdit !== false ? '<button class="primary" onclick="openForm(' + i + ', true)">✏️ แก้ไข</button>' : '') + '</div>';
+  a.innerHTML = h + nav; window.scrollTo(0, 0);
 }
 function field(k, label, hint, val, single){
   return '<label for="f_' + k + '">' + label + ' ' + (hint || '') + '</label>'
