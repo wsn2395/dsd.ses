@@ -1,10 +1,15 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<title>อัพเดท One Sheet · กลุ่มงานวิศวกรรมท่อระบายน้ำ กองระบบท่อระบายน้ำ</title>
+<title>ระบบงาน กรท. · กลุ่มงานวิศวกรรมท่อระบายน้ำ กองระบบท่อระบายน้ำ</title>
+<link rel="icon" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="งาน กรท.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Prompt:wght@500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#00744B">
 <style>
   :root{--navy:#1f3864;--ink:#1d2433;--muted:#667085;--line:#e4e7ec;--bg:#f5f6f8;--ok:#1a7f37;--okbg:#e6f4ea;--no:#b42318;--nobg:#fdecea;--accent:#c07800}
   *{box-sizing:border-box}
@@ -86,11 +91,50 @@
   .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
   .kv{font-size:14px;line-height:1.7} .kv b{color:var(--muted);font-weight:600}
   .me-tag{background:#e8eef9;color:var(--navy);border-radius:999px;padding:0 8px;font-weight:600}
+
+  /* ===== ธีมกองระบบท่อระบายน้ำ: เขียว กทม. + ฟ้าน้ำ ===== */
+  :root{--navy:#00744B;--green:#00744B;--green2:#005c3c;--water:#1478b4;--water2:#e6f3fa;--ink:#1b2a2a;--muted:#5f6f6f;--line:#e2e9e7;--bg:#f2f6f5;--ok:#13804f;--okbg:#e3f4ea;--no:#c0392b;--nobg:#fdecea;--accent:#e08e0b;--shadow:0 1px 2px rgba(16,40,32,.06),0 2px 8px rgba(16,40,32,.05)}
+  body{background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased}
+  header{background:linear-gradient(120deg,#00744B 0%,#0a6a73 60%,#0b5c8c 100%);padding:10px 14px;box-shadow:0 2px 10px rgba(0,60,40,.25);min-height:56px}
+  header .logo{width:34px;height:34px;border-radius:9px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+  header h1{font-family:Prompt,Sarabun,sans-serif;font-weight:600;font-size:17px;letter-spacing:.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header button{border-color:rgba(255,255,255,.55);border-radius:999px;padding:6px 12px;font-size:13px;background:rgba(255,255,255,.08)}
+  .nav{top:56px;box-shadow:0 1px 0 var(--line);padding:8px 12px 9px}
+  .nav button{border-color:#d6e3df;color:#2c4a42;font-weight:500}
+  .nav button.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 2px 6px rgba(0,116,75,.3)}
+  .card,.dash,.summary,.tile{border-color:var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .card.tap:active,.tile:active{transform:scale(.99)}
+  .card.mine{border-left:4px solid var(--green)}
+  .card .title{font-weight:600;color:#10241f}
+  .btn-person{border-radius:12px;border-color:var(--line);box-shadow:var(--shadow);font-weight:500}
+  .btn-person:active{background:#e8f3ef}
+  .hero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#ffffff,#eef7f4);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .hero img{width:64px;height:64px;border-radius:16px;flex:none}
+  .hero-t{font-family:Prompt,Sarabun,sans-serif;font-weight:600;font-size:19px;color:var(--green2)}
+  .hero-s{font-size:13px;color:var(--muted);line-height:1.5;margin-top:2px}
+  .primary{background:linear-gradient(120deg,#00744B,#0a6a73);border-radius:12px;box-shadow:0 2px 8px rgba(0,116,75,.25)}
+  .ghost{border-radius:12px}
+  .bar{background:#e3ecea}
+  .bar i{background:linear-gradient(90deg,var(--water),#28a0d8)}
+  .bar b{background:var(--accent);width:3px}
+  .sec-mine{color:var(--green2);border-color:var(--green)}
+  .dash-big,.dash-pct,.tile .n{font-family:Prompt,Sarabun,sans-serif}
+  .dash-row.on{background:#e8f3ef}
+  .chip.st{color:#0b5c8c;background:var(--water2)}
+  .me-tag{background:#e3f1ec;color:var(--green2)}
+  .os-btn{border-color:var(--water);color:var(--water);border-radius:12px;background:var(--water2)}
+  .maplink{color:var(--water);border-color:#bcdcef;background:#f4fafd}
+  .days{background:#f5f9f8;border-radius:8px;padding:5px 8px;display:inline-block}
+  input:focus,textarea:focus,select:focus{outline:2px solid #8fd1b6;border-color:#8fd1b6}
+  input[readonly]{color:#10241f;font-weight:700}
+  .tile .t{color:#2c4a42}
+  .toast{background:#10241f;border-radius:12px}
 </style>
 </head>
 <body>
 <header>
-  <h1 id="hdr">อัพเดท One Sheet กรท.</h1>
+  <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4gPGRlZnM+IDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDA4NzVBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEI1QzhDIi8+IDwvbGluZWFyR3JhZGllbnQ+IDxsaW5lYXJHcmFkaWVudCBpZD0iZHJvcCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPiA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkZGRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEREYzRjciLz4gPC9saW5lYXJHcmFkaWVudD4gPC9kZWZzPiA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0idXJsKCNiZykiLz4gPHBhdGggZD0iTTAgMzkyYzQ4LTIyIDk2LTIyIDE0NCAwczk2IDIyIDE0NCAwIDk2LTIyIDE0NCAwIDY0IDE2IDgwIDEwVjUxMkgweiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iLjE0Ii8+IDxwYXRoIGQ9Ik0wIDQzMGM0OC0yMCA5Ni0yMCAxNDQgMHM5NiAyMCAxNDQgMCA5Ni0yMCAxNDQgMCA2NCAxNCA4MCA4VjUxMkgweiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iLjEyIi8+IDxwYXRoIGQ9Ik0yNTYgNzBDMjU2IDcwIDEyOCAyMTQgMTI4IDMwMGExMjggMTI4IDAgMCAwIDI1NiAwQzM4NCAyMTQgMjU2IDcwIDI1NiA3MHoiIGZpbGw9InVybCgjZHJvcCkiLz4gPGNpcmNsZSBjeD0iMjU2IiBjeT0iMzA2IiByPSI3NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDA3NDRCIiBzdHJva2Utd2lkdGg9IjIyIi8+IDxjaXJjbGUgY3g9IjI1NiIgY3k9IjMwNiIgcj0iNTIiIGZpbGw9IiNmZmZmZmYiLz4gPHBhdGggZD0iTTIwNCAzMThhNTIgNTIgMCAwIDAgMTA0IDB6IiBmaWxsPSIjMUU4RkM2Ii8+IDxwYXRoIGQ9Ik0yMTAgMzE4YzEyLTggMjQtOCAzNiAwczI0IDggMzYgMCAxOC02IDI2IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4gPC9zdmc+" alt="">
+  <h1 id="hdr">ระบบงาน กรท.</h1>
   <button id="btnSwitch" style="display:none" onclick="logout()">ออกจากระบบ</button>
 </header>
 <nav id="nav" class="nav" style="display:none"></nav>
@@ -148,10 +192,10 @@ function logout(){ hideNav(); store('os_person', null); store('os_pin', null); s
 /* ---------- หน้าเลือกชื่อ ---------- */
 function showPeople(){
   document.getElementById('btnSwitch').style.display = 'none';
-  document.getElementById('hdr').textContent = 'อัพเดท One Sheet กรท.';
+  document.getElementById('hdr').textContent = 'ระบบงาน กรท.';
   document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดรายชื่อ…</div>';
   call('getPeople', null, function(list){
-    var h = '<p class="hint">เลือกชื่อของคุณ</p><input class="search" placeholder="ค้นหาชื่อ" oninput="filterPeople(this.value)"><div class="people" id="plist">';
+    var h = '<div class="hero"><img src="'+document.querySelector('header .logo').src+'" alt=""><div><div class="hero-t">ระบบติดตามงานท่อระบายน้ำ</div><div class="hero-s">กลุ่มงานวิศวกรรมท่อระบายน้ำ<br>กองระบบท่อระบายน้ำ สำนักการระบายน้ำ</div></div></div><p class="hint">เลือกชื่อของคุณเพื่อเข้าใช้งาน</p><input class="search" placeholder="ค้นหาชื่อ" oninput="filterPeople(this.value)"><div class="people" id="plist">';
     list.forEach(function(n){ h += '<button class="btn-person" data-n="' + esc(n) + '" onclick="tryName(this.dataset.n)">' + esc(n) + '</button>'; });
     h += '</div>';
     document.getElementById('app').innerHTML = h;
