@@ -390,8 +390,8 @@ function showList(){
       var role = p.holder === me ? 'ผู้ถือเอกสาร' : (p.lead === me ? 'หัวหน้า' : '');
       var c = '<div class="card tap' + (state.admin && role ? ' mine' : '') + '" onclick="openForm(' + i + ')"><div class="top"><span class="no">#' + esc(p.no) + '</span>'
         + '<span class="title">' + esc(p.name) + '</span>'
-        + (p.inOS ? (p.confirmed == null ? '' : '<span class="chip ' + (p.confirmed ? 'ok">อัพเดทแล้ว' : 'no">ยังไม่อัพเดท') + '</span>') : '<span class="chip st">' + esc(p.stage || 'ยังไม่ระบุขั้นตอน') + '</span>') + '</div>'
-        + '<div class="meta">งบ ' + esc(p.budget) + ' · ' + esc(p.khet) + (p.inOS ? '' : ' · นอก One Sheet') + (p.saved ? ' · ' + (state.exec ? 'อัพเดทล่าสุด ' : 'บันทึก ') + esc(p.saved) : '') + (p.photos ? ' · 📷 ' + p.photos : '') + (p.slide ? ' · สไลด์ ' + esc(p.slide) : '') + '</div>' + daysLine(p)
+        + (p.inOS ? (p.confirmed == null || state.exec ? '' : '<span class="chip ' + (p.confirmed ? 'ok">อัพเดทแล้ว' : 'no">ยังไม่อัพเดท') + '</span>') : '<span class="chip st">' + esc(p.stage || 'ยังไม่ระบุขั้นตอน') + '</span>') + '</div>'
+        + '<div class="meta">งบ ' + esc(p.budget) + ' · ' + esc(p.khet) + (p.inOS ? '' : ' · นอก One Sheet') + (p.saved ? ' · ' + (state.exec ? 'อัพเดทล่าสุด ' + esc(beDay(p.saved)) : 'บันทึก ' + esc(p.saved)) : '') + (p.photos ? ' · 📷 ' + p.photos : '') + (p.slide ? ' · สไลด์ ' + esc(p.slide) : '') + '</div>' + daysLine(p)
         + '<div class="who"><span>👷 หัวหน้า: <b>' + esc(p.lead || '-') + '</b></span><span>📁 ถือเอกสาร: <b>' + esc(p.holder || '-') + '</b></span>'
         + (state.admin && role ? '<span class="me-tag">คุณเป็น' + role + '</span>' : '') + (p.canEdit === false ? '<span style="color:var(--muted)">👀 ดูอย่างเดียว</span>' : '') + '</div>';
       if (res !== null) {
@@ -505,6 +505,7 @@ function openForm(i, edit){
   }
 }
 /* ---------- หน้าดูโครงการแบบสไลด์ (อ่านอย่างเดียว) ---------- */
+function beDay(s){ s = String(s || '').split(' ')[0]; return s.replace(/\/(\d{4})$/, function(m, y){ return '/' + (+y < 2400 ? +y + 543 : y); }); }
 function bullets(t){
   var lines = String(t || '').split(/\n+/).map(function(x){ return x.replace(/^\s*[-–•·]\s*/, '').trim(); }).filter(function(x){ return x && x !== '-'; });
   if (!lines.length) return '<div class="sl-none">-</div>';
@@ -537,7 +538,7 @@ function viewProject(i){
     + '<div class="sl-sec"><h4>แนวทางการแก้ไข</h4>' + bullets(p.solution) + '</div>'
     + '<div class="sl-sec"><h4>ผลการเบิกจ่าย</h4>' + bullets(p.pay) + '</div></div>'
     + '<div class="sl-foot">👷 หัวหน้าโครงการ: <b>' + esc(p.lead || '-') + '</b> · 📁 ผู้ถือเอกสาร: <b>' + esc(p.holder || '-') + '</b>'
-    + '</div>' + (p.saved ? '<div class="sl-upd">🕒 อัพเดทล่าสุด ' + esc(p.saved) + '</div>' : '') + '</div>';
+    + '</div>' + (p.saved ? '<div class="sl-upd">🕒 อัพเดทล่าสุด ' + esc(beDay(p.saved)) + '</div>' : '') + '</div>';
   var nav = '<div class="sl-nav"><button class="ghost" onclick="showList()">‹ กลับรายการ</button>'
     + (i > 0 ? '<button class="ghost" onclick="viewProject(' + (i - 1) + ')">‹ ก่อนหน้า</button>' : '')
     + (i < state.projects.length - 1 ? '<button class="ghost" onclick="viewProject(' + (i + 1) + ')">ถัดไป ›</button>' : '')
@@ -693,11 +694,11 @@ function showOverview(){
     {
       h += '<div class="sec sec-mine"><span>ข้อมูลอื่น ๆ</span></div><div class="tiles">';
       h += '<div class="tile" onclick="openTab(\'onesheet\')"><div class="t">📝 One Sheet</div>'
-        + (os.done == null ? '<div class="n">' + os.total + ' <small style="font-size:13px">โครงการ</small></div><div class="s">'
+        + (os.done == null || state.exec ? '<div class="n">' + os.total + ' <small style="font-size:13px">โครงการ</small></div><div class="s">'
           : '<div class="n">' + os.done + ' / ' + os.total + ' <small style="font-size:13px">อัพเดทแล้ว</small></div>'
           + '<div class="bar" style="height:6px;margin:4px 0 6px"><i style="width:' + pct + '%"></i></div><div class="s">' + pct + '%')
-        + (os.behind ? (os.done == null ? '' : ' · ') + '<b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + '</b>' : '')
-        + (os.pending.length ? '<br>ยังไม่อัพเดท: ' + os.pending.slice(0, 4).map(function(x){ return esc(x.name) + ' (' + x.n + ')'; }).join(', ') : '') + '</div></div>';
+        + (os.behind ? (os.done == null || state.exec ? '' : ' · ') + '<b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + '</b>' : '')
+        + (os.pending.length && !state.exec ? '<br>ยังไม่อัพเดท: ' + os.pending.slice(0, 4).map(function(x){ return esc(x.name) + ' (' + x.n + ')'; }).join(', ') : '') + '</div></div>';
       o.tabs.forEach(function(t){
         h += '<div class="tile" onclick="openTab(\'' + t.key + '\')"><div class="t">' + t.icon + ' ' + esc(t.title) + '</div>';
         if (t.error) { h += '<div class="s" style="color:var(--no)">' + esc(t.error) + '</div></div>'; return; }
