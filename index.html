@@ -202,7 +202,7 @@
 /* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
    จำลอง google.script.run ให้โค้ดเดิมใช้ต่อได้โดยไม่ต้องแก้ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzWT5mDP_uuUGUjuwKum8knbUcTgGRRAYnb-SQuKJKRWPUx3wQwITvBMcVq5806USb8-w/exec';
-var API_FUNCS = ['getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects'];
+var API_FUNCS = ['uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects'];
 function apiRunner_(ok, fail){
   var r = {
     withSuccessHandler: function(f){ return apiRunner_(f, fail); },
@@ -819,12 +819,49 @@ function showSheetTab(t){
   setNav(t.key); setHdr(t.icon + ' ' + t.title); loading();
   call('getTab', authArg({ key: t.key }), function(d){
     state.tabData = d; state.cur = t;
-    var h = (t.perm === 'edit' ? '<button class="primary" style="width:100%;margin-bottom:12px" onclick="rowForm(-1)">＋ เพิ่มรายการ</button>' : '')
+    var h = (t.perm === 'edit' ? '<div style="display:flex;gap:8px;margin-bottom:12px"><button class="primary" onclick="rowForm(-1)">＋ เพิ่มรายการ</button><button class="ghost" style="flex:1" onclick="fileForm()">📎 ส่งไฟล์</button></div>' : '')
       + '<input id="tq" class="search" placeholder="ค้นหาใน' + esc(t.title) + '" oninput="renderRows()">'
       + (t.statusCol ? '<select id="ts" onchange="renderRows()" style="margin-bottom:12px"><option value="">ทุกสถานะ</option>' + (t.choices[t.statusCol] || []).map(function(s){ return '<option>' + esc(s) + '</option>'; }).join('') + '</select>' : '')
-      + '<div id="tlist"></div>';
-    app(h); renderRows(); window.scrollTo(0, 0); setPdf(pdfSheetTab);
+      + '<div id="tlist"></div><div id="flist"></div>';
+    app(h); renderRows(); window.scrollTo(0, 0); setPdf(pdfSheetTab); loadFiles(t);
   });
+}
+/* ---------- ส่งไฟล์ให้ระบบอ่าน ---------- */
+function loadFiles(t){
+  call('listFiles', authArg({ key: t.key }), function(list){
+    var el = document.getElementById('flist'); if (!el || !list.length) return;
+    el.innerHTML = '<div class="sec sec-other"><span>📎 ไฟล์ที่ส่งล่าสุด</span></div>' + list.map(function(f){
+      var ok = f.status === 'ประมวลผลแล้ว', bad = /ไม่ได้/.test(f.status);
+      return '<div class="card"><div class="top"><span class="title"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name) + '</a></span><span class="chip ' + (ok ? 'ok' : (bad ? 'no' : 'st')) + '">' + esc(f.status || 'รอประมวลผล') + '</span></div>'
+        + '<div class="meta">' + esc(f.when) + ' · ' + esc(f.by) + (f.note ? '<br>' + esc(f.note) : '') + '</div>' + (f.result ? '<div class="info" style="margin-top:6px;white-space:pre-line">' + esc(f.result) + '</div>' : '') + '</div>';
+    }).join('');
+  }, function(){});
+}
+function fileForm(){
+  var t = state.cur;
+  app('<div class="card"><div class="title">📎 ส่งไฟล์ให้ระบบอ่าน · ' + esc(t.title) + '</div>'
+    + '<div class="info">แนบไฟล์ที่มีอยู่แล้วได้เลย เช่น Excel แผนงาน/ผลงาน, PDF, รูปถ่ายเอกสาร (ไม่เกิน 10 MB ต่อไฟล์) ระบบจะเก็บไฟล์ไว้ แล้วอ่านข้อมูลเข้าตาราง' + esc(t.title) + 'ให้ภายในรอบประมวลผลถัดไป สถานะจะขึ้นในหน้านี้</div>'
+    + '<label>ไฟล์</label><input id="u_file" type="file" multiple>'
+    + '<label>อธิบายสั้น ๆ <small>(เช่น แผนเรียงกระสอบทราย ท่อ2 ธ.ค. 69)</small></label><textarea id="u_note" style="min-height:70px"></textarea>'
+    + '<div class="err" id="uerr"></div>'
+    + '<div class="actions"><button class="ghost" onclick="showSheetTab(state.cur)">กลับ</button><button class="primary" id="btnUp" onclick="sendFiles()">ส่งไฟล์</button></div></div>');
+}
+function sendFiles(){
+  var files = Array.prototype.slice.call(document.getElementById('u_file').files || []), e = document.getElementById('uerr'), btn = document.getElementById('btnUp');
+  if (!files.length) { e.textContent = 'กรุณาเลือกไฟล์'; e.style.display = 'block'; return; }
+  var big = files.filter(function(f){ return f.size > 10 * 1024 * 1024; });
+  if (big.length) { e.textContent = 'ไฟล์ใหญ่เกิน 10 MB: ' + big.map(function(f){ return f.name; }).join(', '); e.style.display = 'block'; return; }
+  var note = document.getElementById('u_note').value, n = 0; btn.disabled = true;
+  (function next(){
+    if (n >= files.length) { toast('ส่งไฟล์แล้ว ' + files.length + ' ไฟล์'); showSheetTab(state.cur); return; }
+    btn.textContent = 'กำลังส่ง ' + (n + 1) + '/' + files.length + '…';
+    var r = new FileReader();
+    r.onload = function(){
+      call('uploadFile', authArg({ key: state.cur.key, filename: files[n].name, data: r.result, note: note }), function(){ n++; next(); },
+        function(msg){ btn.disabled = false; btn.textContent = 'ส่งไฟล์'; e.textContent = 'ส่ง ' + files[n].name + ' ไม่สำเร็จ: ' + msg; e.style.display = 'block'; });
+    };
+    r.readAsDataURL(files[n]);
+  })();
 }
 function renderRows(){
   var t = state.cur, d = state.tabData, q = document.getElementById('tq').value.trim().toLowerCase();
