@@ -184,6 +184,7 @@
   .wk-d.today span{background:#00A86B;color:#fff;font-weight:700} .wk-d.sel{background:#e3f1fb;outline:2px solid #1E88E5}
   .wk-f{display:flex;gap:8px;justify-content:flex-end;margin-top:6px} .wk-f .ghost{padding:6px 12px;font-size:14px}
   .cal-d em{font-style:normal;font-size:9.5px;line-height:1.2;color:#0B5C8C;background:#e3f1fb;border-radius:4px;padding:1px 2px;margin-top:2px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;width:95%}
+.sync{position:fixed;left:50%;top:62px;transform:translateX(-50%);background:#e8f0fe;color:#1a56b0;border:1px solid #c6d8fb;font-size:13px;padding:4px 12px;border-radius:999px;z-index:20;display:none;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 </style>
 </head>
 <body>
@@ -237,21 +238,53 @@ function store(k, v){ try { if (v === undefined) return localStorage.getItem(k);
 function toast(msg){ var t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; setTimeout(function(){ t.style.display = 'none'; }, 2500); }
 function cred(){ return { name: state.person, pin: state.pin }; }
 function call(fn, arg, ok, fail){
-  google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){
+  var write = /^(save|delete|upload|clear|add)/.test(fn);
+  google.script.run.withSuccessHandler(write ? function(d){ clearCache(); ok && ok(d); } : ok).withFailureHandler(function(e){
     var msg = e && e.message ? e.message : String(e);
     if (msg.indexOf('AUTH:') >= 0) { store('os_pin', null); state.pin = null; showPin(state.person, 'รหัสไม่ถูกต้อง หรือรหัสถูกเปลี่ยน กรุณาใส่ใหม่'); return; }
     (fail || showError)(msg);
   })[fn](arg);
 }
+/* ---------- โหลดเร็ว: แสดงข้อมูลชุดล่าสุดที่เก็บในเครื่องทันที แล้วค่อยอัปเดตเมื่อข้อมูลใหม่มาถึง ---------- */
+function syncBadge(on){
+  var b = document.getElementById('sync');
+  if (!b) { b = document.createElement('div'); b.id = 'sync'; b.className = 'sync'; b.textContent = '🔄 กำลังอัปเดตข้อมูลล่าสุด…'; document.body.appendChild(b); }
+  b.style.display = on ? 'block' : 'none';
+}
+function ckey(key){ return 'c_' + (state.person || '') + '|' + key; }
+function callC(fn, arg, key, ok, fail){
+  var k = ckey(key), old = store(k), shown = null, a = document.getElementById('app');
+  state.cseq = (state.cseq || 0) + 1; var seq = state.cseq;
+  if (old) { try { ok(JSON.parse(old)); shown = a.firstElementChild; syncBadge(true); } catch(e){ old = null; } }
+  call(fn, arg, function(d){
+    var s = JSON.stringify(d);
+    try { store(k, s); } catch(e){ try { localStorage.removeItem(k); } catch(e2){} }
+    if (!old) { ok(d); return; }
+    if (seq === state.cseq) syncBadge(false);
+    if (s === old || a.firstElementChild !== shown) return;   // ไม่เปลี่ยน หรือผู้ใช้ไปหน้าอื่นแล้ว
+    var keep = {}; a.querySelectorAll('input[id],select[id],textarea[id]').forEach(function(x){ if (x.value) keep[x.id] = x.value; });
+    var y = window.scrollY;
+    ok(d);
+    Object.keys(keep).forEach(function(id){ var x = document.getElementById(id); if (x && x.value !== keep[id]) { x.value = keep[id]; x.dispatchEvent(new Event(x.tagName === 'SELECT' ? 'change' : 'input')); } });
+    window.scrollTo(0, y);
+  }, function(msg){
+    if (seq === state.cseq) syncBadge(false);
+    if (old) { toast('อัปเดตไม่สำเร็จ กำลังแสดงข้อมูลชุดล่าสุดในเครื่อง'); return; }
+    (fail || showError)(msg);
+  });
+}
+function clearCache(){
+  try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('c_') === 0 && k.indexOf('c_|') !== 0) localStorage.removeItem(k); }); } catch(e){}
+}
 function showError(msg){ document.getElementById('app').innerHTML = '<div class="err" style="display:block">' + esc(msg) + '</div><p style="text-align:center"><button class="ghost" onclick="logout()">กลับหน้าแรก</button></p>'; }
-function logout(){ hideNav(); store('os_person', null); store('os_pin', null); state.person = null; state.pin = null; showPeople(); }
+function logout(){ hideNav(); syncBadge(false); clearCache(); store('os_person', null); store('os_pin', null); state.person = null; state.pin = null; showPeople(); }
 
 /* ---------- หน้าเลือกชื่อ ---------- */
 function showPeople(){
   document.getElementById('btnSwitch').style.display = 'none';
   document.getElementById('hdr').textContent = 'กองระบบท่อระบายน้ำ';
   document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดรายชื่อ…</div>';
-  call('getPeople', null, function(list){
+  callC('getPeople', null, 'people', function(list){
     var h = '<div class="hero"><img src="'+document.querySelector('header .logo').src+'" alt=""><div><div class="hero-t">กองระบบท่อระบายน้ำ</div><div class="hero-s">สำนักการระบายน้ำ กรุงเทพมหานคร<br>ระบบติดตามงานและข้อมูลกอง</div></div></div><p class="hint">เลือกชื่อของคุณเพื่อเข้าใช้งาน</p><input class="search" placeholder="ค้นหาชื่อ" oninput="filterPeople(this.value)"><div class="people" id="plist">';
     var people = list.map(function(x){ return typeof x === 'string' ? { name: x, title: '', group: 'staff' } : x; });
     var grp = function(g, title){
@@ -272,13 +305,19 @@ function filterPeople(q){
 /* ---------- เข้าใช้ (ถ้าไม่ต้องใช้รหัส จะเข้าได้เลย) ---------- */
 function tryName(name, pin){
   state.person = name;
-  document.getElementById('app').innerHTML = '<div class="loading">กำลังเข้าใช้…</div>';
+  var cu = null; try { cu = JSON.parse(store(ckey('user')) || 'null'); } catch(e){}
+  if (cu) { state.pin = pin || ''; setUser(cu); goHome(); }   // เปิดหน้าเดิมทันที แล้วตรวจสิทธิ์ตามหลัง
+  else document.getElementById('app').innerHTML = '<div class="loading">กำลังเข้าใช้…</div>';
   google.script.run.withSuccessHandler(function(u){
-    state.pin = pin || ''; state.admin = u.admin; state.oneSheet = u.oneSheet || null; store('os_person', name); setUser(u); goHome();
+    state.pin = pin || ''; state.admin = u.admin; state.oneSheet = u.oneSheet || null; store('os_person', name);
+    var same = cu && JSON.stringify(cu) === JSON.stringify(u);
+    store(ckey('user'), JSON.stringify(u)); setUser(u);
+    if (!cu) goHome(); else if (!same && state.tab) setNav(state.tab);
   }).withFailureHandler(function(err){
     var m = err && err.message ? err.message : String(err);
     if (pin) store('os_pin', null);
-    if (m.indexOf('AUTH:') >= 0) showPin(name); else showError(m);
+    if (m.indexOf('AUTH:') >= 0) { store(ckey('user'), null); showPin(name); }
+    else if (cu) toast('เชื่อมต่อไม่ได้ กำลังแสดงข้อมูลชุดล่าสุดในเครื่อง'); else showError(m);
   }).login({ name: name, pin: pin || '' });
 }
 
@@ -304,7 +343,7 @@ function doLogin(){
     state.pin = pin; state.admin = u.admin; state.oneSheet = u.oneSheet || null;
     store('os_person', state.person);
     if (document.getElementById('f_rem').checked) store('os_pin', pin); else store('os_pin', null);
-    setUser(u); goHome();
+    store(ckey('user'), JSON.stringify(u)); setUser(u); goHome();
   }).withFailureHandler(function(err){
     var m = (err && err.message ? err.message : String(err)).replace('AUTH: ', '');
     btn.disabled = false; btn.textContent = 'เข้าใช้'; e.textContent = m; e.style.display = 'block';
@@ -317,7 +356,7 @@ function showList(){
   document.getElementById('btnSwitch').style.display = '';
   document.getElementById('hdr').textContent = state.admin ? state.person + ' · ทุกโครงการ' : state.person;
   document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดโครงการ…</div>';
-  call('getProjects', cred(), function(list){
+  callC('getProjects', cred(), 'proj', function(list){
     state.projects = list;
     var me = state.person;
     var isMine = function(p){ return p.holder === me || p.lead === me; };
@@ -328,7 +367,7 @@ function showList(){
       var role = p.holder === me ? 'ผู้ถือเอกสาร' : (p.lead === me ? 'หัวหน้า' : '');
       var c = '<div class="card tap' + (state.admin && role ? ' mine' : '') + '" onclick="openForm(' + i + ')"><div class="top"><span class="no">#' + esc(p.no) + '</span>'
         + '<span class="title">' + esc(p.name) + '</span>'
-        + (p.inOS ? '<span class="chip ' + (p.confirmed ? 'ok">อัพเดทแล้ว' : 'no">ยังไม่อัพเดท') + '</span>' : '<span class="chip st">' + esc(p.stage || 'ยังไม่ระบุขั้นตอน') + '</span>') + '</div>'
+        + (p.inOS ? (p.confirmed == null ? '' : '<span class="chip ' + (p.confirmed ? 'ok">อัพเดทแล้ว' : 'no">ยังไม่อัพเดท') + '</span>') : '<span class="chip st">' + esc(p.stage || 'ยังไม่ระบุขั้นตอน') + '</span>') + '</div>'
         + '<div class="meta">งบ ' + esc(p.budget) + ' · ' + esc(p.khet) + (p.inOS ? '' : ' · นอก One Sheet') + (p.saved ? ' · บันทึก ' + esc(p.saved) : '') + (p.photos ? ' · 📷 ' + p.photos : '') + (p.slide ? ' · สไลด์ ' + esc(p.slide) : '') + '</div>' + daysLine(p)
         + '<div class="who"><span>👷 หัวหน้า: <b>' + esc(p.lead || '-') + '</b></span><span>📁 ถือเอกสาร: <b>' + esc(p.holder || '-') + '</b></span>'
         + (state.admin && role ? '<span class="me-tag">คุณเป็น' + role + '</span>' : '') + (p.canEdit === false ? '<span style="color:var(--muted)">👀 ดูอย่างเดียว</span>' : '') + '</div>';
@@ -345,7 +384,14 @@ function showList(){
     };
     var h = oneSheetBtn();
     if (!list.length) h += '<p class="hint">ไม่พบโครงการของชื่อนี้</p>';
-    if (state.admin) {
+    if (state.exec) {
+      // ผู้บริหาร: เห็นเนื้องานและความคืบหน้า ไม่เห็นสถานะการอัพเดทของเจ้าหน้าที่
+      var osE = list.filter(function(p){ return p.inOS; }), outE = list.filter(function(p){ return !p.inOS; });
+      var late = osE.filter(function(p){ return p.plan !== '' && p.result !== '' && Number(p.result) < Number(planVal(p)); }).length;
+      h += '<div class="sec sec-mine"><span>โครงการใน One Sheet (' + osE.length + ')</span><span class="sec-todo">' + (late ? 'ช้ากว่าแผน ' + late : '') + '</span></div>';
+      osE.forEach(function(p){ h += card(p); });
+      if (outE.length) h += outSec(outE);
+    } else if (state.admin) {
       // ----- แดชบอร์ดสถานะ -----
       var active = list.filter(function(p){ return p.budget !== '2570' && p.inOS; });
       var done = active.filter(function(p){ return p.confirmed; }).length;
@@ -573,7 +619,7 @@ function planLocked(p){ return p.planAuto !== '' && p.planAuto != null; }
 /* ---------- หน้าภาพรวม ---------- */
 function showOverview(){
   setNav('overview'); setHdr('ภาพรวม · ' + state.person); loading();
-  call('getOverview', authArg(), function(o){
+  callC('getOverview', authArg(), 'ov', function(o){
     var h = '', os = o.os, pct = os.total ? Math.round(os.done / os.total * 100) : 0;
     if (o.meetings) {
       h += '<div class="sec sec-mine" style="margin-top:0"><span>📅 ประชุม 7 วันข้างหน้า</span></div>';
@@ -582,9 +628,10 @@ function showOverview(){
     {
       h += '<div class="sec sec-mine"><span>ข้อมูลอื่น ๆ</span></div><div class="tiles">';
       h += '<div class="tile" onclick="openTab(\'onesheet\')"><div class="t">📝 One Sheet</div>'
-        + '<div class="n">' + os.done + ' / ' + os.total + ' <small style="font-size:13px">อัพเดทแล้ว</small></div>'
-        + '<div class="bar" style="height:6px;margin:4px 0 6px"><i style="width:' + pct + '%"></i></div>'
-        + '<div class="s">' + pct + '%' + (os.behind ? ' · <b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + '</b>' : '')
+        + (os.done == null ? '<div class="n">' + os.total + ' <small style="font-size:13px">โครงการ</small></div><div class="s">'
+          : '<div class="n">' + os.done + ' / ' + os.total + ' <small style="font-size:13px">อัพเดทแล้ว</small></div>'
+          + '<div class="bar" style="height:6px;margin:4px 0 6px"><i style="width:' + pct + '%"></i></div><div class="s">' + pct + '%')
+        + (os.behind ? (os.done == null ? '' : ' · ') + '<b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + '</b>' : '')
         + (os.pending.length ? '<br>ยังไม่อัพเดท: ' + os.pending.slice(0, 4).map(function(x){ return esc(x.name) + ' (' + x.n + ')'; }).join(', ') : '') + '</div></div>';
       o.tabs.forEach(function(t){
         h += '<div class="tile" onclick="openTab(\'' + t.key + '\')"><div class="t">' + t.icon + ' ' + esc(t.title) + '</div>';
@@ -653,7 +700,7 @@ function budgetCard(sheet, hd, r, note){
 }
 function showBudget(t){
   setNav(t.key); setHdr(t.icon + ' ' + t.title); loading('กำลังโหลดฐานข้อมูลโครงการ…');
-  call('getBudgetDb', authArg(), function(db){
+  callC('getBudgetDb', authArg(), 'budget', function(db){
     state.budget = db;
     var years = db.map(function(s){ return s.sheet; }), sts = {};
     db.forEach(function(s){ var i = col(s.headers, /^สถานะ/); s.rows.forEach(function(r){ if (i >= 0 && r[i]) sts[r[i]] = 1; }); });
@@ -703,7 +750,7 @@ function loadWeek(){
   var c = state.cal; c.mode = 'week';
   c.ws = weekStart(c.sel); c.we = new Date(c.ws); c.we.setDate(c.we.getDate() + 27);
   loading('กำลังโหลดนัดประชุม…');
-  call('getMeetings', authArg({ from: ymd(c.ws), to: ymd(c.we) }), function(list){ indexMeet(list, c.we); renderWeek(); });
+  callC('getMeetings', authArg({ from: ymd(c.ws), to: ymd(c.we) }), 'mw_' + ymd(c.ws), function(list){ indexMeet(list, c.we); renderWeek(); });
 }
 function indexMeet(list, end){
   var c = state.cal;
@@ -761,7 +808,7 @@ function loadMonth(){
   var c = state.cal, first = new Date(c.y, c.m, 1), last = new Date(c.y, c.m + 1, 0);
   c.gs = new Date(c.y, c.m, 1 - first.getDay()); c.ge = new Date(c.y, c.m + 1, 6 - last.getDay());
   loading('กำลังโหลดปฏิทิน…');
-  call('getMeetings', authArg({ from: ymd(c.gs), to: ymd(c.ge) }), function(list){ indexMeet(list, c.ge); renderCal(); });
+  callC('getMeetings', authArg({ from: ymd(c.gs), to: ymd(c.ge) }), 'mm_' + ymd(c.gs), function(list){ indexMeet(list, c.ge); renderCal(); });
 }
 function renderCal(){
   var c = state.cal, today = ymd(new Date());
@@ -817,7 +864,7 @@ function isNumH(h){ return /\((ม\.|ใบ|บาท|ลบ\.ม\.[^)]*)\)$/.te
 function fmtVal(h, v){ if (v === '' || v == null) return ''; if (isDateH(h)) return thDate(v); if (isNumH(h) && h !== 'ละติจูด' && h !== 'ลองจิจูด') return num(v); return String(v); }
 function showSheetTab(t){
   setNav(t.key); setHdr(t.icon + ' ' + t.title); loading();
-  call('getTab', authArg({ key: t.key }), function(d){
+  callC('getTab', authArg({ key: t.key }), 'tab_' + t.key, function(d){
     state.tabData = d; state.cur = t;
     var h = (t.perm === 'edit' ? '<div style="display:flex;gap:8px;margin-bottom:12px"><button class="primary" onclick="rowForm(-1)">＋ เพิ่มรายการ</button><button class="ghost" style="flex:1" onclick="fileForm()">📎 ส่งไฟล์</button></div>' : '')
       + '<input id="tq" class="search" placeholder="ค้นหาใน' + esc(t.title) + '" oninput="renderRows()">'
@@ -959,10 +1006,11 @@ function pdfOneSheet(){
   var rows = os.map(function(p){
     var d = (p.plan !== '' && p.result !== '') ? Math.round((p.result - p.plan) * 10) / 10 : '';
     return ['#' + p.no + (p.slide ? ' (สไลด์ ' + p.slide + ')' : ''), p.name, p.khet, p.holder, p.plan !== '' ? p.plan + '%' : '-', p.result !== '' ? p.result + '%' : '-',
-      d === '' ? '-' : (d > 0 ? '+' : '') + d + '%', p.dTotal == null ? '-' : (p.dLeft < 0 ? 'เกิน ' + (-p.dLeft) : 'เหลือ ' + p.dLeft), p.confirmed ? 'อัพเดทแล้ว' : 'ยังไม่อัพเดท'];
+      d === '' ? '-' : (d > 0 ? '+' : '') + d + '%', p.dTotal == null ? '-' : (p.dLeft < 0 ? 'เกิน ' + (-p.dLeft) : 'เหลือ ' + p.dLeft)].concat(state.exec ? [] : [p.confirmed ? 'อัพเดทแล้ว' : 'ยังไม่อัพเดท']);
   });
-  var body = '<div class="p-kpi">อัพเดทแล้ว ' + done + ' / ' + os.length + ' โครงการ</div>'
-    + tbl(['ลำดับ', 'โครงการ', 'เขต', 'ผู้ถือเอกสาร', 'แผน', 'ผลงาน', 'เร็ว/ช้า', 'วัน', 'สถานะ'], rows);
+  var heads = ['ลำดับ', 'โครงการ', 'เขต', 'ผู้ถือเอกสาร', 'แผน', 'ผลงาน', 'เร็ว/ช้า', 'วัน'].concat(state.exec ? [] : ['สถานะ']);
+  var body = (state.exec ? '<div class="p-kpi">' + os.length + ' โครงการ</div>' : '<div class="p-kpi">อัพเดทแล้ว ' + done + ' / ' + os.length + ' โครงการ</div>')
+    + tbl(heads, rows);
   if (out.length) body += '<h3>นอก One Sheet (ยังไม่ปิดโครงการ)</h3>' + tbl(['งบปี', 'โครงการ', 'เขต', 'ขั้นตอนปัจจุบัน', 'ผู้ถือเอกสาร'], out.map(function(p){ return [p.budget, p.name, p.khet, p.stage, p.holder]; }));
   printDoc('รายงานความคืบหน้าโครงการ (One Sheet)', state.filter ? 'เฉพาะผู้ถือเอกสาร: ' + state.filter : (state.admin ? 'ทุกโครงการ' : 'โครงการของ ' + state.person), body, true);
 }
