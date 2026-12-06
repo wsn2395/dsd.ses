@@ -539,16 +539,17 @@ function planLocked(p){ return p.planAuto !== '' && p.planAuto != null; }
 function showOverview(){
   setNav('overview'); setHdr('ภาพรวม · ' + state.person); loading();
   call('getOverview', authArg(), function(o){
-    var h = oneSheetBtn(), os = o.os, pct = os.total ? Math.round(os.done / os.total * 100) : 0;
+    var h = '', os = o.os, pct = os.total ? Math.round(os.done / os.total * 100) : 0;
+    if (o.meetings) {
+      h += '<div class="sec sec-mine" style="margin-top:0"><span>📅 ประชุม 7 วันข้างหน้า</span></div>';
+      h += o.meetings.length ? o.meetings.map(meetCard).join('') : '<p class="hint">ไม่มีนัดประชุม</p>';
+    }
+    h += oneSheetBtn();
     h += '<div class="dash" onclick="openTab(\'onesheet\')" style="cursor:pointer"><div class="dash-top"><div><div class="dash-big">' + os.done + ' / ' + os.total + '</div>'
       + '<div class="dash-sub">One Sheet: โครงการที่อัพเดทสัปดาห์นี้' + (os.behind ? ' · <b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + ' โครงการ</b>' : '') + '</div></div>'
       + '<div class="dash-pct" style="color:' + (pct === 100 ? 'var(--ok)' : 'var(--navy)') + '">' + pct + '%</div></div>'
       + '<div class="bar" style="height:10px"><i style="width:' + pct + '%"></i></div>'
       + (os.pending.length ? '<div class="dash-sub" style="margin-top:8px">ยังไม่อัพเดท: ' + os.pending.slice(0, 6).map(function(x){ return esc(x.name) + ' (' + x.n + ')'; }).join(', ') + '</div>' : '') + '</div>';
-    if (o.meetings) {
-      h += '<div class="sec sec-mine"><span>📅 ประชุม 7 วันข้างหน้า</span></div>';
-      h += o.meetings.length ? o.meetings.map(meetCard).join('') : '<p class="hint">ไม่มีนัดประชุม</p>';
-    }
     if (o.tabs.length) {
       h += '<div class="sec sec-mine"><span>ข้อมูลอื่น ๆ</span></div><div class="tiles">';
       o.tabs.forEach(function(t){
