@@ -589,6 +589,7 @@ function showOverview(){
       o.tabs.forEach(function(t){
         h += '<div class="tile" onclick="openTab(\'' + t.key + '\')"><div class="t">' + t.icon + ' ' + esc(t.title) + '</div>';
         if (t.error) { h += '<div class="s" style="color:var(--no)">' + esc(t.error) + '</div></div>'; return; }
+        if (t.ok != null) h += '<div class="n">' + t.ok + ' / ' + t.count + ' <small style="font-size:13px">ใช้งานได้</small></div>'; else
         h += '<div class="n">' + (t.sum != null ? num(t.sum) + ' <small style="font-size:13px">' + esc(t.sumUnit) + '</small>' : num(t.count) + ' <small style="font-size:13px">รายการ</small>') + '</div>'
           + '<div class="s">' + Object.keys(t.status || {}).map(function(k){ return esc(k) + ' ' + t.status[k]; }).join('<br>') + '</div></div>';
       });
@@ -853,12 +854,13 @@ function rowForm(i){
   var h = '<div class="card"><div class="title">' + (i >= 0 ? esc(fmtVal(t.titleCol, r.v[t.titleCol])) : 'เพิ่ม' + esc(t.title)) + '</div>' + mapLink(r.v['ละติจูด'], r.v['ลองจิจูด']) + '</div>';
   d.headers.forEach(function(hd, k){
     if (AUTO.indexOf(hd) >= 0) return;
+    if ((t.autoCols || []).indexOf(hd) >= 0) { if (r.v[hd]) h += '<label>' + esc(hd) + ' <small>(อัตโนมัติ)</small></label><div class="diff" style="text-align:left;font-weight:600">' + esc(r.v[hd]) + '</div>'; return; }
     var v = r.v[hd] == null ? '' : r.v[hd], id = 'r_' + k, dis = edit ? '' : ' disabled';
     h += '<label for="' + id + '">' + esc(hd) + (hd === t.titleCol ? ' <small>(จำเป็น)</small>' : '') + '</label>';
     if (t.choices[hd]) h += '<select id="' + id + '"' + dis + '><option value=""></option>' + t.choices[hd].map(function(c){ return '<option' + (c === v ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>';
     else if (isDateH(hd)) h += '<input id="' + id + '" type="date" value="' + esc(v) + '"' + dis + '>';
     else if (isNumH(hd)) h += '<input id="' + id + '" type="number" inputmode="decimal" step="any" value="' + esc(v) + '"' + dis + '>';
-    else if (/หมายเหตุ|สาเหตุ/.test(hd)) h += '<textarea id="' + id + '"' + dis + '>' + esc(v) + '</textarea>';
+    else if (/หมายเหตุ|สาเหตุ|รายละเอียด|ข้อมูลเพิ่มเติม/.test(hd)) h += '<textarea id="' + id + '"' + dis + '>' + esc(v) + '</textarea>';
     else h += '<input id="' + id + '" value="' + esc(v) + '"' + dis + '>';
     if (hd === 'ลองจิจูด' && edit) h += '<button class="ghost" style="margin-top:8px;padding:8px 12px" onclick="useGps()">📍 ใช้ตำแหน่งปัจจุบันของฉัน</button>';
   });
