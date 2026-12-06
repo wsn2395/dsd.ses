@@ -544,21 +544,20 @@ function showOverview(){
       h += '<div class="sec sec-mine" style="margin-top:0"><span>📅 ประชุม 7 วันข้างหน้า</span></div>';
       h += o.meetings.length ? o.meetings.map(meetCard).join('') : '<p class="hint">ไม่มีนัดประชุม</p>';
     }
-    h += oneSheetBtn();
-    h += '<div class="dash" onclick="openTab(\'onesheet\')" style="cursor:pointer"><div class="dash-top"><div><div class="dash-big">' + os.done + ' / ' + os.total + '</div>'
-      + '<div class="dash-sub">One Sheet: โครงการที่อัพเดทสัปดาห์นี้' + (os.behind ? ' · <b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + ' โครงการ</b>' : '') + '</div></div>'
-      + '<div class="dash-pct" style="color:' + (pct === 100 ? 'var(--ok)' : 'var(--navy)') + '">' + pct + '%</div></div>'
-      + '<div class="bar" style="height:10px"><i style="width:' + pct + '%"></i></div>'
-      + (os.pending.length ? '<div class="dash-sub" style="margin-top:8px">ยังไม่อัพเดท: ' + os.pending.slice(0, 6).map(function(x){ return esc(x.name) + ' (' + x.n + ')'; }).join(', ') + '</div>' : '') + '</div>';
-    if (o.tabs.length) {
+    {
       h += '<div class="sec sec-mine"><span>ข้อมูลอื่น ๆ</span></div><div class="tiles">';
+      h += '<div class="tile" onclick="openTab(\'onesheet\')"><div class="t">📝 One Sheet</div>'
+        + '<div class="n">' + os.done + ' / ' + os.total + ' <small style="font-size:13px">อัพเดทแล้ว</small></div>'
+        + '<div class="bar" style="height:6px;margin:4px 0 6px"><i style="width:' + pct + '%"></i></div>'
+        + '<div class="s">' + pct + '%' + (os.behind ? ' · <b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + '</b>' : '')
+        + (os.pending.length ? '<br>ยังไม่อัพเดท: ' + os.pending.slice(0, 4).map(function(x){ return esc(x.name) + ' (' + x.n + ')'; }).join(', ') : '') + '</div></div>';
       o.tabs.forEach(function(t){
         h += '<div class="tile" onclick="openTab(\'' + t.key + '\')"><div class="t">' + t.icon + ' ' + esc(t.title) + '</div>';
         if (t.error) { h += '<div class="s" style="color:var(--no)">' + esc(t.error) + '</div></div>'; return; }
         h += '<div class="n">' + (t.sum != null ? num(t.sum) + ' <small style="font-size:13px">' + esc(t.sumUnit) + '</small>' : num(t.count) + ' <small style="font-size:13px">รายการ</small>') + '</div>'
           + '<div class="s">' + Object.keys(t.status || {}).map(function(k){ return esc(k) + ' ' + t.status[k]; }).join('<br>') + '</div></div>';
       });
-      h += '</div>';
+      h += '</div>' + oneSheetBtn();
     }
     app(h); window.scrollTo(0, 0); setPdf(function(){ pdfClone('ภาพรวมกองระบบท่อระบายน้ำ', '', document.getElementById('app')); });
   });
