@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<title>ระบบงาน กรท. · กลุ่มงานวิศวกรรมท่อระบายน้ำ กองระบบท่อระบายน้ำ</title>
+<title>กองระบบท่อระบายน้ำ · สำนักการระบายน้ำ</title>
 <link rel="icon" href="icon-32.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="งาน กรท.">
+<meta name="apple-mobile-web-app-title" content="กองระบบท่อ">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Prompt:wght@500;600&display=swap" rel="stylesheet">
@@ -129,17 +129,51 @@
   input[readonly]{color:#10241f;font-weight:700}
   .tile .t{color:#2c4a42}
   .toast{background:#10241f;border-radius:12px}
+  .btn-person{display:block;width:100%;margin-bottom:8px}
+  .ptitle{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:2px}
+  #plist .sec{margin-top:8px}
+
+  #print{display:none}
+  @media (min-width:820px){
+    main{max-width:1120px;padding:20px 24px}
+    #app.listview,#tlist,#blist,#sres{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}
+    #app.listview>:not(.card),#tlist>:not(.card),#blist>:not(.card),#sres>:not(.card){grid-column:1/-1}
+    .tiles{grid-template-columns:repeat(3,1fr)}
+    .people{grid-template-columns:1fr 1fr}
+    #plist{display:grid;grid-template-columns:1fr 1fr;gap:0 12px} #plist .sec{grid-column:1/-1}
+    .nav{justify-content:center}
+  }
+  @media print{
+    body{background:#fff}
+    body>*:not(#print){display:none!important}
+    #print{display:block;font-family:Sarabun,sans-serif;color:#000;font-size:10.5pt}
+    .p-head{display:flex;gap:12px;align-items:center;border-bottom:3px solid #00744B;padding-bottom:8px;margin-bottom:10px}
+    .p-head img{width:46px;height:46px;border-radius:10px}
+    .p-org{font-size:10pt;color:#00744B;font-weight:600}.p-title{font-size:15pt;font-weight:700}.p-sub{font-size:10pt;color:#444}
+    .p-kpi{font-weight:700;margin:6px 0 8px}
+    .p-tbl{width:100%;border-collapse:collapse;margin-bottom:10px}
+    .p-tbl th,.p-tbl td{border:1px solid #9aa;padding:4px 6px;vertical-align:top;text-align:left}
+    .p-tbl thead th{background:#e3f1ec;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .p-tbl tr{page-break-inside:avoid}
+    .p-kv th{width:24%;background:#f2f6f5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .p-clone .card,.p-clone .dash,.p-clone .tile{border:1px solid #bbb;box-shadow:none;break-inside:avoid;margin-bottom:6px;padding:8px}
+    .p-clone .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+    .p-foot{margin-top:10px;font-size:9pt;color:#555;border-top:1px solid #ccc;padding-top:4px}
+    h3{font-size:12pt;margin:12px 0 6px}
+  }
 </style>
 </head>
 <body>
 <header>
   <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4gPGRlZnM+IDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4gPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDA4NzVBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEI1QzhDIi8+IDwvbGluZWFyR3JhZGllbnQ+IDxsaW5lYXJHcmFkaWVudCBpZD0iZHJvcCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPiA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkZGRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEREYzRjciLz4gPC9saW5lYXJHcmFkaWVudD4gPC9kZWZzPiA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0idXJsKCNiZykiLz4gPHBhdGggZD0iTTAgMzkyYzQ4LTIyIDk2LTIyIDE0NCAwczk2IDIyIDE0NCAwIDk2LTIyIDE0NCAwIDY0IDE2IDgwIDEwVjUxMkgweiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iLjE0Ii8+IDxwYXRoIGQ9Ik0wIDQzMGM0OC0yMCA5Ni0yMCAxNDQgMHM5NiAyMCAxNDQgMCA5Ni0yMCAxNDQgMCA2NCAxNCA4MCA4VjUxMkgweiIgZmlsbD0iI2ZmZmZmZiIgb3BhY2l0eT0iLjEyIi8+IDxwYXRoIGQ9Ik0yNTYgNzBDMjU2IDcwIDEyOCAyMTQgMTI4IDMwMGExMjggMTI4IDAgMCAwIDI1NiAwQzM4NCAyMTQgMjU2IDcwIDI1NiA3MHoiIGZpbGw9InVybCgjZHJvcCkiLz4gPGNpcmNsZSBjeD0iMjU2IiBjeT0iMzA2IiByPSI3NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDA3NDRCIiBzdHJva2Utd2lkdGg9IjIyIi8+IDxjaXJjbGUgY3g9IjI1NiIgY3k9IjMwNiIgcj0iNTIiIGZpbGw9IiNmZmZmZmYiLz4gPHBhdGggZD0iTTIwNCAzMThhNTIgNTIgMCAwIDAgMTA0IDB6IiBmaWxsPSIjMUU4RkM2Ii8+IDxwYXRoIGQ9Ik0yMTAgMzE4YzEyLTggMjQtOCAzNiAwczI0IDggMzYgMCAxOC02IDI2IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4gPC9zdmc+" alt="">
-  <h1 id="hdr">ระบบงาน กรท.</h1>
+  <h1 id="hdr">กองระบบท่อระบายน้ำ</h1>
+  <button id="btnPdf" style="display:none" onclick="if(state.pdf)state.pdf()">📄 PDF</button>
   <button id="btnSwitch" style="display:none" onclick="logout()">ออกจากระบบ</button>
 </header>
 <nav id="nav" class="nav" style="display:none"></nav>
 <main id="app"><div class="loading">กำลังโหลด…</div></main>
 <div class="toast" id="toast"></div>
+<div id="print"></div>
 
 <script>
 /* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
@@ -192,17 +226,24 @@ function logout(){ hideNav(); store('os_person', null); store('os_pin', null); s
 /* ---------- หน้าเลือกชื่อ ---------- */
 function showPeople(){
   document.getElementById('btnSwitch').style.display = 'none';
-  document.getElementById('hdr').textContent = 'ระบบงาน กรท.';
+  document.getElementById('hdr').textContent = 'กองระบบท่อระบายน้ำ';
   document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดรายชื่อ…</div>';
   call('getPeople', null, function(list){
-    var h = '<div class="hero"><img src="'+document.querySelector('header .logo').src+'" alt=""><div><div class="hero-t">ระบบติดตามงานท่อระบายน้ำ</div><div class="hero-s">กลุ่มงานวิศวกรรมท่อระบายน้ำ<br>กองระบบท่อระบายน้ำ สำนักการระบายน้ำ</div></div></div><p class="hint">เลือกชื่อของคุณเพื่อเข้าใช้งาน</p><input class="search" placeholder="ค้นหาชื่อ" oninput="filterPeople(this.value)"><div class="people" id="plist">';
-    list.forEach(function(n){ h += '<button class="btn-person" data-n="' + esc(n) + '" onclick="tryName(this.dataset.n)">' + esc(n) + '</button>'; });
+    var h = '<div class="hero"><img src="'+document.querySelector('header .logo').src+'" alt=""><div><div class="hero-t">กองระบบท่อระบายน้ำ</div><div class="hero-s">สำนักการระบายน้ำ กรุงเทพมหานคร<br>ระบบติดตามงานและข้อมูลกอง</div></div></div><p class="hint">เลือกชื่อของคุณเพื่อเข้าใช้งาน</p><input class="search" placeholder="ค้นหาชื่อ" oninput="filterPeople(this.value)"><div class="people" id="plist">';
+    var people = list.map(function(x){ return typeof x === 'string' ? { name: x, title: '', group: 'staff' } : x; });
+    var grp = function(g, title){
+      var arr = people.filter(function(p){ return p.group === g; });
+      if (!arr.length) return '';
+      return '<div class="sec ' + (g === 'exec' ? 'sec-mine' : 'sec-other') + '"><span>' + title + '</span><span class="sec-todo">' + arr.length + ' คน</span></div>'
+        + arr.map(function(p){ return '<button class="btn-person" data-n="' + esc(p.name) + '" onclick="tryName(this.dataset.n)">' + esc(p.name) + (p.title ? '<small class="ptitle">' + esc(p.title) + '</small>' : '') + '</button>'; }).join('');
+    };
+    h += grp('exec', '👔 ผู้บริหาร') + grp('staff', '👷 ผู้ปฏิบัติงาน · กลุ่มงานวิศวกรรมท่อระบายน้ำ');
     h += '</div>';
     document.getElementById('app').innerHTML = h;
   });
 }
 function filterPeople(q){
-  document.querySelectorAll('#plist .btn-person').forEach(function(b){ b.style.display = b.textContent.indexOf(q) >= 0 ? '' : 'none'; });
+  document.querySelectorAll('#plist .btn-person').forEach(function(b){ b.style.display = b.textContent.indexOf(q) >= 0 ? 'block' : 'none'; });
 }
 
 /* ---------- เข้าใช้ (ถ้าไม่ต้องใช้รหัส จะเข้าได้เลย) ---------- */
@@ -327,12 +368,14 @@ function showList(){
     }
     document.getElementById('app').innerHTML = h;
     window.scrollTo(0, 0);
+    setPdf(pdfOneSheet);
   });
 }
 
 /* ---------- หน้าแก้ไข ---------- */
 function openForm(i){
   var p = state.projects[i]; state.current = p;
+  document.getElementById('app').classList.remove('listview'); setPdf(function(){ pdfProject(p); });
   var filler = p.filler || (state.admin ? '' : state.person);
   var h = '<div class="card"><div class="title">#' + esc(p.no) + ' ' + esc(p.name) + '</div>'
     + '<div class="info">' + esc(p.khet) + '<br>ผู้รับจ้าง: ' + esc(p.contractor) + '<br>สัญญา ' + esc(p.contract) + ' · สิ้นสุด ' + esc(p.cEnd || p.end) + (p.cStart ? ' · เริ่ม ' + esc(p.cStart) : '') + daysInfo(p)
@@ -448,7 +491,8 @@ function setUser(u){
 function goHome(){ if (state.home === 'overview') showOverview(); else showList(); }
 function hideNav(){ var n = document.getElementById('nav'); n.style.display = 'none'; n.innerHTML = ''; }
 function setNav(key){
-  state.tab = key;
+  state.tab = key; setPdf(null);
+  document.getElementById('app').classList.toggle('listview', key === 'onesheet');
   var n = document.getElementById('nav'), items = [];
   if (state.home === 'overview') items.push(['overview', '📊 ภาพรวม']);
   items.push(['onesheet', '📝 One Sheet'], ['search', '🔍 ค้นหา']);
@@ -468,7 +512,7 @@ function openTab(key){
   showSheetTab(t);
 }
 function setHdr(s){ document.getElementById('hdr').textContent = s; document.getElementById('btnSwitch').style.display = ''; }
-function app(html){ document.getElementById('app').innerHTML = html; }
+function app(html){ var a = document.getElementById('app'); a.classList.remove('listview'); a.innerHTML = html; }
 function loading(msg){ app('<div class="loading">' + (msg || 'กำลังโหลด…') + '</div>'); }
 function authArg(extra){ var o = { name: state.person, pin: state.pin, authName: state.person, authPin: state.pin }; for (var k in (extra || {})) o[k] = extra[k]; return o; }
 function thDate(s){ var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? (+m[3]) + '/' + (+m[2]) + '/' + (+m[1] + 543) : String(s || ''); }
@@ -515,7 +559,7 @@ function showOverview(){
       });
       h += '</div>';
     }
-    app(h); window.scrollTo(0, 0);
+    app(h); window.scrollTo(0, 0); setPdf(function(){ pdfClone('ภาพรวมกองระบบท่อระบายน้ำ', '', document.getElementById('app')); });
   });
 }
 
@@ -548,7 +592,7 @@ function doSearch(){
       r.db.forEach(function(x){ h += budgetCard(x.sheet, x.headers, x.row, x.slide ? 'One Sheet สไลด์ ' + x.slide : (x.osNo ? 'อยู่ใน One Sheet #' + x.osNo : '')); });
     }
     if (state.oneSheet && state.oneSheet.url && r.os.length) h = oneSheetBtn() + h;
-    box.innerHTML = h;
+    box.innerHTML = h; setPdf(function(){ pdfClone('ผลการค้นหาโครงการ', 'คำค้น "' + q + '"', box, true); });
   }, function(msg){ box.innerHTML = '<div class="err" style="display:block">' + esc(msg) + '</div>'; });
 }
 function openSearchOS(i){
@@ -580,19 +624,20 @@ function showBudget(t){
     app('<div class="filters"><select id="by" onchange="renderBudget()"><option value="">ทุกปีงบ</option>' + years.map(function(y){ return '<option>' + esc(y) + '</option>'; }).join('') + '</select>'
       + '<select id="bs" onchange="renderBudget()"><option value="">ทุกสถานะ</option>' + Object.keys(sts).map(function(s){ return '<option>' + esc(s) + '</option>'; }).join('') + '</select></div>'
       + '<input id="bq" class="search" placeholder="ค้นหาในรายการ" oninput="renderBudget()"><div id="blist"></div>');
-    renderBudget();
+    renderBudget(); setPdf(pdfBudget);
   });
 }
 function renderBudget(){
   var y = document.getElementById('by').value, st = document.getElementById('bs').value, q = document.getElementById('bq').value.trim().toLowerCase();
-  var out = [], n = 0;
+  var out = [], n = 0, all = [];
+  state.budgetRows = all; state.budgetFilter = [y ? 'ปีงบ ' + y : 'ทุกปีงบ', st ? 'สถานะ ' + st : '', q ? 'ค้นหา "' + q + '"' : ''].filter(String).join(' · ');
   state.budget.forEach(function(s){
     if (y && s.sheet !== y) return;
     var si = col(s.headers, /^สถานะ/);
     s.rows.forEach(function(r){
       if (st && r[si] !== st) return;
       if (q && (s.sheet + ' ' + r.join(' ')).toLowerCase().indexOf(q) < 0) return;
-      n++; if (out.length < 150) out.push(budgetCard(s.sheet, s.headers, r, ''));
+      n++; all.push({ sheet: s.sheet, headers: s.headers, row: r }); if (out.length < 150) out.push(budgetCard(s.sheet, s.headers, r, ''));
     });
   });
   document.getElementById('blist').innerHTML = '<p class="hint">พบ ' + n + ' รายการ' + (n > 150 ? ' (แสดง 150 รายการแรก ใช้ตัวกรองเพื่อแคบลง)' : '') + ' · แตะเพื่อดูรายละเอียด · ข้อมูลจากฐานข้อมูลกอง (ดูอย่างเดียว)</p>' + out.join('');
@@ -614,7 +659,7 @@ function showMeetings(t){
   call('getMeetings', authArg(), function(list){
     var h = t.perm === 'edit' ? '<button class="primary" style="width:100%;margin-bottom:12px" onclick="meetForm()">＋ นัดประชุมใหม่</button>' : '';
     h += list.length ? list.map(meetCard).join('') : '<p class="hint">ไม่มีนัดประชุมใน 60 วันข้างหน้า</p>';
-    app(h); window.scrollTo(0, 0);
+    app(h); window.scrollTo(0, 0); setPdf(function(){ pdfClone('ตารางประชุม 60 วันข้างหน้า', '', document.getElementById('app')); });
   });
 }
 function meetForm(){
@@ -649,7 +694,7 @@ function showSheetTab(t){
       + '<input id="tq" class="search" placeholder="ค้นหาใน' + esc(t.title) + '" oninput="renderRows()">'
       + (t.statusCol ? '<select id="ts" onchange="renderRows()" style="margin-bottom:12px"><option value="">ทุกสถานะ</option>' + (t.choices[t.statusCol] || []).map(function(s){ return '<option>' + esc(s) + '</option>'; }).join('') + '</select>' : '')
       + '<div id="tlist"></div>';
-    app(h); renderRows(); window.scrollTo(0, 0);
+    app(h); renderRows(); window.scrollTo(0, 0); setPdf(pdfSheetTab);
   });
 }
 function renderRows(){
@@ -659,6 +704,7 @@ function renderRows(){
     if (st && x.r.v[t.statusCol] !== st) return false;
     return !q || d.headers.map(function(h){ return fmtVal(h, x.r.v[h]); }).join(' ').toLowerCase().indexOf(q) >= 0;
   });
+  state.tabRows = rows; state.tabFilter = [q ? 'ค้นหา "' + q + '"' : '', st ? 'สถานะ ' + st : ''].filter(String).join(' · ');
   var sum = 0; rows.forEach(function(x){ if (t.sumCol) sum += Number(x.r.v[t.sumCol]) || 0; });
   var h = '<p class="hint">' + rows.length + ' รายการ' + (t.sumCol ? ' · รวม' + esc(t.sumCol.replace(/\s*\(.*\)/, '')) + ' ' + num(sum) + ' ' + esc(t.sumUnit) : '') + '</p>';
   if (!d.rows.length) h += '<p class="hint">ยังไม่มีข้อมูล' + (t.perm === 'edit' ? ' กด "เพิ่มรายการ" เพื่อเริ่ม' : '') + '</p>';
@@ -719,6 +765,69 @@ function delRow(){
   if (!confirm('ลบรายการนี้?')) return;
   call('deleteTabRow', authArg({ key: t.key, row: state.curRow.row, check: displayOf(t.titleCol, state.curRow.v[t.titleCol]) }),
     function(){ toast('ลบแล้ว'); showSheetTab(t); });
+}
+
+/* ---------- รายงาน PDF (พิมพ์ → บันทึกเป็น PDF) ---------- */
+function setPdf(fn){ state.pdf = fn; var b = document.getElementById('btnPdf'); if (b) b.style.display = fn ? '' : 'none'; }
+function nowTh(){ var d = new Date(); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + (d.getFullYear() + 543) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' น.'; }
+function printDoc(title, sub, body, landscape){
+  var logo = document.querySelector('header .logo').src;
+  document.getElementById('print').innerHTML = '<div class="p-head"><img src="' + logo + '"><div><div class="p-org">กองระบบท่อระบายน้ำ สำนักการระบายน้ำ กรุงเทพมหานคร</div>'
+    + '<div class="p-title">' + esc(title) + '</div>' + (sub ? '<div class="p-sub">' + esc(sub) + '</div>' : '') + '</div></div>'
+    + body + '<div class="p-foot">ออกรายงานเมื่อ ' + nowTh() + ' โดย ' + esc(state.person || '') + ' · ข้อมูลจากระบบติดตามงานกองระบบท่อระบายน้ำ</div>';
+  var st = document.getElementById('pageStyle');
+  if (!st) { st = document.createElement('style'); st.id = 'pageStyle'; document.head.appendChild(st); }
+  st.textContent = '@page{size:A4 ' + (landscape ? 'landscape' : 'portrait') + ';margin:12mm}';
+  setTimeout(function(){ window.print(); }, 300);
+}
+function tbl(heads, rows){
+  return '<table class="p-tbl"><thead><tr>' + heads.map(function(x){ return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>'
+    + rows.map(function(r){ return '<tr>' + r.map(function(c){ return '<td>' + esc(c == null ? '' : c).replace(/\n/g, '<br>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+}
+function pdfOneSheet(){
+  var list = (state.projects || []).filter(function(p){ return !state.filter || (p.holder || '(ไม่ระบุ)') === state.filter; });
+  var os = list.filter(function(p){ return p.inOS; }), out = list.filter(function(p){ return !p.inOS; });
+  var done = os.filter(function(p){ return p.confirmed; }).length;
+  var rows = os.map(function(p){
+    var d = (p.plan !== '' && p.result !== '') ? Math.round((p.result - p.plan) * 10) / 10 : '';
+    return ['#' + p.no + (p.slide ? ' (สไลด์ ' + p.slide + ')' : ''), p.name, p.khet, p.holder, p.plan !== '' ? p.plan + '%' : '-', p.result !== '' ? p.result + '%' : '-',
+      d === '' ? '-' : (d > 0 ? '+' : '') + d + '%', p.dTotal == null ? '-' : (p.dLeft < 0 ? 'เกิน ' + (-p.dLeft) : 'เหลือ ' + p.dLeft), p.confirmed ? 'อัพเดทแล้ว' : 'ยังไม่อัพเดท'];
+  });
+  var body = '<div class="p-kpi">อัพเดทแล้ว ' + done + ' / ' + os.length + ' โครงการ</div>'
+    + tbl(['ลำดับ', 'โครงการ', 'เขต', 'ผู้ถือเอกสาร', 'แผน', 'ผลงาน', 'เร็ว/ช้า', 'วัน', 'สถานะ'], rows);
+  if (out.length) body += '<h3>นอก One Sheet (ยังไม่ปิดโครงการ)</h3>' + tbl(['งบปี', 'โครงการ', 'เขต', 'ขั้นตอนปัจจุบัน', 'ผู้ถือเอกสาร'], out.map(function(p){ return [p.budget, p.name, p.khet, p.stage, p.holder]; }));
+  printDoc('รายงานความคืบหน้าโครงการ (One Sheet)', state.filter ? 'เฉพาะผู้ถือเอกสาร: ' + state.filter : (state.admin ? 'ทุกโครงการ' : 'โครงการของ ' + state.person), body, true);
+}
+function pdfProject(p){
+  var f = function(k){ var el = document.getElementById('f_' + k); return el ? el.value : (p[k] || ''); };
+  var rows = [['งบปี / เขต', p.budget + ' · ' + p.khet], ['ผู้รับจ้าง', p.contractor], ['สัญญา', p.contract + (p.cStart ? ' · เริ่ม ' + p.cStart : '') + ' · สิ้นสุด ' + (p.cEnd || p.end)],
+    ['ระยะเวลา', p.dTotal == null ? '-' : p.dTotal + ' วัน · ใช้ไป ' + p.dUsed + ' วัน · ' + (p.dLeft < 0 ? 'เกินสัญญา ' + (-p.dLeft) + ' วัน' : 'เหลือ ' + p.dLeft + ' วัน')],
+    ['หัวหน้า / ผู้ถือเอกสาร', p.lead + ' / ' + p.holder]];
+  if (p.inOS) rows.push(['แผนงาน / ผลงาน', (f('plan') || '-') + '% / ' + (f('result') || '-') + '%'], ['คาดว่าจะแล้วเสร็จ', f('finish')]);
+  else rows.push(['ขั้นตอนปัจจุบัน', f('stage')]);
+  rows.push(['ผลการดำเนินการ', f('progress')], ['ปัญหาอุปสรรค', f('problem')], ['แนวทางการแก้ไข', f('solution')], ['ผลการเบิกจ่าย', f('pay')]);
+  printDoc('#' + p.no + ' ' + p.name, p.slide ? 'One Sheet สไลด์ที่ ' + p.slide : '', '<table class="p-tbl p-kv">' + rows.map(function(r){ return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1] || '-').replace(/\n/g, '<br>') + '</td></tr>'; }).join('') + '</table>', false);
+}
+function pdfSheetTab(){
+  var t = state.cur, d = state.tabData;
+  var hs = d.headers.filter(function(x){ return x !== 'ละติจูด' && x !== 'ลองจิจูด'; });
+  var rows = (state.tabRows || []).map(function(x){ return hs.map(function(hh){ return fmtVal(hh, x.r.v[hh]); }); });
+  var sum = '';
+  if (t.sumCol) { var s = 0; (state.tabRows || []).forEach(function(x){ s += Number(x.r.v[t.sumCol]) || 0; }); sum = '<div class="p-kpi">รวม' + esc(t.sumCol.replace(/\s*\(.*\)/, '')) + ' ' + num(s) + ' ' + esc(t.sumUnit) + '</div>'; }
+  printDoc('รายงาน' + t.title, (state.tabFilter || 'ทั้งหมด') + ' · ' + rows.length + ' รายการ', sum + tbl(hs, rows), hs.length > 6);
+}
+function pdfBudget(){
+  var rows = (state.budgetRows || []).map(function(x){
+    var g = function(re){ var i = col(x.headers, re); return i >= 0 ? x.row[i] : ''; };
+    return [x.sheet, String(g(/^รายการ/)).split('\n')[0], g(/^เขต/), g(/^วงเงิน/), g(/^สถานะ/), g(/^ร้อยละ/)];
+  });
+  printDoc('รายการโครงการตามข้อบัญญัติงบประมาณ', (state.budgetFilter || '') + ' · ' + rows.length + ' รายการ', tbl(['ปีงบ', 'รายการ', 'เขต', 'วงเงิน (บาท)', 'สถานะ', 'ร้อยละ'], rows), true);
+}
+function pdfClone(title, sub, el, expand){
+  var c = el.cloneNode(true);
+  c.querySelectorAll('button,input,select,.maplink,.os-btn').forEach(function(x){ x.remove(); });
+  if (expand) c.querySelectorAll('.kv').forEach(function(x){ x.style.display = ''; });
+  printDoc(title, sub, '<div class="p-clone">' + c.innerHTML + '</div>', false);
 }
 
 /* ---------- เริ่ม ---------- */
