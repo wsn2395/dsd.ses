@@ -833,7 +833,7 @@ function loadFiles(t){
     el.innerHTML = '<div class="sec sec-other"><span>📎 ไฟล์ที่ส่งล่าสุด</span></div>' + list.map(function(f){
       var ok = f.status === 'ประมวลผลแล้ว', bad = /ไม่ได้/.test(f.status);
       return '<div class="card"><div class="top"><span class="title"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name) + '</a></span><span class="chip ' + (ok ? 'ok' : (bad ? 'no' : 'st')) + '">' + esc(f.status || 'รอประมวลผล') + '</span></div>'
-        + '<div class="meta">' + esc(f.when) + ' · ' + esc(f.by) + (f.note ? '<br>' + esc(f.note) : '') + '</div>' + (f.result ? '<div class="info" style="margin-top:6px;white-space:pre-line">' + esc(f.result) + '</div>' : '') + '</div>';
+        + '<div class="meta">' + esc(f.when) + ' · ' + esc(f.type) + ' · ' + esc(f.by) + (f.note ? '<br>' + esc(f.note) : '') + '</div>' + (f.result ? '<div class="info" style="margin-top:6px;white-space:pre-line">' + esc(f.result) + '</div>' : '') + '</div>';
     }).join('');
   }, function(){});
 }
@@ -841,6 +841,7 @@ function fileForm(){
   var t = state.cur;
   app('<div class="card"><div class="title">📎 ส่งไฟล์ให้ระบบอ่าน · ' + esc(t.title) + '</div>'
     + '<div class="info">แนบไฟล์ที่มีอยู่แล้วได้เลย เช่น Excel แผนงาน/ผลงาน, PDF, รูปถ่ายเอกสาร (ไม่เกิน 10 MB ต่อไฟล์) ระบบจะเก็บไฟล์ไว้ แล้วอ่านข้อมูลเข้าตาราง' + esc(t.title) + 'ให้ภายในรอบประมวลผลถัดไป สถานะจะขึ้นในหน้านี้</div>'
+    + '<label>ประเภทไฟล์</label><select id="u_type">' + ['แผนงาน', 'ผลการดำเนินงาน', 'รายงานสถานะ', 'อื่น ๆ'].map(function(x){ return '<option>' + x + '</option>'; }).join('') + '</select>'
     + '<label>ไฟล์</label><input id="u_file" type="file" multiple>'
     + '<label>อธิบายสั้น ๆ <small>(เช่น แผนเรียงกระสอบทราย ท่อ2 ธ.ค. 69)</small></label><textarea id="u_note" style="min-height:70px"></textarea>'
     + '<div class="err" id="uerr"></div>'
@@ -857,7 +858,7 @@ function sendFiles(){
     btn.textContent = 'กำลังส่ง ' + (n + 1) + '/' + files.length + '…';
     var r = new FileReader();
     r.onload = function(){
-      call('uploadFile', authArg({ key: state.cur.key, filename: files[n].name, data: r.result, note: note }), function(){ n++; next(); },
+      call('uploadFile', authArg({ key: state.cur.key, filename: files[n].name, data: r.result, note: note, type: document.getElementById('u_type').value }), function(){ n++; next(); },
         function(msg){ btn.disabled = false; btn.textContent = 'ส่งไฟล์'; e.textContent = 'ส่ง ' + files[n].name + ' ไม่สำเร็จ: ' + msg; e.style.display = 'block'; });
     };
     r.readAsDataURL(files[n]);
