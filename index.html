@@ -208,6 +208,64 @@
 .slide-link{width:100%;margin-bottom:10px;padding:10px}
 @media (min-width:760px){.sl-info{grid-template-columns:1fr 1fr}.sl-body{grid-template-columns:1fr 1fr}.sl-sec:nth-child(odd){border-right:1px solid #f0f1f3}.sl-title{font-size:22px}}
 @media (max-width:420px){.sl-kpi{grid-template-columns:1fr 1fr}.sl-kpi>div:nth-child(2){border-right:0}.sl-kpi>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+  /* ===== แดชบอร์ด (หน้าแรก + ล้างท่อ / บ่อสูบ / กระสอบทราย / รถดูดเลน) ===== */
+  .db-sech{font:600 19px Prompt,Sarabun,sans-serif;color:var(--green2);border-bottom:3px solid var(--green);padding:6px 4px 8px;margin:18px 0 12px}
+  .db-tile{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;border-left:6px solid var(--green);box-shadow:var(--shadow);cursor:pointer}
+  .db-tile:active{transform:scale(.99)}
+  .db-tile.ph{border-left-style:dashed;border-left-color:#98a2b3;cursor:default}
+  .db-ti{font:600 17px Prompt,Sarabun,sans-serif;color:#2c4a42}
+  .db-tv{font:600 30px/1.15 Prompt,Sarabun,sans-serif;margin:6px 0 2px}
+  .db-tv small{font-size:15px;font-weight:500}
+  .db-tile.ph .db-tv{color:var(--muted);font-size:22px}
+  .db-ts{color:var(--muted);font-size:14.5px;line-height:1.6}
+  .db-tg{color:var(--water);font-weight:600;margin-top:6px;font-size:14.5px}
+  .db-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .db-card h2{font:600 17px/1.35 Prompt,Sarabun,sans-serif;margin:0 0 8px}
+  .db-card h2 b{margin-left:6px}
+  .db-hero{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center}
+  .db-ring{width:170px;height:170px}
+  .db-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .db-kp>div{background:var(--bg);border-radius:12px;padding:10px}
+  .db-kp b{display:block;font:600 21px Prompt,Sarabun,sans-serif;white-space:nowrap}
+  .db-kp small{color:var(--muted);font-size:12.5px}
+  .db-k2{grid-template-columns:1fr 1fr;margin-top:12px}
+  .db-k2 b{font-size:24px}
+  .db-pt{width:100%;border-collapse:collapse;margin-top:12px;font-size:14.5px}
+  .db-pt th,.db-pt td{padding:7px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+  .db-pt th:first-child,.db-pt td:first-child{text-align:left;white-space:normal}
+  .db-pt thead th{color:var(--muted);font-weight:600;border-top:0}
+  .db-pt tr.t td{font-weight:700;color:var(--green)}
+  .db-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr 62px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+  .db-row:first-child{border-top:0}
+  .db-nm{font-weight:600;line-height:1.25}.db-nm small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+  .db-bar{height:13px;background:#e3ecea;border-radius:8px;overflow:hidden;display:flex}
+  .db-bar i{display:block;height:100%}
+  .db-pc{text-align:right;font-weight:700;white-space:nowrap}
+  .db-lo{color:var(--no)}.db-mid{color:var(--accent)}.db-ok{color:var(--green)}
+  .db-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .db-lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+  .db-seg{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .db-seg select{width:auto;flex:1;min-width:150px;border-radius:999px;padding:8px 12px;font-size:15px}
+  .db-seg button{font:inherit;font-size:14.5px;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:999px;padding:8px 14px}
+  .db-note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .db-nw{white-space:nowrap}
+  .db-two{display:grid;grid-template-columns:1fr;gap:0}
+  .db-item{border-top:1px solid var(--line);padding:10px 2px}
+  .db-item:first-child{border-top:0}
+  .db-item .t{font-weight:600}
+  .db-item .s{font-size:13.5px;color:#344054;margin-top:3px;line-height:1.55;white-space:pre-line}
+  .db-item .m{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .db-chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin-left:6px;background:var(--nobg);color:var(--no)}
+  .db-edit{display:block;width:100%;margin-top:12px;background:#fff;border:1px dashed var(--water);color:var(--water);border-radius:12px;padding:10px;font:inherit;font-weight:600}
+  .db-form .r{display:grid;grid-template-columns:1fr 80px 80px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+  .db-form .r input{padding:8px;text-align:right}
+  .db-form .h{font-size:12.5px;color:var(--muted);border-top:0}
+  .db-kchips{display:flex;flex-wrap:wrap;gap:6px}
+  .db-kchip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#f7faf9;border-radius:999px;padding:4px 10px;color:#2c4a42}
+  .db-kchip b{color:var(--green2)} .db-kchip i{font-style:normal;color:var(--no);font-size:12px}
+  .db-kchip.on{background:var(--green);border-color:var(--green);color:#fff} .db-kchip.on b,.db-kchip.on i{color:#fff}
+  @media (min-width:820px){ .db-two{grid-template-columns:1fr 1fr;gap:0 14px} .db-tiles{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} }
+  @media (max-width:560px){ .db-hero{grid-template-columns:1fr;justify-items:center;text-align:center} .db-kp b{font-size:17px} .db-kp{width:100%} }
 </style>
 </head>
 <body>
@@ -226,7 +284,7 @@
 /* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
    จำลอง google.script.run ให้โค้ดเดิมใช้ต่อได้โดยไม่ต้องแก้ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzWT5mDP_uuUGUjuwKum8knbUcTgGRRAYnb-SQuKJKRWPUx3wQwITvBMcVq5806USb8-w/exec';
-var API_FUNCS = ['uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects'];
+var API_FUNCS = ['uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck'];
 function apiRunner_(ok, fail){
   var r = {
     withSuccessHandler: function(f){ return apiRunner_(f, fail); },
@@ -410,8 +468,25 @@ function showList(){
     if (state.exec) {
       // ผู้บริหาร: เห็นเนื้องานและความคืบหน้า ไม่เห็นสถานะการอัพเดทของเจ้าหน้าที่
       var osE = list.filter(function(p){ return p.inOS; }), outE = list.filter(function(p){ return !p.inOS; });
-      var late = osE.filter(function(p){ return p.plan !== '' && p.result !== '' && Number(p.result) < Number(planVal(p)); }).length;
-      h += '<div class="sec sec-mine"><span>โครงการใน One Sheet (' + osE.length + ')</span><span class="sec-todo">' + (late ? 'ช้ากว่าแผน ' + late : '') + '</span></div>';
+      var isLate = function(p){ return p.plan !== '' && p.result !== '' && Number(p.result) < Number(planVal(p)); };
+      // สรุปตามเขต: นับโครงการ One Sheet ต่อเขต (โครงการที่อยู่หลายเขตนับทุกเขต) แตะชื่อเขตเพื่อกรอง
+      var kc = {};
+      osE.forEach(function(p){ khetsIn(p.khet).forEach(function(k){ kc[k] = kc[k] || { n: 0, late: 0 }; kc[k].n++; if (isLate(p)) kc[k].late++; }); });
+      var ks = Object.keys(kc).sort(function(a, b){ return kc[b].n - kc[a].n || a.localeCompare(b, 'th'); });
+      if (state.khet && !kc[state.khet]) state.khet = null;
+      h += '<div class="dash"><div class="dash-h" style="margin-top:0">สรุปตามเขต <small>(แตะชื่อเขตเพื่อดูเฉพาะเขตนั้น)</small></div>'
+        + '<select style="margin-bottom:8px" onchange="state.khet=this.value||null;showList()"><option value="">ทุกเขต (' + osE.length + ' โครงการ)</option>'
+        + ks.map(function(k){ return '<option value="' + esc(k) + '"' + (state.khet === k ? ' selected' : '') + '>เขต' + esc(k) + ' (' + kc[k].n + ')</option>'; }).join('') + '</select>'
+        + '<div class="db-kchips">' + ks.map(function(k){ return '<button class="db-kchip' + (state.khet === k ? ' on' : '') + (kc[k].late ? ' late' : '') + '" data-k="' + esc(k) + '" onclick="state.khet=(state.khet===this.dataset.k?null:this.dataset.k);showList()">'
+          + esc(k) + ' <b>' + kc[k].n + '</b>' + (kc[k].late ? ' <i>ช้า ' + kc[k].late + '</i>' : '') + '</button>'; }).join('') + '</div>'
+        + '</div>';
+      if (state.khet) {
+        var inK = function(p){ return khetsIn(p.khet).indexOf(state.khet) >= 0; };
+        osE = osE.filter(inK); outE = outE.filter(inK);
+      }
+      var late = osE.filter(isLate).length;
+      h += '<div class="sec sec-mine"><span>' + (state.khet ? 'เขต' + esc(state.khet) + ' · ' : '') + 'โครงการใน One Sheet (' + osE.length + ')</span><span class="sec-todo">' + (late ? 'ช้ากว่าแผน ' + late : '')
+        + '</span></div>' + (state.khet ? '<button class="ghost" style="padding:6px 12px;font-size:14px;margin:-2px 0 10px" onclick="state.khet=null;showList()">‹ ดูทุกเขต</button>' : '');
       osE.forEach(function(p){ h += card(p); });
       if (outE.length) h += outSec(outE);
     } else if (state.admin) {
@@ -656,6 +731,7 @@ function openTab(key){
   var t = tabOf(key); if (!t) return;
   if (t.type === 'calendar') return showMeetings(t);
   if (t.type === 'central') return showBudget(t);
+  if (t.type === 'dash') return showDash(t);
   showSheetTab(t);
 }
 function setHdr(s){ document.getElementById('hdr').textContent = s; document.getElementById('btnSwitch').style.display = ''; }
@@ -686,28 +762,36 @@ function planLocked(p){ return p.planAuto !== '' && p.planAuto != null; }
 function showOverview(){
   setNav('overview'); setHdr('ภาพรวม · ' + state.person); loading();
   callC('getOverview', authArg(), 'ov', function(o){
-    var h = '', os = o.os, pct = os.total ? Math.round(os.done / os.total * 100) : 0;
+    var h = '', os = o.os, pct = os.total ? Math.round(os.done / os.total * 100) : 0, by = {};
+    (o.tabs || []).forEach(function(t){ by[t.key] = t; });
     if (o.meetings) {
-      h += '<div class="sec sec-mine" style="margin-top:0"><span>📅 ประชุม 7 วันข้างหน้า</span></div>';
+      h += '<div class="db-sech" style="margin-top:4px">📅 ประชุม 7 วันข้างหน้า</div>';
       h += o.meetings.length ? o.meetings.map(meetCard).join('') : '<p class="hint">ไม่มีนัดประชุม</p>';
     }
-    {
-      h += '<div class="sec sec-mine"><span>ข้อมูลอื่น ๆ</span></div><div class="tiles">';
-      h += '<div class="tile" onclick="openTab(\'onesheet\')"><div class="t">📝 One Sheet</div>'
-        + (os.done == null || state.exec ? '<div class="n">' + os.total + ' <small style="font-size:13px">โครงการ</small></div><div class="s">'
-          : '<div class="n">' + os.done + ' / ' + os.total + ' <small style="font-size:13px">อัพเดทแล้ว</small></div>'
-          + '<div class="bar" style="height:6px;margin:4px 0 6px"><i style="width:' + pct + '%"></i></div><div class="s">' + pct + '%')
-        + (os.behind ? (os.done == null || state.exec ? '' : ' · ') + '<b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + '</b>' : '')
-        + (os.pending.length && !state.exec ? '<br>ยังไม่อัพเดท: ' + os.pending.slice(0, 4).map(function(x){ return esc(x.name) + ' (' + x.n + ')'; }).join(', ') : '') + '</div></div>';
-      o.tabs.forEach(function(t){
-        h += '<div class="tile" onclick="openTab(\'' + t.key + '\')"><div class="t">' + t.icon + ' ' + esc(t.title) + '</div>';
-        if (t.error) { h += '<div class="s" style="color:var(--no)">' + esc(t.error) + '</div></div>'; return; }
-        if (t.ok != null) h += '<div class="n">' + t.ok + ' / ' + t.count + ' <small style="font-size:13px">ใช้งานได้</small></div>'; else
-        h += '<div class="n">' + (t.sum != null ? num(t.sum) + ' <small style="font-size:13px">' + esc(t.sumUnit) + '</small>' : num(t.count) + ' <small style="font-size:13px">รายการ</small>') + '</div>'
-          + '<div class="s">' + Object.keys(t.status || {}).map(function(k){ return esc(k) + ' ' + t.status[k]; }).join('<br>') + '</div></div>';
-      });
-      h += '</div>' + oneSheetBtn();
-    }
+    h += '<div class="db-sech">📊 Dashboard</div><div class="db-tiles">';
+    var osTile = '<div class="db-tile" onclick="openTab(\'onesheet\')"><div class="db-ti">🏗️ โครงการ (One Sheet)</div>'
+      + (os.done == null || state.exec
+        ? '<div class="db-tv">' + os.total + ' <small>โครงการ</small></div><div class="db-ts">'
+        : '<div class="db-tv">' + os.done + ' / ' + os.total + ' <small>อัพเดทแล้ว</small></div><div class="db-ts">' + pct + '%')
+      + (os.behind ? (os.done == null || state.exec ? '' : ' · ') + '<b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + '</b>' : '')
+      + (os.pending.length && !state.exec ? '<br>ยังไม่อัพเดท: ' + os.pending.slice(0, 4).map(function(x){ return esc(x.name) + ' (' + x.n + ')'; }).join(', ') : '')
+      + '</div><div class="db-tg">ดูรายละเอียด ›</div></div>';
+    var order = ['clean', 'onesheet', 'pump', 'sand', 'truck'];
+    order.forEach(function(k){
+      if (k === 'onesheet') { h += osTile; return; }
+      var t = by[k]; if (!t) return;
+      h += dashTile(t);
+    });
+    (o.tabs || []).forEach(function(t){
+      if (order.indexOf(t.key) >= 0) return;
+      if (t.error) { h += dbSoon(t.icon, t.title); return; }
+      var st = t.status || {};
+      h += '<div class="db-tile" onclick="openTab(\'' + t.key + '\')"><div class="db-ti">' + t.icon + ' ' + esc(t.title) + '</div>'
+        + '<div class="db-tv">' + num(t.count || 0) + ' <small>รายการ</small></div><div class="db-ts">'
+        + Object.keys(st).sort(function(a, b){ return st[b] - st[a]; }).slice(0, 3).map(function(k){ return esc(k) + ' ' + st[k]; }).join(' · ')
+        + '</div><div class="db-tg">ดูรายละเอียด ›</div></div>';
+    });
+    h += '</div>' + oneSheetBtn();
     app(h); window.scrollTo(0, 0); setPdf(function(){ pdfClone('ภาพรวมกองระบบท่อระบายน้ำ', '', document.getElementById('app')); });
   });
 }
@@ -1110,6 +1194,280 @@ function pdfClone(title, sub, el, expand){
   c.querySelectorAll('button,input,select,.maplink,.os-btn').forEach(function(x){ x.remove(); });
   if (expand) c.querySelectorAll('.kv').forEach(function(x){ x.style.display = ''; });
   printDoc(title, sub, '<div class="p-clone">' + c.innerHTML + '</div>', false);
+}
+
+/* ---------- แดชบอร์ด: ล้างท่อ / บ่อสูบ / กระสอบทราย / รถดูดเลน (ข้อมูลจากชีตแยกต่อเรื่อง) ---------- */
+// 6 กลุ่มเขต (ใช้กับกระสอบทรายและตัวกรองเขตใน One Sheet) — ล้างท่อใช้คอลัมน์กลุ่มเขตในชีต
+var KHET_GROUPS = {
+  'กรุงเทพกลาง': 'พระนคร ป้อมปราบศัตรูพ่าย สัมพันธวงศ์ ดุสิต พญาไท ราชเทวี ห้วยขวาง ดินแดง วังทองหลาง',
+  'กรุงเทพใต้': 'ปทุมวัน บางรัก สาทร บางคอแหลม ยานนาวา คลองเตย วัฒนา พระโขนง บางนา สวนหลวง',
+  'กรุงเทพเหนือ': 'จตุจักร บางเขน ดอนเมือง หลักสี่ สายไหม ลาดพร้าว บางซื่อ',
+  'กรุงเทพตะวันออก': 'มีนบุรี หนองจอก ลาดกระบัง คลองสามวา คันนายาว สะพานสูง บึงกุ่ม บางกะปิ ประเวศ',
+  'กรุงธนเหนือ': 'ธนบุรี คลองสาน บางกอกใหญ่ บางกอกน้อย บางพลัด ตลิ่งชัน ทวีวัฒนา จอมทอง',
+  'กรุงธนใต้': 'ภาษีเจริญ บางแค หนองแขม บางบอน บางขุนเทียน ราษฎร์บูรณะ ทุ่งครุ'
+};
+var KHET_OF = {}, KHET_ALL = [];
+Object.keys(KHET_GROUPS).forEach(function(g){ KHET_GROUPS[g].split(' ').forEach(function(k){ KHET_OF[k] = g; KHET_ALL.push(k); }); });
+KHET_ALL.sort(function(a, b){ return b.length - a.length; });   // ชื่อยาวก่อน กันจับคำซ้อน
+function khetsIn(s){
+  var t = String(s || ''), out = [];
+  KHET_ALL.forEach(function(k){ if (t.indexOf(k) >= 0) { out.push(k); t = t.split(k).join(' '); } });
+  return out;
+}
+function dbRows(d, tab){
+  var x = d && d.tabs && d.tabs[tab]; if (!x) return [];
+  return x.rows.map(function(r){ var o = {}; x.head.forEach(function(h, i){ o[h] = r[i]; }); return o; });
+}
+function dbN(v){ var n = Number(String(v == null ? '' : v).replace(/,/g, '')); return isNaN(n) ? 0 : n; }
+function dbF(n, d){ d = d == null ? 1 : d; return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+function dbKm(m){ return dbF(m / 1000); }
+function dbCls(p){ return p < 3 ? 'db-lo' : p < 10 ? 'db-mid' : 'db-ok'; }
+function dbNw(s){ return '<span class="db-nw">' + s + '</span>'; }
+function dbReady(p){ return p < 50 ? 'db-lo' : p < 80 ? 'db-mid' : 'db-ok'; }   // ความพร้อมใช้ของเครื่อง/บ่อ
+function dbRow(name, sub, p, d, cls){
+  var v = p ? d / p * 100 : 0;
+  return '<div class="db-row"><div class="db-nm">' + name + '<small>' + sub + '</small></div><div class="db-bar"><i style="width:' + Math.min(100, v) + '%;background:var(--green)"></i></div><div class="db-pc ' + (cls || dbCls)(v) + '">' + dbF(v) + '%</div></div>';
+}
+function dbRing(pct){
+  var C = 2 * Math.PI * 70;
+  return '<svg class="db-ring" viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="#e3ecea" stroke-width="20"/>'
+    + '<circle cx="85" cy="85" r="70" fill="none" stroke="#00744B" stroke-width="20" stroke-linecap="round" stroke-dasharray="' + (C * Math.min(pct, 100) / 100) + ' ' + C + '" transform="rotate(-90 85 85)"/>'
+    + '<text x="85" y="94" text-anchor="middle" font-family="Prompt,Sarabun,sans-serif" font-size="28" font-weight="600" fill="#10241f">' + dbF(pct, 2) + '%</text></svg>';
+}
+function dbDate(s){ return thDate(s); }
+function dbShortYear(y){ return String(y || '').slice(-2); }
+
+/* ----- คำนวณสรุปของแต่ละเรื่อง (ใช้ทั้งการ์ดหน้าแรกและหน้ารายละเอียด) ----- */
+function calcClean(d){
+  var rows = dbRows(d, 'รายเขต (สนน.01)').map(function(r){
+    return { n: String(r['หน่วยงาน'] || '').trim(), g: r['กลุ่มเขต'], y: r['ปีงบประมาณ'], t: dbN(r['ความยาวท่อทั้งหมด (ม.)']), p: dbN(r['แผนล้างปีนี้ (ม.)']), d: dbN(r['ล้างแล้วรวม (ม.)']) };
+  });
+  if (!rows.length) return null;
+  var isSnn = function(x){ return /^สนน/.test(x.n) || /สำนักการระบายน้ำ/.test(x.n); };
+  var snn = rows.filter(isSnn)[0] || { t: 0, p: 0, d: 0 }, dist = rows.filter(function(x){ return !isSnn(x); });
+  var sum = function(a, k){ return a.reduce(function(s, x){ return s + x[k]; }, 0); };
+  var X = { t: sum(dist, 't'), p: sum(dist, 'p'), d: sum(dist, 'd') };
+  var T = { t: snn.t + X.t, p: snn.p + X.p, d: snn.d + X.d };
+  return { date: d.date, year: rows[0].y, snn: snn, dist: dist, X: X, T: T, pct: T.p ? T.d / T.p * 100 : 0 };
+}
+function calcSand(d){
+  var rows = dbRows(d, 'กระสอบทราย').map(function(r){
+    var n = String(r['หน่วยงาน'] || '').trim(), k = n.replace(/^เขต/, '');
+    return { y: String(r['ปีงบประมาณ']), n: n, k: k, t: r['ประเภท'], g: KHET_OF[k] || '', h: r['คงเหลือ (ใบ)'], w: r['ต้องการเพิ่ม (ใบ)'], nx: r['ต้องการเพิ่มปีถัดไป (ใบ)'] };
+  });
+  if (!rows.length) return null;
+  var years = rows.map(function(x){ return x.y; }).filter(function(y, i, a){ return a.indexOf(y) === i; }).sort();
+  var y = years[years.length - 1], cur = rows.filter(function(x){ return x.y === y; });
+  var ts = function(a, k){ return a.reduce(function(s, x){ return s + dbN(x[k]); }, 0); };
+  var dist = cur.filter(function(x){ return x.t !== 'สนน.'; }), snn = cur.filter(function(x){ return x.t === 'สนน.'; });
+  var missing = dist.filter(function(x){ return x.h === '' || x.h == null; });
+  return { y: y, years: years, rows: rows, cur: cur, dist: dist, snn: snn, missing: missing, h: ts(cur, 'h'), w: ts(cur, 'w'), nx: ts(cur, 'nx'), ts: ts };
+}
+function calcPump(d){
+  var areas = dbRows(d, 'สรุปพื้นที่').map(function(r){
+    return { a: r['พื้นที่'], b: dbN(r['บ่อทั้งหมด']), ok: dbN(r['บ่อปกติ']), bad: dbN(r['บ่อชำรุด']), m: dbN(r['เครื่องทั้งหมด']), mb: dbN(r['เครื่องชำรุด']) };
+  });
+  if (!areas.length) return null;
+  var s = function(k){ return areas.reduce(function(t, x){ return t + x[k]; }, 0); };
+  return { date: d.date, areas: areas, b: s('b'), ok: s('ok'), bad: s('bad'), m: s('m'), mb: s('mb'), list: dbRows(d, 'บ่อชำรุด') };
+}
+function calcTruck(d){
+  var rows = dbRows(d, 'เครื่องจักร').map(function(r){
+    return { type: String(r['ประเภท'] || ''), total: dbN(r['ทั้งหมด']), ok: dbN(r['ใช้งานได้']), bad: dbN(r['ชำรุด / รอซ่อม']), note: r['หมายเหตุ'] || '', by: r['ผู้แก้ไข'] || '' };
+  });
+  if (!rows.length) return null;
+  return { date: d.date, rows: rows, main: rows.filter(function(x){ return /รถดูดเลน/.test(x.type); })[0] || rows[0] };
+}
+
+/* ----- การ์ดหน้าแรก ----- */
+function dbTile(key, icon, title, big, sub){
+  return '<div class="db-tile" onclick="openTab(\'' + key + '\')"><div class="db-ti">' + icon + ' ' + esc(title) + '</div><div class="db-tv">' + big + '</div><div class="db-ts">' + sub + '</div><div class="db-tg">ดูรายละเอียด ›</div></div>';
+}
+function dbSoon(icon, title){ return '<div class="db-tile ph"><div class="db-ti">' + icon + ' ' + esc(title) + '</div><div class="db-tv">coming soon...</div><div class="db-ts">รอข้อมูล</div></div>'; }
+function dashTile(t){
+  if (t.error || !t.dash) return dbSoon(t.icon, t.title);
+  state.dashData = state.dashData || {}; state.dashData[t.key] = t.dash;
+  var c;
+  if (t.key === 'clean' && (c = calcClean(t.dash))) return dbTile(t.key, t.icon, 'ล้างท่อระบายน้ำ', '<span class="' + dbCls(c.pct) + '">' + dbF(c.pct, 2) + '%</span>',
+    'ล้างแล้ว ' + dbNw(dbKm(c.T.d) + ' กม.') + ' จากเป้าหมาย ' + dbNw(dbKm(c.T.p) + ' กม.') + '<br>สนน. ' + dbF(c.snn.p ? c.snn.d / c.snn.p * 100 : 0, 2) + '% · สนข. ' + dbF(c.X.p ? c.X.d / c.X.p * 100 : 0, 2) + '% · ข้อมูล ' + dbDate(c.date));
+  if (t.key === 'pump' && (c = calcPump(t.dash))) return dbTile(t.key, t.icon, 'สถานะบ่อสูบน้ำ', c.ok + ' / ' + c.b + ' <small>บ่อ ปกติ</small>',
+    '<b style="color:var(--no)">บ่อมีเครื่องชำรุด ' + c.bad + '</b> · เครื่องสูบชำรุด ' + dbNw(c.mb + ' จาก ' + num(c.m)) + '<br>ข้อมูล ' + dbDate(c.date));
+  if (t.key === 'sand' && (c = calcSand(t.dash))) return dbTile(t.key, t.icon, 'กระสอบทราย', dbF(c.h, 0) + ' <small>ใบ คงเหลือ</small>',
+    'ต้องการเพิ่ม ' + dbNw(dbF(c.w, 0) + ' ใบ') + ' (ปีงบ ' + esc(c.y) + ')' + (c.missing.length ? '<br>ยังไม่มีข้อมูล ' + c.missing.length + ' เขต' : ''));
+  if (t.key === 'truck' && (c = calcTruck(t.dash))) return dbTile(t.key, t.icon, 'รถดูดเลน', c.main.ok + ' / ' + c.main.total + ' <small>คัน พร้อมใช้</small>',
+    (c.main.bad ? '<b style="color:var(--no)">ชำรุด / รอซ่อม ' + c.main.bad + '</b>' : 'ไม่มีรถชำรุด') + c.rows.filter(function(x){ return x !== c.main; }).slice(0, 1).map(function(x){ return ' · ' + esc(x.type) + ' ' + x.ok + '/' + x.total; }).join('') + '<br>ข้อมูล ' + dbDate(c.date));
+  return dbSoon(t.icon, t.title);
+}
+
+/* ----- หน้ารายละเอียด ----- */
+function showDash(t){
+  setNav(t.key); setHdr(t.icon + ' ' + t.title);
+  var have = state.dashData && state.dashData[t.key];
+  var draw = function(d){
+    state.dashData = state.dashData || {}; state.dashData[t.key] = d; state.dashTab = t;
+    var h = ({ clean: htmlClean, sand: htmlSand, pump: htmlPump, truck: htmlTruck }[t.key] || function(){ return ''; })(d, t);
+    if (!h) h = '<div class="db-tile ph"><div class="db-ti">' + t.icon + ' ' + esc(t.title) + '</div><div class="db-tv">coming soon...</div><div class="db-ts">รอข้อมูล</div></div>';
+    app(h); window.scrollTo(0, 0);
+    if (t.key === 'clean') drawCleanDist();
+    if (t.key === 'sand') drawSandDist();
+    if (t.key === 'pump') drawPumpList();
+    setPdf(function(){ pdfClone(t.title, '', document.getElementById('app')); });
+  };
+  if (have) draw(have); else loading();
+  callC('getDash', authArg({ key: t.key }), 'dash_' + t.key, function(d){ if (state.tab === t.key) draw(d); });
+}
+
+function htmlClean(d){
+  var c = calcClean(d); if (!c) return '';
+  state.dc = c;
+  var yy = dbShortYear(c.year), pct = c.pct, px = function(o){ return o.p ? o.d / o.p * 100 : 0; };
+  var h = '<div class="db-card"><div class="db-hero">' + dbRing(pct) + '<div class="db-kp">'
+    + [['เป้าหมายปี ' + yy, c.T.p, '100%'], ['ล้างแล้ว', c.T.d, dbF(pct, 2) + '%'], ['คงเหลือ', c.T.p - c.T.d, dbF(100 - pct, 2) + '%']].map(function(x){
+        return '<div><small>' + x[0] + '</small><b>' + dbKm(x[1]) + '</b><small>กม. · ' + x[2] + '</small></div>'; }).join('')
+    + '</div></div>'
+    + '<table class="db-pt"><thead><tr><th>ความยาวท่อ (กม.)</th><th>กทม.</th><th>สนน.</th><th>สนข.</th></tr></thead><tbody>'
+    + '<tr><td>ท่อทั้งหมด</td><td>' + dbKm(c.T.t) + '</td><td>' + dbKm(c.snn.t) + '</td><td>' + dbKm(c.X.t) + '</td></tr>'
+    + '<tr><td>เป้าหมายล้างปี ' + yy + '</td><td>' + dbKm(c.T.p) + '</td><td>' + dbKm(c.snn.p) + '</td><td>' + dbKm(c.X.p) + '</td></tr>'
+    + '<tr class="t"><td>คิดเป็นของท่อทั้งหมด</td><td>' + dbF(c.T.t ? c.T.p / c.T.t * 100 : 0) + '%</td><td>' + dbF(c.snn.t ? c.snn.p / c.snn.t * 100 : 0) + '%</td><td>' + dbF(c.X.t ? c.X.p / c.X.t * 100 : 0) + '%</td></tr></tbody></table>'
+    + '<div class="db-kp db-k2">' + [['สำนักการระบายน้ำ (สนน.)', c.snn], ['สำนักงานเขต 50 เขต (สนข.)', c.X]].map(function(x){
+        var v = px(x[1]); return '<div><small>' + x[0] + '</small><b class="' + dbCls(v) + '">' + dbF(v, 2) + '%</b><small>ล้างแล้ว ' + dbNw(dbKm(x[1].d) + ' กม.') + '<br>จากแผน ' + dbNw(dbKm(x[1].p) + ' กม.') + '</small></div>'; }).join('')
+    + '</div><p class="db-note">ข้อมูลจาก สนน.01 ณ ' + dbDate(c.date) + '</p></div>';
+  // สนน. แยกตามงาน/พื้นที่กองท่อ (จากตารางงานจ้าง สนน.)
+  var jobs = dbRows(d, 'งานจ้าง สนน.'), self = { p: 0, d: 0, n: 0 }, areas = [];
+  var AREA = [['ธนบุรี', 'ท่อ4 ธนบุรี'], ['เหนือ', 'ท่อ1 กรุงเทพเหนือ'], ['ตะวันออก', 'ท่อ3 กรุงเทพตะวันออก'], ['ใต้', 'ท่อ2 กรุงเทพใต้']];
+  jobs.forEach(function(j){
+    var name = String(j['รายการ'] || ''), len = dbN(j['ความยาว (ม.)']), done = len * dbN(j['ผลการดำเนินการ (%)']) / 100, roads = dbN(j['จำนวน (ถนน)']);
+    if (/แรงงาน|รถดูดเลน/.test(name) && !/จ้าง/.test(name)) { self.p += len; self.d += done; self.n += roads; return; }
+    var m = name.match(/พื้นที่(\S+)/), a = name;
+    if (m) AREA.forEach(function(x){ if (m[1].indexOf(x[0]) >= 0 && (x[0] !== 'ใต้' || !/ธน/.test(m[1]))) a = x[1]; });
+    areas.push(dbRow(esc(a), (/ราชทัณฑ์/.test(name) ? 'จ้างกรมราชทัณฑ์' : 'จ้างเอกชน') + ' · ' + roads + ' ถนน · ' + dbNw(dbKm(done) + '/' + dbKm(len) + ' กม.'), len, done));
+  });
+  if (self.p) areas.unshift(dbRow('ทำเอง', 'แรงงาน + รถดูดเลน · ' + self.n + ' ถนน · ' + dbNw(dbKm(self.d) + '/' + dbKm(self.p) + ' กม.'), self.p, self.d));
+  var grp = {};
+  c.dist.forEach(function(x){ var g = x.g || 'ไม่ระบุ'; grp[g] = grp[g] || { p: 0, d: 0, c: 0 }; grp[g].p += x.p; grp[g].d += x.d; grp[g].c++; });
+  h += '<div class="db-two"><div class="db-card"><h2>สำนักการระบายน้ำ (สนน.) <b class="' + dbCls(px(c.snn)) + '">' + dbF(px(c.snn), 2) + '%</b></h2>'
+    + '<div class="db-note" style="margin:0 0 6px">ล้างแล้ว ' + dbNw(dbKm(c.snn.d) + ' กม.') + ' จากแผน ' + dbNw(dbKm(c.snn.p) + ' กม.') + '</div>'
+    + (areas.length ? areas.join('') : '<p class="hint">ยังไม่มีตารางงานจ้าง สนน.</p>')
+    + '<p class="db-note">แยกตามงานและพื้นที่กองท่อ (ท่อ 1–4) · งานทำเองไม่ได้แยกพื้นที่</p></div>'
+    + '<div class="db-card"><h2>สำนักงานเขต (สนข.) <b class="' + dbCls(px(c.X)) + '">' + dbF(px(c.X), 2) + '%</b></h2>'
+    + '<div class="db-note" style="margin:0 0 6px">ล้างแล้ว ' + dbNw(dbKm(c.X.d) + ' กม.') + ' จากแผน ' + dbNw(dbKm(c.X.p) + ' กม.') + '</div>'
+    + Object.keys(grp).sort().map(function(g){ return dbRow(esc(g), grp[g].c + ' เขต · ' + dbNw(dbKm(grp[g].d) + '/' + dbKm(grp[g].p) + ' กม.'), grp[g].p, grp[g].d); }).join('')
+    + '<p class="db-note">แยก 6 กลุ่มเขต · ไม่รวมงาน สนน.</p></div></div>';
+  var groups = Object.keys(grp).sort();
+  state.cleanAsc = state.cleanAsc !== false;
+  h += '<div class="db-card"><h2>รายเขต (สำนักงานเขต ' + c.dist.length + ' เขต)</h2><div class="db-note" style="margin:0 0 8px">ยังไม่เริ่มล้าง ' + c.dist.filter(function(x){ return x.d === 0; }).length + ' เขต</div>'
+    + '<div class="db-seg"><select id="dbcf" onchange="drawCleanDist()"><option value="">ทุกกลุ่มเขต</option>' + groups.map(function(g){ return '<option>' + esc(g) + '</option>'; }).join('') + '</select>'
+    + '<button id="dbcs" onclick="state.cleanAsc=!state.cleanAsc;drawCleanDist()"></button></div><div id="dbcd"></div></div>';
+  return h;
+}
+function drawCleanDist(){
+  var c = state.dc, f = document.getElementById('dbcf'), b = document.getElementById('dbcs'); if (!c || !f) return;
+  var v = f.value, asc = state.cleanAsc !== false;
+  b.textContent = asc ? '% น้อย → มาก' : '% มาก → น้อย';
+  var r = function(x){ return x.p ? x.d / x.p : 0; };
+  document.getElementById('dbcd').innerHTML = c.dist.filter(function(x){ return !v || x.g === v; })
+    .sort(function(a, b){ return (asc ? 1 : -1) * (r(a) - r(b)) || b.p - a.p; })
+    .map(function(x){ return dbRow(esc(x.n), esc(x.g || '') + ' · ' + dbNw(dbKm(x.d) + '/' + dbKm(x.p) + ' กม.'), x.p, x.d); }).join('');
+}
+
+function dbSrow(name, sub, h, w, mx){
+  return '<div class="db-row" style="grid-template-columns:minmax(90px,160px) 1fr"><div class="db-nm">' + name + '<small>' + sub + '</small></div><div>'
+    + '<div class="db-bar" style="height:9px;margin-bottom:3px"><i style="width:' + (dbN(h) / mx * 100) + '%;background:var(--water)"></i></div>'
+    + '<div class="db-bar" style="height:9px"><i style="width:' + (dbN(w) / mx * 100) + '%;background:var(--accent)"></i></div></div></div>';
+}
+var DB_SLG = '<div class="db-lg"><span style="--c:var(--water)">คงเหลือ</span><span style="--c:var(--accent)">ต้องการเพิ่ม</span></div>';
+function htmlSand(d){
+  var c = calcSand(d); if (!c) return '';
+  state.ds = c; state.sandDesc = state.sandDesc !== false;
+  var n0 = function(v){ return dbNw(dbF(dbN(v), 0)); };
+  var h = '<div class="db-card"><h2>กระสอบทราย ปีงบประมาณ ' + esc(c.y) + '</h2><div class="db-kp">'
+    + [['คงเหลือ', c.h], ['ขอเพิ่ม ปี ' + dbShortYear(c.y), c.w], ['ขอเพิ่ม ปี ' + dbShortYear(+c.y + 1), c.nx]].map(function(x){ return '<div><small>' + x[0] + '</small><b>' + dbF(x[1], 0) + '</b><small>ใบ</small></div>'; }).join('')
+    + '</div>' + (c.missing.length ? '<p class="db-note">ยังไม่มีข้อมูล: ' + c.missing.map(function(x){ return esc(x.n); }).join(', ') + '</p>' : '') + '</div>';
+  if (c.snn.length) {
+    var mx = Math.max.apply(null, c.snn.map(function(x){ return Math.max(dbN(x.h), dbN(x.w)); }).concat([1]));
+    h += '<div class="db-card"><h2>สนน. แยก 4 พื้นที่ (ใบ)</h2>' + c.snn.map(function(x){ return dbSrow(esc(x.n.replace(/^พื้นที่/, '')), 'มี ' + n0(x.h) + ' · ขอ ' + n0(x.w), x.h, x.w, mx); }).join('') + DB_SLG + '</div>';
+  }
+  h += '<div class="db-card"><h2>รายเขต (สำนักงานเขต ' + c.dist.length + ' เขต)</h2><div class="db-seg"><select id="dbsf" onchange="drawSandDist()"><option value="">ทุกกลุ่มเขต</option>'
+    + Object.keys(KHET_GROUPS).sort().map(function(g){ return '<option>' + esc(g) + '</option>'; }).join('') + '</select><button id="dbss" onclick="state.sandDesc=!state.sandDesc;drawSandDist()"></button></div><div id="dbsd"></div>' + DB_SLG + '</div>';
+  var YR = c.years.map(function(y){ var a = c.rows.filter(function(x){ return x.y === y; }); return { n: 'ปี ' + y, h: c.ts(a, 'h'), w: c.ts(a, 'w') }; });
+  var my = Math.max.apply(null, YR.map(function(x){ return Math.max(x.h, x.w); }).concat([1]));
+  h += '<div class="db-card"><h2>เทียบแต่ละปี (ใบ)</h2>' + YR.map(function(x){ return dbSrow(x.n, 'มี ' + n0(x.h) + ' · ขอ ' + n0(x.w), x.h, x.w, my); }).join('') + DB_SLG
+    + '<p class="db-note">มีข้อมูลปี ' + c.years.join(', ') + '</p></div>';
+  return h;
+}
+function drawSandDist(){
+  var c = state.ds, f = document.getElementById('dbsf'), b = document.getElementById('dbss'); if (!c || !f) return;
+  var v = f.value, desc = state.sandDesc !== false;
+  b.textContent = desc ? 'ขอเพิ่ม มาก → น้อย' : 'ขอเพิ่ม น้อย → มาก';
+  var a = c.dist.filter(function(x){ return (!v || x.g === v) && x.w !== '' && x.w != null; });
+  var mx = Math.max.apply(null, a.map(function(x){ return Math.max(dbN(x.h), dbN(x.w)); }).concat([1]));
+  document.getElementById('dbsd').innerHTML = a.sort(function(p, q){ return (desc ? 1 : -1) * (dbN(q.w) - dbN(p.w)); })
+    .map(function(x){ return dbSrow(esc(x.n), 'มี ' + dbNw(dbF(dbN(x.h), 0)) + ' · ขอ ' + dbNw(dbF(dbN(x.w), 0)), x.h, x.w, mx); }).join('') || '<p class="hint">ไม่มีข้อมูล</p>';
+}
+
+function htmlPump(d){
+  var c = calcPump(d); if (!c) return '';
+  state.dp = c;
+  var pct = c.m ? (c.m - c.mb) / c.m * 100 : 0;
+  var h = '<div class="db-card"><h2>สถานะบ่อสูบน้ำ</h2><div class="db-kp">'
+    + '<div><small>บ่อสูบทั้งหมด</small><b>' + num(c.b) + '</b><small>บ่อ</small></div>'
+    + '<div><small>บ่อปกติ</small><b class="db-ok">' + num(c.ok) + '</b><small>บ่อ</small></div>'
+    + '<div><small>บ่อชำรุด</small><b class="db-lo">' + num(c.bad) + '</b><small>บ่อ</small></div></div>'
+    + '<div class="db-kp db-k2"><div><small>เครื่องสูบน้ำ</small><b>' + num(c.m) + '</b><small>เครื่อง · พร้อมใช้ ' + dbF(pct) + '%</small></div>'
+    + '<div><small>เครื่องสูบชำรุด</small><b class="db-lo">' + num(c.mb) + '</b><small>เครื่อง</small></div></div>'
+    + '<p class="db-note">ข้อมูลวันที่ ' + dbDate(c.date) + '</p></div>';
+  h += '<div class="db-card"><h2>แยก 4 พื้นที่ (บ่อปกติ / ทั้งหมด)</h2>'
+    + c.areas.map(function(a){ return dbRow(esc(a.a), 'ชำรุด ' + a.bad + ' บ่อ · เครื่องชำรุด ' + a.mb + '/' + a.m, a.b, a.ok, dbReady); }).join('')
+    + '<p class="db-note">4 พื้นที่ (พท.) ตามไฟล์ตรวจสอบบ่อสูบน้ำ</p></div>';
+  var cats = c.list.map(function(x){ return x['ประเภทปัญหา']; }).filter(function(x, i, a){ return x && a.indexOf(x) === i; });
+  var ars = c.list.map(function(x){ return x['พื้นที่']; }).filter(function(x, i, a){ return x && a.indexOf(x) === i; }).sort();
+  h += '<div class="db-card"><h2>รายชื่อบ่อที่มีปัญหา</h2><div class="db-seg">'
+    + '<select id="dbpc" onchange="drawPumpList()">' + cats.map(function(x){ return '<option>' + esc(x) + '</option>'; }).join('') + '<option value="">ทุกประเภท</option></select>'
+    + '<select id="dbpa" onchange="drawPumpList()"><option value="">ทุกพื้นที่</option>' + ars.map(function(x){ return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div><div id="dbpl"></div></div>';
+  return h;
+}
+function drawPumpList(){
+  var c = state.dp, f = document.getElementById('dbpc'); if (!c || !f) return;
+  var cat = f.value, ar = document.getElementById('dbpa').value;
+  var a = c.list.filter(function(x){ return (!cat || x['ประเภทปัญหา'] === cat) && (!ar || x['พื้นที่'] === ar); });
+  document.getElementById('dbpl').innerHTML = '<p class="db-note" style="margin:0 0 6px">' + a.length + ' บ่อ</p>' + a.map(function(x){
+    return '<div class="db-item"><div class="t">' + esc(x['ชื่อบ่อสูบ']) + (cat ? '' : '<span class="db-chip">' + esc(x['ประเภทปัญหา']) + '</span>') + '</div>'
+      + '<div class="s">⚠️ ' + esc(x['ลักษณะ / อาการ']) + '</div>'
+      + (x['ขั้นตอนดำเนินการ'] ? '<div class="s">🔧 ' + esc(x['ขั้นตอนดำเนินการ']) + '</div>' : '')
+      + (x['หมายเหตุ'] ? '<div class="s">📝 ' + esc(x['หมายเหตุ']) + '</div>' : '')
+      + '<div class="m">' + esc(x['พื้นที่']) + (x['ผู้รับผิดชอบ'] ? ' · ' + esc(x['ผู้รับผิดชอบ']) : '') + '</div></div>';
+  }).join('');
+}
+
+function htmlTruck(d, t){
+  var c = calcTruck(d); if (!c) return '';
+  state.dt = c;
+  var h = '<div class="db-card"><h2>รถดูดเลนและเครื่องจักร</h2><div class="db-kp db-k2" style="margin-top:4px">'
+    + '<div><small>' + esc(c.main.type) + ' พร้อมใช้</small><b class="' + (c.main.bad ? 'db-mid' : 'db-ok') + '">' + c.main.ok + ' / ' + c.main.total + '</b><small>คัน</small></div>'
+    + '<div><small>ชำรุด / รอซ่อม</small><b class="' + (c.main.bad ? 'db-lo' : 'db-ok') + '">' + c.main.bad + '</b><small>คัน</small></div></div></div>';
+  h += '<div class="db-card"><h2>พร้อมใช้ / ทั้งหมด</h2>' + c.rows.map(function(x){
+      return dbRow(esc(x.type), 'พร้อมใช้ ' + x.ok + ' · ชำรุด ' + x.bad + ' จาก ' + x.total + (x.note ? ' · ' + esc(x.note) : ''), x.total, x.ok, dbReady); }).join('')
+    + '<p class="db-note">ข้อมูลวันที่ ' + dbDate(c.date) + (c.rows[0].by && /^(นาย|นาง|น\.ส\.|ว่าที่)/.test(c.rows[0].by) ? ' · แก้ไขโดย ' + esc(c.rows[0].by) : '') + '</p>'
+    + (t && t.perm === 'edit' ? '<button class="db-edit" onclick="truckForm()">✏️ แก้ไขตัวเลข</button>' : '') + '</div>';
+  return h;
+}
+function truckForm(){
+  var c = state.dt; if (!c) return;
+  app('<div class="db-card db-form"><h2>✏️ แก้ไขตัวเลขรถดูดเลนและเครื่องจักร</h2><p class="db-note" style="margin:0 0 6px">ใส่จำนวนที่พร้อมใช้และชำรุด ระบบรวมเป็นทั้งหมดให้เอง บันทึกเป็นข้อมูลวันนี้ (ประวัติเดิมยังเก็บไว้)</p>'
+    + '<div class="r h"><span>ประเภท</span><span style="text-align:right">พร้อมใช้</span><span style="text-align:right">ชำรุด</span></div>'
+    + c.rows.map(function(x, i){ return '<div class="r"><span>' + esc(x.type) + '</span><input id="tk_ok' + i + '" type="number" min="0" inputmode="numeric" value="' + x.ok + '"><input id="tk_bad' + i + '" type="number" min="0" inputmode="numeric" value="' + x.bad + '"></div>'; }).join('')
+    + '<label>หมายเหตุ <small>(ถ้ามี)</small></label><input id="tk_note" value="">'
+    + '<div class="actions"><button class="ghost" onclick="openTab(\'truck\')">ยกเลิก</button><button class="primary" id="tk_save" onclick="saveTruckForm()">บันทึก</button></div></div>');
+}
+function saveTruckForm(){
+  var c = state.dt, note = document.getElementById('tk_note').value.trim();
+  var items = c.rows.map(function(x, i){ return { type: x.type, ok: document.getElementById('tk_ok' + i).value, bad: document.getElementById('tk_bad' + i).value, note: note }; });
+  var b = document.getElementById('tk_save'); b.disabled = true; b.textContent = 'กำลังบันทึก…';
+  call('saveTruck', authArg({ items: items }), function(d){
+    state.dashData = state.dashData || {}; state.dashData.truck = d;
+    try { store(ckey('dash_truck'), JSON.stringify(d)); } catch(e){}
+    toast('บันทึกแล้ว'); openTab('truck');
+  }, function(msg){ b.disabled = false; b.textContent = 'บันทึก'; toast(msg); });
 }
 
 /* ---------- เริ่ม ---------- */
