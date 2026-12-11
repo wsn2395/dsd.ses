@@ -709,6 +709,7 @@ function clearPhotos(){
 function setUser(u){
   state.admin = !!u.admin; state.exec = !!u.exec; state.role = u.role || '';
   state.home = u.home || 'onesheet'; state.tabs = u.tabs || []; state.oneSheet = u.oneSheet || null;
+  state.tabs.forEach(function(t){ var x = DASH_TITLES[t.key]; if (x) { t.title = x[0]; t.icon = x[1]; } });
 }
 function goHome(){ if (state.home === 'overview') showOverview(); else showList(); }
 function hideNav(){ var n = document.getElementById('nav'); n.style.display = 'none'; n.innerHTML = ''; }
@@ -731,7 +732,7 @@ function openTab(key){
   var t = tabOf(key); if (!t) return;
   if (t.type === 'calendar') return showMeetings(t);
   if (t.type === 'central') return showBudget(t);
-  if (t.type === 'dash') return showDash(t);
+  if (t.type === 'dash' || DASH_BOOKS[t.key]) return showDash(t);
   showSheetTab(t);
 }
 function setHdr(s){ document.getElementById('hdr').textContent = s; document.getElementById('btnSwitch').style.display = ''; }
@@ -776,14 +777,16 @@ function showOverview(){
       + (os.behind ? (os.done == null || state.exec ? '' : ' · ') + '<b style="color:var(--no)">ช้ากว่าแผน ' + os.behind + '</b>' : '')
       + (os.pending.length && !state.exec ? '<br>ยังไม่อัพเดท: ' + os.pending.slice(0, 4).map(function(x){ return esc(x.name) + ' (' + x.n + ')'; }).join(', ') : '')
       + '</div><div class="db-tg">ดูรายละเอียด ›</div></div>';
-    var order = ['clean', 'onesheet', 'pump', 'sand', 'truck'];
+    var order = ['clean', 'onesheet', 'pump', 'sand', 'truck'], later = [];
     order.forEach(function(k){
       if (k === 'onesheet') { h += osTile; return; }
       var t = by[k]; if (!t) return;
+      if (!t.dash && DASH_BOOKS[k]) { var tt = DASH_TITLES[k]; t.title = tt[0]; t.icon = tt[1]; t.error = null; h += '<div id="dbt_' + k + '">' + dbSoon(t.icon, t.title).replace('coming soon...', 'กำลังโหลด…') + '</div>'; later.push(t); return; }
       h += dashTile(t);
     });
     (o.tabs || []).forEach(function(t){
       if (order.indexOf(t.key) >= 0) return;
+      if (DASH_TITLES[t.key]) { t.title = DASH_TITLES[t.key][0]; t.icon = DASH_TITLES[t.key][1]; }
       if (t.error) { h += dbSoon(t.icon, t.title); return; }
       var st = t.status || {};
       h += '<div class="db-tile" onclick="openTab(\'' + t.key + '\')"><div class="db-ti">' + t.icon + ' ' + esc(t.title) + '</div>'
@@ -792,7 +795,10 @@ function showOverview(){
         + '</div><div class="db-tg">ดูรายละเอียด ›</div></div>';
     });
     h += '</div>' + oneSheetBtn();
-    app(h); window.scrollTo(0, 0); setPdf(function(){ pdfClone('ภาพรวมกองระบบท่อระบายน้ำ', '', document.getElementById('app')); });
+    app(h);
+    later.forEach(function(t){ publicDash(t.key, function(d){ t.dash = d; var e = document.getElementById('dbt_' + t.key); if (e) e.innerHTML = dashTile(t); },
+      function(){ var e = document.getElementById('dbt_' + t.key); if (e) e.innerHTML = dbSoon(t.icon, t.title); }); });
+    window.scrollTo(0, 0); setPdf(function(){ pdfClone('ภาพรวมกองระบบท่อระบายน้ำ', '', document.getElementById('app')); });
   });
 }
 
@@ -1237,6 +1243,53 @@ function dbRing(pct){
 function dbDate(s){ return thDate(s); }
 function dbShortYear(y){ return String(y || '').slice(-2); }
 
+
+/* ----- ทางสำรอง: อ่านชีตข้อมูลตรงจาก Google Sheets (ชีตเปิดดูด้วยลิงก์) ใช้เมื่อหลังบ้านยังไม่มี getDash ----- */
+var DASH_BOOKS = {
+  clean: { book: '1RdyfIWhuriGYs95tX7ikHYlryIV5gyg4ZuSlYictJHg', tabs: ['รายเขต (สนน.01)', 'งานจ้าง สนน.'] },
+  pump: { book: '1NyoUb7ZlPLjJtf_TG2a4ARsSdHqH86q_a-sxWG2axHc', tabs: ['สรุปพื้นที่', 'บ่อชำรุด'] },
+  sand: { book: '1BlN0MWfcLcLf07OvGWA-rxE5zYjgN-x4aFADyXdY4dw', tabs: ['กระสอบทราย'], allRows: true },
+  truck: { book: '1sLx6g5YgZZb-BoT6s077kPUbsUm38sRYRMtIuPJIZH4', tabs: ['เครื่องจักร'] }
+};
+var DASH_TITLES = { clean: ['ล้างท่อ', '🚿'], pump: ['บ่อสูบ', '⚙️'], sand: ['กระสอบทราย', '🧱'], truck: ['รถดูดเลน', '🚛'], budget: ['โครงการตามปีงบประมาณ', '📚'] };
+function gvizTab(book, tab, ok, fail){
+  var cb = 'gv' + Math.random().toString(36).slice(2), s = document.createElement('script'), done = false;
+  var end = function(){ done = true; try { delete window[cb]; } catch(e){ window[cb] = undefined; } s.remove(); };
+  window[cb] = function(r){
+    end();
+    if (!r || r.status === 'error' || !r.table) return fail('อ่านชีตไม่ได้');
+    var pad = function(n){ return ('0' + n).slice(-2); };
+    var val = function(c){
+      if (!c) return '';
+      var v = c.v;
+      if (typeof v === 'string') { var m = v.match(/^Date\((\d+),(\d+),(\d+)/); if (m) return m[1] + '-' + pad(+m[2] + 1) + '-' + pad(+m[3]); }
+      return v == null ? (c.f || '') : v;
+    };
+    ok({ head: r.table.cols.map(function(c){ return String(c.label || '').trim(); }), rows: r.table.rows.map(function(x){ return (x.c || []).map(val); }) });
+  };
+  s.onerror = function(){ if (!done) { end(); fail('อ่านชีตไม่ได้'); } };
+  setTimeout(function(){ if (!done) { end(); fail('อ่านชีตไม่ทัน'); } }, 20000);
+  s.src = 'https://docs.google.com/spreadsheets/d/' + book + '/gviz/tq?headers=1&sheet=' + encodeURIComponent(tab) + '&tqx=responseHandler:' + cb;
+  document.head.appendChild(s);
+}
+function publicDash(key, ok, fail){
+  var b = DASH_BOOKS[key]; if (!b) return fail('ไม่มีข้อมูล');
+  var out = { tabs: {}, date: '' }, left = b.tabs.length, bad = false;
+  b.tabs.forEach(function(name){
+    gvizTab(b.book, name, function(t){
+      var di = t.head.indexOf('วันที่ข้อมูล');
+      t.rows = t.rows.filter(function(r){ return r.some(function(x){ return x !== '' && x != null; }); });
+      if (di >= 0 && !b.allRows) {
+        var last = t.rows.reduce(function(m, r){ var d = String(r[di]); return d > m ? d : m; }, '');
+        t.rows = t.rows.filter(function(r){ return String(r[di]) === last; });
+        if (last > out.date) out.date = last;
+      }
+      out.tabs[name] = t;
+      if (--left === 0 && !bad) ok(out);
+    }, function(m){ if (!bad) { bad = true; fail(m); } });
+  });
+}
+
 /* ----- คำนวณสรุปของแต่ละเรื่อง (ใช้ทั้งการ์ดหน้าแรกและหน้ารายละเอียด) ----- */
 function calcClean(d){
   var rows = dbRows(d, 'รายเขต (สนน.01)').map(function(r){
@@ -1314,6 +1367,10 @@ function showDash(t){
     setPdf(function(){ pdfClone(t.title, '', document.getElementById('app')); });
   };
   if (have) draw(have); else loading();
+  if (t.type !== 'dash') {   // หลังบ้านเดิมยังไม่มี getDash: อ่านชีตตรง
+    publicDash(t.key, function(d){ if (state.tab === t.key) draw(d); }, function(m){ if (state.tab === t.key && !have) app('<div class="db-tile ph"><div class="db-ti">' + t.icon + ' ' + esc(t.title) + '</div><div class="db-tv">coming soon...</div><div class="db-ts">' + esc(m) + '</div></div>'); });
+    return;
+  }
   callC('getDash', authArg({ key: t.key }), 'dash_' + t.key, function(d){ if (state.tab === t.key) draw(d); });
 }
 
