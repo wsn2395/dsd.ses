@@ -1505,7 +1505,8 @@ function htmlTruck(d, t){
   h += '<div class="db-card"><h2>พร้อมใช้ / ทั้งหมด</h2>' + c.rows.map(function(x){
       return dbRow(esc(x.type), 'พร้อมใช้ ' + x.ok + ' · ชำรุด ' + x.bad + ' จาก ' + x.total + (x.note ? ' · ' + esc(x.note) : ''), x.total, x.ok, dbReady); }).join('')
     + '<p class="db-note">ข้อมูลวันที่ ' + dbDate(c.date) + (c.rows[0].by && /^(นาย|นาง|น\.ส\.|ว่าที่)/.test(c.rows[0].by) ? ' · แก้ไขโดย ' + esc(c.rows[0].by) : '') + '</p>'
-    + (t && t.perm === 'edit' ? '<button class="db-edit" onclick="truckForm()">✏️ แก้ไขตัวเลข</button>' : '') + '</div>';
+    + (t && t.type === 'dash' && t.perm === 'edit' ? '<button class="db-edit" onclick="truckForm()">✏️ แก้ไขตัวเลข</button>' : '')
+    + (t && t.type !== 'dash' && (state.admin || t.perm === 'edit') ? '<a class="db-edit" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/' + DASH_BOOKS.truck.book + '/edit">✏️ แก้ไขตัวเลข (เปิดชีต)</a><p class="db-note">เพิ่มแถวใหม่ใส่วันที่วันนี้ แอปจะใช้วันที่ล่าสุดเอง</p>' : '') + '</div>';
   return h;
 }
 function truckForm(){
