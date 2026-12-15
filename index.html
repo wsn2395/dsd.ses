@@ -933,17 +933,74 @@ function renderOverview(o){
 /* ---------- ค้นหา ---------- */
 function showSearch(){
   setNav('search'); setHdr('ค้นหาโครงการ');
-  app('<input id="q" class="search" placeholder="พิมพ์คำค้น เช่น ชื่อถนน เขต ผู้รับจ้าง เลขสัญญา" onkeydown="if(event.key===\'Enter\')doSearch()" value="' + esc(state.lastQ || '') + '">'
+  app('<label for="khSel" style="font-weight:700">📍 สรุปรายเขต</label><select id="khSel" style="margin-bottom:14px" onchange="if(this.value)doSearch(\'เขต\'+this.value)"><option value="">เลือกเขต ดูทุกเรื่องของเขตนั้น</option>'
+    + KHET50.slice().sort(function(a, b){ return a.localeCompare(b, 'th'); }).map(function(k){ return '<option value="' + k + '"' + (khetOf(state.lastQ || '') === k ? ' selected' : '') + '>เขต' + k + '</option>'; }).join('') + '</select>'
+    + '<label for="q" style="font-weight:700">🔍 ค้นหาด้วยคำ</label><input id="q" class="search" placeholder="เช่น ชื่อถนน ผู้รับจ้าง เลขสัญญา" onkeydown="if(event.key===\'Enter\')doSearch()" value="' + esc(khetOf(state.lastQ || '') ? '' : (state.lastQ || '')) + '">'
     + '<button class="primary" style="width:100%;margin-bottom:12px" onclick="doSearch()">ค้นหา</button><div id="sres"><p class="hint">ค้นได้จากทุกช่องของโครงการ ทั้งโครงการใน One Sheet และฐานข้อมูลโครงการของกอง</p></div>');
   setTimeout(function(){ var i = document.getElementById('q'); if (i) i.focus(); }, 50);
 }
-function doSearch(){
-  var q = document.getElementById('q').value.trim(); if (!q) return;
+/* ---------- ค้นหาแบบรายเขต: พิมพ์ชื่อเขต จะรวมทุกเรื่องของเขตนั้น ---------- */
+var KHET50 = ['พระนคร','ดุสิต','หนองจอก','บางรัก','บางเขน','บางกะปิ','ปทุมวัน','ป้อมปราบศัตรูพ่าย','พระโขนง','มีนบุรี','ลาดกระบัง','ยานนาวา','สัมพันธวงศ์','พญาไท','ธนบุรี','บางกอกใหญ่','ห้วยขวาง','คลองสาน','ตลิ่งชัน','บางกอกน้อย','บางขุนเทียน','ภาษีเจริญ','หนองแขม','ราษฎร์บูรณะ','บางพลัด','ดินแดง','บึงกุ่ม','สาทร','บางซื่อ','จตุจักร','บางคอแหลม','ประเวศ','คลองเตย','สวนหลวง','จอมทอง','ดอนเมือง','ราชเทวี','ลาดพร้าว','วัฒนา','บางแค','หลักสี่','สายไหม','คันนายาว','สะพานสูง','วังทองหลาง','คลองสามวา','บางนา','ทวีวัฒนา','ทุ่งครุ','บางบอน'];
+function khetOf(q){ var k = String(q).replace(/\s+/g, '').replace(/^เขต/, ''); return KHET50.indexOf(k) >= 0 ? k : null; }
+function getDashAny(key, ok){
+  state.dashMem = state.dashMem || {};
+  if (state.dashMem[key]) return ok(state.dashMem[key]);
+  if (!tabOf(key)) return ok(null);
+  var put = function(d){ state.dashMem[key] = d; ok(d); };
+  call('getDash', authArg({ key: key }), put, function(){ publicDash(key, put, function(){ ok(null); }); });
+}
+function khetBlock(k, done){
+  var res = {}, left = 4, fin = function(){ if (--left) return; done(khetHtml(k, res)); };
+  ['clean', 'sand', 'pump'].forEach(function(key){ getDashAny(key, function(d){ res[key] = d; fin(); }); });
+  if (!tabOf('meet')) { res.meet = []; fin(); }
+  else call('getMeetings', authArg(), function(l){ res.meet = l; fin(); }, function(){ res.meet = []; fin(); });
+}
+function khetHtml(k, r){
+  var col = function(t, re){ return t ? t.head.findIndex(function(h){ return re.test(h); }) : -1; };
+  var hit = function(row){ return row.some(function(x){ return String(x).replace(/\s+/g, '').indexOf(k) >= 0; }); };
+  var box = function(title, body){ return '<div class="card"><div class="title" style="margin-bottom:4px">' + title + '</div>' + body + '</div>'; };
+  var h = '<div class="sec sec-mine"><span>📍 ทุกเรื่องของเขต' + esc(k) + '</span></div>', n = 0;
+  var ct = r.clean && r.clean.tabs && r.clean.tabs['รายเขต (สนน.01)'];
+  if (ct) {
+    var u = col(ct, /^หน่วยงาน/), row = ct.rows.filter(function(x){ return String(x[u]).replace(/^เขต/, '') === k; })[0];
+    if (row) {
+      var g = function(re){ var i = col(ct, re); return i >= 0 ? Number(row[i]) || 0 : 0; };
+      var plan = g(/^แผนล้างปีนี้/), done = g(/^ล้างแล้วรวม/), pct = plan ? (done / plan * 100) : 0;
+      h += box('🚿 ล้างท่อระบายน้ำ', '<div class="meta">ล้างแล้ว <b>' + num(Math.round(done)) + '</b> ม. จากแผน ' + num(Math.round(plan)) + ' ม. (<b>' + pct.toFixed(2) + '%</b>)<br>ความยาวท่อทั้งหมด ' + num(Math.round(g(/^ความยาวท่อทั้งหมด/))) + ' ม. · '
+        + esc(row[col(ct, /^พื้นที่กองท่อ/)] || '') + ' · กลุ่มเขต' + esc(row[col(ct, /^กลุ่มเขต/)] || '') + (r.clean.date ? '<br>ข้อมูล ' + thDate(r.clean.date) : '') + '</div>'); n++;
+    }
+  }
+  var st = r.sand && r.sand.tabs && r.sand.tabs['กระสอบทราย'];
+  if (st) {
+    var su = col(st, /^หน่วยงาน/), sy = col(st, /^ปีงบ/);
+    var rows = st.rows.filter(function(x){ return String(x[su]).replace(/^เขต/, '') === k; }).sort(function(a, b){ return String(b[sy]).localeCompare(String(a[sy])); });
+    if (rows.length) {
+      var x = rows[0], sv = function(re){ var i = col(st, re); return i >= 0 && x[i] !== '' ? num(x[i]) : '-'; };
+      h += box('🧱 กระสอบทราย (ปีงบ ' + esc(x[sy]) + ')', '<div class="meta">คงเหลือ <b>' + sv(/^คงเหลือ/) + '</b> ใบ · ต้องการเพิ่ม <b>' + sv(/^ต้องการเพิ่ม \(/) + '</b> ใบ</div>'); n++;
+    }
+  }
+  var pt = r.pump && r.pump.tabs && r.pump.tabs['บ่อชำรุด'];
+  if (pt) {
+    var pr = pt.rows.filter(hit), pn = col(pt, /^ชื่อบ่อสูบ/), pa = col(pt, /^ลักษณะ/);
+    if (pr.length) { h += box('⚙️ บ่อสูบชำรุดที่เกี่ยวกับเขตนี้ (' + pr.length + ')', pr.slice(0, 8).map(function(x){ return '<div class="meta">• ' + esc(x[pn]) + (pa >= 0 && x[pa] ? ' – ' + esc(String(x[pa]).split('\n')[0]) : '') + '</div>'; }).join('')); n++; }
+  }
+  var ml = (r.meet || []).filter(function(m){ return hit([m.title, m.location, m.desc]); });
+  if (ml.length) { h += '<div class="db-sech">📅 ประชุมที่เกี่ยวกับเขต' + esc(k) + '</div>' + ml.slice(0, 6).map(meetCard).join(''); n++; }
+  if (!n) h += '<p class="hint">ยังไม่มีข้อมูลล้างท่อ/กระสอบทราย/บ่อสูบ/ประชุม ของเขตนี้</p>';
+  return h;
+}
+function doSearch(qo){
+  var sel = document.getElementById('khSel'), qi = document.getElementById('q');
+  var q = (qo || qi.value).trim(); if (!q) return;
+  if (!qo && sel) sel.value = khetOf(q) || '';   // ค้นจากช่องคำ: ให้ดรอปดาวน์ตรงกับคำ
+  if (qo && qi) qi.value = '';
   state.lastQ = q;
+  var kh = khetOf(q); if (kh) q = kh;
   var box = document.getElementById('sres'); box.innerHTML = '<div class="loading">กำลังค้นหา…</div>';
   call('searchProjects', authArg({ q: q }), function(r){
     var h = '';
-    if (!r.os.length && !r.db.length) h = '<p class="hint">ไม่พบ "' + esc(q) + '"</p>';
+    if (!r.os.length && !r.db.length) h = kh ? '' : '<p class="hint">ไม่พบ "' + esc(q) + '"</p>';
+    if (kh) h += '<div id="khetBox"><div class="loading">กำลังรวมข้อมูลเขต' + esc(kh) + '…</div></div>' + (r.os.length || r.db.length ? '<div class="db-sech">🏗️ โครงการในเขต' + esc(kh) + '</div>' : '');
     if (r.os.length) {
       h += '<div class="sec sec-mine"><span>ใน One Sheet (' + r.os.length + ')</span></div>';
       state.searchOS = r.os;
@@ -959,7 +1016,8 @@ function doSearch(){
       r.db.forEach(function(x){ h += budgetCard(x.sheet, x.headers, x.row, x.slide ? 'One Sheet สไลด์ ' + x.slide : (x.osNo ? 'อยู่ใน One Sheet #' + x.osNo : '')); });
     }
     if (state.oneSheet && state.oneSheet.url && r.os.length) h = oneSheetBtn() + h;
-    box.innerHTML = h; setPdf(function(){ pdfClone('ผลการค้นหาโครงการ', 'คำค้น "' + q + '"', box, true); });
+    box.innerHTML = h; setPdf(function(){ pdfClone(kh ? 'สรุปเขต' + kh : 'ผลการค้นหาโครงการ', 'คำค้น "' + q + '"', box, true); });
+    if (kh) khetBlock(kh, function(html){ var e = document.getElementById('khetBox'); if (e) e.innerHTML = html; });
   }, function(msg){ box.innerHTML = '<div class="err" style="display:block">' + esc(msg) + '</div>'; });
 }
 function openSearchOS(i){
