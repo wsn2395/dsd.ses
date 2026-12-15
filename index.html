@@ -1001,6 +1001,7 @@ function meetKeys(){
   state.mkFor = state.person + '|' + t; return state.mk;
 }
 function meetMine(m){
+  if (m.cal && meetKeys().indexOf(String(m.cal).replace(/^กลุ่มงาน/, '').replace(/\s+/g, '')) >= 0) return true;   // นัดในปฏิทินของกลุ่มงานตัวเอง = เกี่ยวข้องทั้งหมด
   var tx = (String(m.title || '') + ' ' + String(m.location || '') + ' ' + String(m.desc || '')).replace(/\s+/g, '');
   return meetKeys().some(function(k){ return tx.indexOf(k) >= 0; });
 }
