@@ -993,7 +993,7 @@ function khetHtml(k, r){
   if (c) {
     var me = c.dist.filter(function(x){ return x.n.replace(/^เขต/, '') === k; })[0];
     var tr = function(name, o, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + name + '</td><td>' + dbKm(o.p) + '</td><td>' + dbKm(o.d) + '</td><td>' + pc(o.d, o.p) + '</td></tr>'; };
-    h += box('🚿 ล้างท่อระบายน้ำ ปี ' + esc(dbShortYear(c.year)), '<table class="db-pt" style="margin-top:4px"><thead><tr><th>หน่วย (กม.)</th><th>แผน</th><th>ล้างแล้ว</th><th>%</th></tr></thead><tbody>'
+    h += box('🚿 ล้างท่อระบายน้ำ ปี ' + esc(dbShortYear(c.year)), '<table class="db-pt" style="margin-top:4px"><thead><tr><th>กม.</th><th>แผน</th><th>ล้างแล้ว</th><th>%</th></tr></thead><tbody>'
       + (me ? tr('<b>เขต' + esc(k) + '</b>', me, 't') : '<tr><td colspan="4">ไม่พบแถวเขต' + esc(k) + '</td></tr>')
       + tr('สนน.', c.snn) + tr('50 เขต', c.X) + tr('รวม กทม.', c.T) + '</tbody></table>'
       + (me ? '<div class="meta" style="margin-top:6px">ความยาวท่อเขต' + esc(k) + 'ทั้งหมด ' + dbKm(me.t) + ' กม.' + (me.g ? ' · กลุ่มเขต' + esc(me.g) : '') + '</div>' : '')
@@ -1005,7 +1005,7 @@ function khetHtml(k, r){
     var sv = function(v){ return v === '' || v == null ? '-' : num(v); };
     var mr = s.dist.filter(function(x){ return x.k === k; })[0];
     var str = function(name, h1, w1, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + name + '</td><td>' + h1 + '</td><td>' + w1 + '</td></tr>'; };
-    h += box('🧱 กระสอบทราย ปีงบ ' + esc(s.y), '<table class="db-pt" style="margin-top:4px"><thead><tr><th>หน่วย (ใบ)</th><th>คงเหลือ</th><th>ต้องการเพิ่ม</th></tr></thead><tbody>'
+    h += box('🧱 กระสอบทราย ปีงบ ' + esc(s.y), '<table class="db-pt" style="margin-top:4px"><thead><tr><th>ใบ</th><th>คงเหลือ</th><th>ต้องการเพิ่ม</th></tr></thead><tbody>'
       + (mr ? str('<b>เขต' + esc(k) + '</b>', sv(mr.h), sv(mr.w), 't') : '<tr><td colspan="3">ยังไม่มีข้อมูลเขต' + esc(k) + 'ปีนี้</td></tr>')
       + str('สนน.', num(s.ts(s.snn, 'h')), num(s.ts(s.snn, 'w')))
       + str('50 เขต', num(s.ts(s.dist, 'h')), num(s.ts(s.dist, 'w')))
@@ -1018,8 +1018,8 @@ function khetHtml(k, r){
     var isBad = function(y){ return bad.some(function(x){ return pumpSame(x['ชื่อบ่อสูบ'], y); }); };
     var b = '<div class="meta">ในเขต' + esc(k) + 'มีบ่อสูบ <b>' + names.length + '</b> แห่ง · มีปัญหา <b' + (bad.length ? ' style="color:var(--no)"' : '') + '>' + bad.length + '</b> แห่ง</div>';
     if (bad.length) b += bad.map(function(x){ var a = String(x['ลักษณะ / อาการ'] || '').split('\n')[0]; return '<div class="meta" style="color:var(--no)">⚠️ ' + esc(x['ชื่อบ่อสูบ']) + (a ? ' – ' + esc(a) : '') + (x['ขั้นตอนดำเนินการ'] ? '<br><small>' + esc(String(x['ขั้นตอนดำเนินการ']).split('\n')[0]) + '</small>' : '') + '</div>'; }).join('');
-    if (names.length) b += '<details style="margin-top:6px"><summary class="meta" style="cursor:pointer">ดูรายชื่อบ่อสูบในเขต (' + names.length + ')</summary>'
-      + names.map(function(y){ return '<div class="meta">' + (isBad(y) ? '⚠️ ' : '• ') + esc(y.replace(/ \*$/, '')) + (/ \*$/.test(y) ? ' <small>(เขตดูแล)</small>' : '') + '</div>'; }).join('') + '</details>';
+    if (names.length) b += '<details style="margin-top:6px"><summary class="meta" style="cursor:pointer">ดูรายชื่อบ่อสูบในเขต ' + names.length + ' แห่ง</summary>'
+      + names.map(function(y){ return '<div class="meta">' + (isBad(y) ? '⚠️ ' : '• ') + esc(y.replace(/ \*$/, '')) + (/ \*$/.test(y) ? ' <small>· เขตดูแล</small>' : '') + '</div>'; }).join('') + '</details>';
     if (p) b += '<div class="meta" style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px"><b>ภาพรวม สนน.</b> บ่อสูบ ' + num(p.b) + ' แห่ง · ปกติ ' + num(p.ok) + ' · ชำรุด ' + num(p.bad) + '<br>เครื่องสูบ ' + num(p.m) + ' เครื่อง · ชำรุด ' + num(p.mb) + '</div>'
       + '<p class="db-note">สถานะ ณ ' + dbDate(p.date) + ' · รายชื่อบ่อในเขตจากแท็บ "พิกัด" ไฟล์บ่อสูบ</p>';
     h += box('⚙️ บ่อสูบน้ำในเขต' + esc(k), b); n++;
