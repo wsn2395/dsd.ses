@@ -818,9 +818,9 @@ function setNav(key){
   if (state.home === 'overview') items.push(['overview', state.staffHome ? '🏠 สรุป' : '📊 ภาพรวม']);
   items.push(['onesheet', '📝 One Sheet'], ['search', '🔍 ค้นหา']);
   (state.tabs || []).forEach(function(t){ items.push([t.key, t.icon + ' ' + t.title]); });
-  var ORDER = ['overview', 'meet', 'onesheet', 'clean', 'truck', 'pump', 'sand', 'budget'];   // ลำดับแถบที่พี่กำหนด 15 ธ.ค. 69 (ค้นหาอยู่ท้ายสุดเสมอ)
-  var STAFF = ['overview', 'meet', 'onesheet', 'budget', 'search'];   // ไม่ใช่ผู้บริหาร: ลำดับที่พี่กำหนด 15 ธ.ค. 69 15:28 แถบอื่น (ถ้ามีสิทธิ์) ต่อท้าย
-  var rank = state.exec ? function(k){ if (k === 'search') return 999; var i = ORDER.indexOf(k); return i < 0 ? 500 : i; }
+  var ORDER = ['overview', 'search', 'meet', 'onesheet', 'clean', 'truck', 'pump', 'sand', 'budget'];   // ลำดับแถบที่พี่กำหนด 15 ธ.ค. 69 (ค้นหาอยู่ท้ายสุดเสมอ)
+  var STAFF = ['overview', 'search', 'meet', 'onesheet', 'budget'];   // ไม่ใช่ผู้บริหาร: ลำดับที่พี่กำหนด 15 ธ.ค. 69 15:28 แถบอื่น (ถ้ามีสิทธิ์) ต่อท้าย
+  var rank = state.exec ? function(k){ var i = ORDER.indexOf(k); return i < 0 ? 500 : i; }
     : function(k){ var i = STAFF.indexOf(k); return i >= 0 ? i : 100 + (ORDER.indexOf(k) < 0 ? 50 : ORDER.indexOf(k)); };
   items = items.map(function(x, i){ return [x, i]; }).sort(function(a, b){ return rank(a[0][0]) - rank(b[0][0]) || a[1] - b[1]; }).map(function(x){ return x[0]; });
   n.innerHTML = items.map(function(x){ return '<button class="' + (x[0] === key ? 'on' : '') + '" onclick="openTab(\'' + x[0] + '\')">' + esc(x[1]) + '</button>'; }).join('');
