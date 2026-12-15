@@ -99,6 +99,10 @@
   header .logo{width:34px;height:34px;border-radius:9px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
   header h1{font-family:Prompt,Sarabun,sans-serif;font-weight:600;font-size:17px;letter-spacing:.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   header button{border-color:rgba(255,255,255,.55);border-radius:999px;padding:6px 12px;font-size:13px;background:rgba(255,255,255,.08)}
+  header #btnBack{flex:none;padding:6px 11px 6px 8px;font-weight:600;white-space:nowrap}
+  header #btnBack ~ .logo{display:none}
+  header #btnBack[style*="none"] ~ .logo{display:block}
+  #swipeHint{position:fixed;left:0;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;background:rgba(0,116,75,.9);color:#fff;font-size:24px;line-height:38px;text-align:center;z-index:50;transform:translateX(-48px);opacity:0;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .nav{top:56px;box-shadow:0 1px 0 var(--line);padding:8px 12px 9px}
   .nav button{border-color:#d6e3df;color:#2c4a42;font-weight:500}
   .nav button.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 2px 6px rgba(0,116,75,.3)}
@@ -270,6 +274,7 @@
 </head>
 <body>
 <header>
+  <button id="btnBack" style="display:none" onclick="doBack()" aria-label="กลับ">‹ กลับ</button>
   <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz4KPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzAwQTg2QiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzFFODhFNSIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iZHJvcCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0RERjNGNyIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0id3QiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2RkQzRjUiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjMkE5RERCIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEI1RkE1Ii8+PC9saW5lYXJHcmFkaWVudD4KPGNsaXBQYXRoIGlkPSJpbiI+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMzA2IiByPSI1MiIvPjwvY2xpcFBhdGg+PC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0idXJsKCNiZykiLz4KPHBhdGggZD0iTTAgMzkyYzQ4LTIyIDk2LTIyIDE0NCAwczk2IDIyIDE0NCAwIDk2LTIyIDE0NCAwIDY0IDE2IDgwIDEwVjUxMkgweiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjE0Ii8+CjxwYXRoIGQ9Ik0wIDQzMGM0OC0yMCA5Ni0yMCAxNDQgMHM5NiAyMCAxNDQgMCA5Ni0yMCAxNDQgMCA2NCAxNCA4MCA4VjUxMkgweiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjEyIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI1NiAyMzYpIHNjYWxlKC45OCkgdHJhbnNsYXRlKC0yNTYgLTI1NikiPgo8cGF0aCBkPSJNMjU2IDcwQzI1NiA3MCAxMjggMjE0IDEyOCAzMDBhMTI4IDEyOCAwIDAgMCAyNTYgMEMzODQgMjE0IDI1NiA3MCAyNTYgNzB6IiBmaWxsPSJ1cmwoI2Ryb3ApIi8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjMwNiIgcj0iNzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwNzQ0QiIgc3Ryb2tlLXdpZHRoPSIyMiIvPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIzMDYiIHI9IjUyIiBmaWxsPSIjZmZmIi8+CjxnIGNsaXAtcGF0aD0idXJsKCNpbikiPgo8cGF0aCBkPSJNMTk2IDMwMGMxMC05IDIwLTkgMzAgMHMyMCA5IDMwIDAgMjAtOSAzMCAwIDIwIDkgMzAgMFYzNzBIMTk2eiIgZmlsbD0idXJsKCN3dCkiLz4KPHBhdGggZD0iTTE5NiAzMDBjMTAtOSAyMC05IDMwIDBzMjAgOSAzMCAwIDIwLTkgMzAgMCAyMCA5IDMwIDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U2RjhGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTIxMCAzMjJjOC01IDE2LTUgMjQgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjU1Ii8+CjxjaXJjbGUgY3g9IjI3NiIgY3k9IjMzMCIgcj0iNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjciLz48Y2lyY2xlIGN4PSIyODgiIGN5PSIzMTgiIHI9IjMuMiIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjYiLz48Y2lyY2xlIGN4PSIyNDIiIGN5PSIzNDQiIHI9IjMuNSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iLjUiLz4KPC9nPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIzMDYiIHI9IjUyIiBmaWxsPSJub25lIiBzdHJva2U9IiMwQjVDOEMiIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iLjI1Ii8+CjwvZz4KPC9zdmc+" alt="">
   <h1 id="hdr">กองระบบท่อระบายน้ำ</h1>
   <button id="btnPdf" style="display:none" onclick="if(state.pdf)state.pdf()">📄 PDF</button>
@@ -413,7 +418,7 @@ function showPin(name, msg){
     + '<input id="f_pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" onkeydown="if(event.key===\'Enter\')doLogin()">'
     + '<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input id="f_rem" type="checkbox" checked style="width:auto"> จำรหัสในเครื่องนี้</label>'
     + '<div class="err" id="perr"' + (msg ? ' style="display:block"' : '') + '>' + esc(msg || '') + '</div>'
-    + '<div class="actions" style="position:static"><button class="ghost" onclick="logout()">เปลี่ยนชื่อ</button><button class="primary" id="btnLogin" onclick="doLogin()">เข้าใช้</button></div></div>'
+    + '<div class="actions" style="position:static"><button class="ghost" data-back onclick="logout()">เปลี่ยนชื่อ</button><button class="primary" id="btnLogin" onclick="doLogin()">เข้าใช้</button></div></div>'
     + '<p class="hint">ไม่ทราบรหัส ติดต่อผู้รวบรวม</p>';
   setTimeout(function(){ var i = document.getElementById('f_pin'); if (i) i.focus(); }, 50);
 }
@@ -439,7 +444,7 @@ function showChangePin(){
   document.getElementById('app').innerHTML = '<div class="card"><div class="title">' + esc(state.person) + '</div>'
     + f('cp_old', 'รหัสเดิม') + f('cp_new', 'รหัสใหม่ <small>(ตัวเลข 4–8 หลัก)</small>') + f('cp_new2', 'ใส่รหัสใหม่อีกครั้ง')
     + '<div class="err" id="cperr"></div>'
-    + '<div class="actions" style="position:static"><button class="ghost" onclick="goHome()">ยกเลิก</button><button class="primary" id="cp_btn" onclick="saveChangePin()">บันทึกรหัสใหม่</button></div></div>'
+    + '<div class="actions" style="position:static"><button class="ghost" data-back onclick="goHome()">ยกเลิก</button><button class="primary" id="cp_btn" onclick="saveChangePin()">บันทึกรหัสใหม่</button></div></div>'
     + '<p class="hint">เปลี่ยนเฉพาะรหัสของคุณเอง คนอื่นไม่เปลี่ยนตาม</p>';
 }
 function saveChangePin(){
@@ -461,7 +466,7 @@ function saveChangePin(){
 
 /* ---------- หน้ารายการโครงการ ---------- */
 function showList(){
-  setNav('onesheet');
+  state.fromSearch = false; setNav('onesheet');
   document.getElementById('btnSwitch').style.display = '';
   document.getElementById('hdr').textContent = state.admin ? state.person + ' · ทุกโครงการ' : state.person;
   document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดโครงการ…</div>';
@@ -597,7 +602,7 @@ function openForm(i, edit){
     + (p.inOS ? photoField(p) : '')
     + field('filler', 'ชื่อผู้กรอก', '', filler, true)
     + '<div class="err" id="ferr"></div>'
-    + '<div class="actions"><button class="ghost" onclick="showList()">กลับ</button><button class="primary" id="btnSave" onclick="save()">' + (p.inOS ? 'บันทึก และยืนยันข้อมูลสัปดาห์นี้' : 'บันทึก') + '</button></div>';
+    + '<div class="actions"><button class="ghost" data-back onclick="formBack()">กลับ</button><button class="primary" id="btnSave" onclick="save()">' + (p.inOS ? 'บันทึก และยืนยันข้อมูลสัปดาห์นี้' : 'บันทึก') + '</button></div>';
   h = '<button class="ghost slide-link" onclick="viewProject(' + i + ')">🖼 ดูแบบสไลด์</button>' + h;
   document.getElementById('app').innerHTML = h;
   calcDiff(); window.scrollTo(0, 0);
@@ -642,7 +647,7 @@ function viewProject(i){
     + '<div class="sl-sec"><h4>ผลการเบิกจ่าย</h4>' + bullets(p.pay) + '</div></div>'
     + '<div class="sl-foot">👷 หัวหน้าโครงการ: <b>' + esc(p.lead || '-') + '</b> · 📁 ผู้ถือเอกสาร: <b>' + esc(p.holder || '-') + '</b>'
     + '</div>' + (p.saved ? '<div class="sl-upd">🕒 อัพเดทล่าสุด ' + esc(beDay(p.saved)) + '</div>' : '') + '</div>';
-  var nav = '<div class="sl-nav"><button class="ghost" onclick="showList()">‹ กลับรายการ</button>'
+  var nav = '<div class="sl-nav"><button class="ghost" data-back onclick="showList()">‹ กลับรายการ</button>'
     + (i > 0 ? '<button class="ghost" onclick="viewProject(' + (i - 1) + ')">‹ ก่อนหน้า</button>' : '')
     + (i < state.projects.length - 1 ? '<button class="ghost" onclick="viewProject(' + (i + 1) + ')">ถัดไป ›</button>' : '')
     + (p.canEdit !== false ? '<button class="primary" onclick="openForm(' + i + ', true)">✏️ แก้ไข</button>' : '') + '</div>';
@@ -741,6 +746,54 @@ function setUser(u){
   state.tabs.forEach(function(t){ var x = DASH_TITLES[t.key]; if (x) { t.title = x[0]; t.icon = x[1]; } });
 }
 function goHome(){ if (state.home === 'overview') showOverview(); else showList(); }
+function formBack(){ if (state.fromSearch) showSearch(); else showList(); }
+
+/* ---------- ปุ่มกลับ: ปุ่มบนหัว + ปัดจากขอบซ้าย + ปุ่มย้อนกลับของมือถือ ---------- */
+function homeKey(){ return state.home === 'overview' ? 'overview' : 'onesheet'; }
+function backBtnEl(){ var b = document.querySelectorAll('#app [data-back]'); return b.length ? b[0] : null; }
+function canBack(){
+  if (document.querySelector('#app [data-back]')) return true;
+  return !!(state.person && document.getElementById('nav').style.display !== 'none' && state.tab && state.tab !== homeKey());
+}
+var _backAt = 0;
+function doBack(){
+  var now = Date.now(); if (now - _backAt < 450) return; _backAt = now;
+  var b = backBtnEl();
+  if (b) b.click(); else if (canBack()) goHome();
+}
+var _trap = false;
+function syncBack(){
+  var on = canBack();
+  document.getElementById('btnBack').style.display = on ? '' : 'none';
+  if (on && !_trap && window.history && history.pushState) { try { history.pushState({ osBack: 1 }, ''); _trap = true; } catch(e){} }
+  else if (!on && _trap && history.state && history.state.osBack) { _trap = false; _skipPop = true; history.back(); }   // ถึงหน้าแรกแล้ว: ปัด/กดย้อนครั้งถัดไปออกจากแอปได้ทันที
+}
+var _skipPop = false;
+var _sbT = 0;
+function watchBack(){
+  var f = function(){ clearTimeout(_sbT); _sbT = setTimeout(syncBack, 30); };
+  var mo = new MutationObserver(f);
+  mo.observe(document.getElementById('app'), { childList: true, subtree: true });
+  mo.observe(document.getElementById('nav'), { attributes: true, attributeFilter: ['style'], childList: true });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchBack); else watchBack();
+window.addEventListener('popstate', function(){ _trap = false; if (_skipPop) { _skipPop = false; return; } if (canBack()) doBack(); setTimeout(syncBack, 0); });
+(function(){
+  var sx = 0, sy = 0, on = false, hint = null, dx = 0;
+  document.addEventListener('touchstart', function(e){
+    var t = e.touches[0]; on = e.touches.length === 1 && t.clientX < 32 && canBack(); sx = t.clientX; sy = t.clientY; dx = 0;
+    if (on && !hint) { hint = document.createElement('div'); hint.id = 'swipeHint'; hint.textContent = '‹'; document.body.appendChild(hint); }
+  }, { passive: true });
+  document.addEventListener('touchmove', function(e){
+    if (!on) return; var t = e.touches[0]; dx = t.clientX - sx;
+    if (Math.abs(t.clientY - sy) > 60 && Math.abs(t.clientY - sy) > dx) { on = false; hint.style.opacity = 0; return; }
+    var k = Math.max(0, Math.min(dx, 90)); hint.style.transform = 'translateX(' + (k - 48 + 10) + 'px)'; hint.style.opacity = Math.min(1, k / 70);
+  }, { passive: true });
+  document.addEventListener('touchend', function(){
+    if (on && dx > 70) doBack();
+    on = false; if (hint) { hint.style.opacity = 0; hint.style.transform = 'translateX(-48px)'; }
+  }, { passive: true });
+})();
 function hideNav(){ var n = document.getElementById('nav'); n.style.display = 'none'; n.innerHTML = ''; }
 function setNav(key){
   state.tab = key; setPdf(null);
@@ -867,7 +920,7 @@ function openSearchOS(i){
   var p = state.searchOS[i];
   var idx = (state.projects || []).map(function(x){ return x.row; }).indexOf(p.row);
   if (idx < 0) { state.projects = (state.projects || []).concat([p]); idx = state.projects.length - 1; }
-  openForm(idx);
+  openForm(idx); state.fromSearch = true;
 }
 
 /* ---------- งบย้อนหลัง / โครงการเก่า ---------- */
@@ -997,7 +1050,7 @@ function loadMonth(){
 }
 function renderCal(){
   var c = state.cal, today = ymd(new Date());
-  var h = '<button class="ghost" style="margin-bottom:12px" onclick="loadWeek()">‹ กลับมุมมองรายการ</button>';
+  var h = '<button class="ghost" data-back style="margin-bottom:12px" onclick="loadWeek()">‹ กลับมุมมองรายการ</button>';
   h += '<div class="cal"><div class="cal-h"><button class="ghost" onclick="calMove(-1)">‹</button><b>' + TH_M[c.m] + ' ' + (c.y + 543) + '</b><button class="ghost" onclick="calMove(1)">›</button></div>'
     + '<div class="cal-g">' + ['อา','จ','อ','พ','พฤ','ศ','ส'].map(function(x){ return '<div class="cal-w">' + x + '</div>'; }).join('');
   for (var d = new Date(c.gs); d <= c.ge; d.setDate(d.getDate() + 1)) {
@@ -1020,7 +1073,7 @@ function meetDetail(i){
   var m = state.cal.list[i];
   var map = m.location && !/^https?:/.test(m.location) && !/zoom|meet|teams|ออนไลน์/i.test(m.location) ? '<a class="maplink" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.location) + '">🗺 เปิดแผนที่</a> ' : '';
   var link = /^https?:\/\//.test(m.location) ? '<a class="maplink" target="_blank" rel="noopener" href="' + esc(m.location) + '">🔗 เปิดลิงก์ประชุม</a> ' : '';
-  app('<button class="ghost" style="margin-bottom:12px" onclick="meetBack()">‹ กลับ</button>' + meetCard(m).replace('<a class="maplink"', map + link + '<a class="maplink"'));
+  app('<button class="ghost" data-back style="margin-bottom:12px" onclick="meetBack()">‹ กลับ</button>' + meetCard(m).replace('<a class="maplink"', map + link + '<a class="maplink"'));
   window.scrollTo(0, 0); setPdf(function(){ pdfClone('นัดประชุม: ' + m.title, '', document.getElementById('app')); });
 }
 function meetForm(def){
@@ -1032,7 +1085,7 @@ function meetForm(def){
     + '<label>สถานที่ / ลิงก์ออนไลน์</label><input id="m_loc">'
     + '<label>รายละเอียด / ผู้เข้าร่วม / เอกสารที่ต้องเตรียม</label><textarea id="m_desc"></textarea>'
     + '<div class="err" id="merr"></div>'
-    + '<div class="actions"><button class="ghost" onclick="openTab(\'meet\')">กลับ</button><button class="primary" id="btnMeet" onclick="saveMeet()">บันทึกลงปฏิทิน</button></div></div>');
+    + '<div class="actions"><button class="ghost" data-back onclick="openTab(\'meet\')">กลับ</button><button class="primary" id="btnMeet" onclick="saveMeet()">บันทึกลงปฏิทิน</button></div></div>');
 }
 function saveMeet(){
   var v = function(k){ return document.getElementById('m_' + k).value; }, btn = document.getElementById('btnMeet'), e = document.getElementById('merr');
@@ -1077,7 +1130,7 @@ function fileForm(){
     + '<label>ไฟล์</label><input id="u_file" type="file" multiple>'
     + '<label>อธิบายสั้น ๆ <small>(เช่น แผนเรียงกระสอบทราย ท่อ2 ธ.ค. 69)</small></label><textarea id="u_note" style="min-height:70px"></textarea>'
     + '<div class="err" id="uerr"></div>'
-    + '<div class="actions"><button class="ghost" onclick="showSheetTab(state.cur)">กลับ</button><button class="primary" id="btnUp" onclick="sendFiles()">ส่งไฟล์</button></div></div>');
+    + '<div class="actions"><button class="ghost" data-back onclick="showSheetTab(state.cur)">กลับ</button><button class="primary" id="btnUp" onclick="sendFiles()">ส่งไฟล์</button></div></div>');
 }
 function sendFiles(){
   var files = Array.prototype.slice.call(document.getElementById('u_file').files || []), e = document.getElementById('uerr'), btn = document.getElementById('btnUp');
@@ -1135,7 +1188,7 @@ function rowForm(i){
     if (hd === 'ลองจิจูด' && edit) h += '<button class="ghost" style="margin-top:8px;padding:8px 12px" onclick="useGps()">📍 ใช้ตำแหน่งปัจจุบันของฉัน</button>';
   });
   if (r.v['บันทึกล่าสุด']) h += '<p class="info">อัปเดตล่าสุด ' + esc(r.v['บันทึกล่าสุด']) + (r.v['ผู้กรอก'] ? ' โดย ' + esc(r.v['ผู้กรอก']) : '') + '</p>';
-  h += '<div class="err" id="rerr"></div><div class="actions"><button class="ghost" onclick="showSheetTab(state.cur)">กลับ</button>'
+  h += '<div class="err" id="rerr"></div><div class="actions"><button class="ghost" data-back onclick="showSheetTab(state.cur)">กลับ</button>'
     + (edit && i >= 0 ? '<button class="ghost" style="color:var(--no)" onclick="delRow()">ลบ</button>' : '')
     + (edit ? '<button class="primary" id="btnRow" onclick="saveRow()">บันทึก</button>' : '') + '</div>';
   app(h); window.scrollTo(0, 0);
