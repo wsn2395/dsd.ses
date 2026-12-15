@@ -745,6 +745,17 @@ function setUser(u){
   state.canPin = !!u.canChangePin; state.meetCals = u.meetCals || []; document.getElementById('btnKey').style.display = state.canPin ? '' : 'none';
   state.tabs.forEach(function(t){ var x = DASH_TITLES[t.key]; if (x) { t.title = x[0]; t.icon = x[1]; } });
 }
+/* ลิงก์ชีตหลังบ้าน: เห็นเฉพาะสิทธิ์ ผู้ดูแล (ไม่แสดงกับผู้บริหาร/เจ้าหน้าที่ทั่วไป) */
+var WAR_ROOM = '1TcqFz3UgLGHUbB4u0tWEGc43hB3e6lyAdmTfjQL0TT4';
+function adminLinks(){
+  if (state.role !== 'ผู้ดูแล') return '';
+  var L = function(id, t){ return '<a class="ghost" style="display:block;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid #cfe3da;border-radius:10px;text-decoration:none;color:#00744B;font-weight:600" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/' + id + '/edit">' + t + '</a>'; };
+  return '<div class="db-sech">🛠 หลังบ้าน (เห็นเฉพาะผู้ดูแลระบบ)</div><div class="card">'
+    + L(WAR_ROOM, '📋 ชีตหลัก One Sheet War Room (รหัส / สิทธิ์ / ตั้งค่า / Apps Script)')
+    + L(DASH_BOOKS.clean.book, '🚿 ชีตข้อมูลล้างท่อ') + L(DASH_BOOKS.truck.book, '🚛 ชีตข้อมูลรถดูดเลน')
+    + L(DASH_BOOKS.pump.book, '⚙️ ชีตข้อมูลบ่อสูบ') + L(DASH_BOOKS.sand.book, '🧱 ชีตข้อมูลกระสอบทราย')
+    + '<p class="hint" style="margin:6px 0 0">Apps Script: เปิดชีตหลัก แล้วกดเมนู ส่วนขยาย › Apps Script</p></div>';
+}
 function goHome(){ if (state.home === 'overview') showOverview(); else showList(); }
 function formBack(){ if (state.fromSearch) showSearch(); else showList(); }
 
@@ -879,7 +890,7 @@ function showOverview(){
         + Object.keys(st).sort(function(a, b){ return st[b] - st[a]; }).slice(0, 3).map(function(k){ return esc(k) + ' ' + st[k]; }).join(' · ')
         + '</div><div class="db-tg">ดูรายละเอียด ›</div></div>';
     });
-    h += '</div>' + oneSheetBtn();
+    h += '</div>' + oneSheetBtn() + adminLinks();
     app(h);
     later.forEach(function(t){ publicDash(t.key, function(d){ t.dash = d; var e = document.getElementById('dbt_' + t.key); if (e) e.innerHTML = dashTile(t); },
       function(){ var e = document.getElementById('dbt_' + t.key); if (e) e.innerHTML = dbSoon(t.icon, t.title); }); });
