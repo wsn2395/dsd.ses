@@ -995,7 +995,7 @@ function khetHtml(k, r){
     var tr = function(name, o, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + name + '</td><td>' + dbKm(o.p) + '</td><td>' + dbKm(o.d) + '</td><td>' + pc(o.d, o.p) + '</td></tr>'; };
     h += box('🚿 ล้างท่อระบายน้ำ ปี ' + esc(dbShortYear(c.year)), '<table class="db-pt" style="margin-top:4px"><thead><tr><th>หน่วย (กม.)</th><th>แผน</th><th>ล้างแล้ว</th><th>%</th></tr></thead><tbody>'
       + (me ? tr('<b>เขต' + esc(k) + '</b>', me, 't') : '<tr><td colspan="4">ไม่พบแถวเขต' + esc(k) + '</td></tr>')
-      + tr('สนน. (สำนักการระบายน้ำ)', c.snn) + tr('50 เขต รวม (สนข.)', c.X) + tr('รวม กทม.', c.T) + '</tbody></table>'
+      + tr('สนน.', c.snn) + tr('50 เขต', c.X) + tr('รวม กทม.', c.T) + '</tbody></table>'
       + (me ? '<div class="meta" style="margin-top:6px">ความยาวท่อเขต' + esc(k) + 'ทั้งหมด ' + dbKm(me.t) + ' กม.' + (me.g ? ' · กลุ่มเขต' + esc(me.g) : '') + '</div>' : '')
       + '<p class="db-note">ข้อมูล สนน.01 ณ ' + dbDate(c.date) + '</p>'); n++;
   } else h += box('🚿 ล้างท่อระบายน้ำ', '<div class="meta" style="color:var(--muted)">ไม่มี</div>');
@@ -1007,8 +1007,8 @@ function khetHtml(k, r){
     var str = function(name, h1, w1, cls){ return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + name + '</td><td>' + h1 + '</td><td>' + w1 + '</td></tr>'; };
     h += box('🧱 กระสอบทราย ปีงบ ' + esc(s.y), '<table class="db-pt" style="margin-top:4px"><thead><tr><th>หน่วย (ใบ)</th><th>คงเหลือ</th><th>ต้องการเพิ่ม</th></tr></thead><tbody>'
       + (mr ? str('<b>เขต' + esc(k) + '</b>', sv(mr.h), sv(mr.w), 't') : '<tr><td colspan="3">ยังไม่มีข้อมูลเขต' + esc(k) + 'ปีนี้</td></tr>')
-      + str('สนน. รวม ' + s.snn.length + ' พื้นที่', num(s.ts(s.snn, 'h')), num(s.ts(s.snn, 'w')))
-      + str('50 เขต รวม', num(s.ts(s.dist, 'h')), num(s.ts(s.dist, 'w')))
+      + str('สนน.', num(s.ts(s.snn, 'h')), num(s.ts(s.snn, 'w')))
+      + str('50 เขต', num(s.ts(s.dist, 'h')), num(s.ts(s.dist, 'w')))
       + str('รวม กทม.', num(s.h), num(s.w)) + '</tbody></table>'); n++;
   } else h += box('🧱 กระสอบทราย', '<div class="meta" style="color:var(--muted)">ไม่มี</div>');
   /* บ่อสูบ: รายชื่อบ่อในเขต (จากไฟล์พิกัดบ่อสูบ) + ที่ชำรุด + ภาพรวม สนน. */
