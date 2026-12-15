@@ -800,8 +800,11 @@ function setNav(key){
   document.getElementById('app').classList.toggle('listview', key === 'onesheet');
   var n = document.getElementById('nav'), items = [];
   if (state.home === 'overview') items.push(['overview', '📊 ภาพรวม']);
-  items.push(['onesheet', '📝 One Sheet'], ['search', '🔍 ค้นหา']);
+  items.push(['onesheet', '📝 One Sheet'], ['search', '🔍 ค้นหาโครงการทั้งหมด']);
   (state.tabs || []).forEach(function(t){ items.push([t.key, t.icon + ' ' + t.title]); });
+  var ORDER = ['overview', 'meet', 'onesheet', 'clean', 'truck', 'pump', 'sand', 'budget'];   // ลำดับแถบที่พี่กำหนด 15 ธ.ค. 69 (ค้นหาอยู่ท้ายสุดเสมอ)
+  var rank = function(k){ if (k === 'search') return 999; var i = ORDER.indexOf(k); return i < 0 ? 500 : i; };
+  items = items.map(function(x, i){ return [x, i]; }).sort(function(a, b){ return rank(a[0][0]) - rank(b[0][0]) || a[1] - b[1]; }).map(function(x){ return x[0]; });
   n.innerHTML = items.map(function(x){ return '<button class="' + (x[0] === key ? 'on' : '') + '" onclick="openTab(\'' + x[0] + '\')">' + esc(x[1]) + '</button>'; }).join('');
   n.style.display = 'flex';
   var on = n.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -1333,7 +1336,7 @@ var DASH_BOOKS = {
   sand: { book: '1BlN0MWfcLcLf07OvGWA-rxE5zYjgN-x4aFADyXdY4dw', tabs: ['กระสอบทราย'], allRows: true },
   truck: { book: '1sLx6g5YgZZb-BoT6s077kPUbsUm38sRYRMtIuPJIZH4', tabs: ['เครื่องจักร'] }
 };
-var DASH_TITLES = { clean: ['ล้างท่อ', '🚿'], pump: ['บ่อสูบ', '⚙️'], sand: ['กระสอบทราย', '🧱'], truck: ['รถดูดเลน', '🚛'], budget: ['โครงการตามปีงบประมาณ', '📚'] };
+var DASH_TITLES = { clean: ['ล้างท่อ', '🚿'], pump: ['สถานะบ่อสูบน้ำ', '⚙️'], sand: ['กระสอบทราย', '🧱'], truck: ['รถดูดเลน', '🚛'], budget: ['โครงการตามปีงบประมาณ', '📚'] };
 function gvizTab(book, tab, ok, fail){
   var cb = 'gv' + Math.random().toString(36).slice(2), s = document.createElement('script'), done = false;
   var end = function(){ done = true; try { delete window[cb]; } catch(e){ window[cb] = undefined; } s.remove(); };
