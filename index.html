@@ -998,7 +998,7 @@ function khetHtml(k, r){
       + tr('สนน. (สำนักการระบายน้ำ)', c.snn) + tr('50 เขต รวม (สนข.)', c.X) + tr('รวม กทม.', c.T) + '</tbody></table>'
       + (me ? '<div class="meta" style="margin-top:6px">ความยาวท่อเขต' + esc(k) + 'ทั้งหมด ' + dbKm(me.t) + ' กม.' + (me.g ? ' · กลุ่มเขต' + esc(me.g) : '') + '</div>' : '')
       + '<p class="db-note">ข้อมูล สนน.01 ณ ' + dbDate(c.date) + '</p>'); n++;
-  }
+  } else h += box('🚿 ล้างท่อระบายน้ำ', '<div class="meta" style="color:var(--muted)">ไม่มี</div>');
   /* กระสอบทราย: เขตนี้ + รวม 50 เขต + รวม สนน. (ปีล่าสุด) */
   var s = r.sand && calcSand(r.sand);
   if (s) {
@@ -1010,7 +1010,7 @@ function khetHtml(k, r){
       + str('สนน. รวม ' + s.snn.length + ' พื้นที่', num(s.ts(s.snn, 'h')), num(s.ts(s.snn, 'w')))
       + str('50 เขต รวม', num(s.ts(s.dist, 'h')), num(s.ts(s.dist, 'w')))
       + str('รวม กทม.', num(s.h), num(s.w)) + '</tbody></table>'); n++;
-  }
+  } else h += box('🧱 กระสอบทราย', '<div class="meta" style="color:var(--muted)">ไม่มี</div>');
   /* บ่อสูบ: รายชื่อบ่อในเขต (จากไฟล์พิกัดบ่อสูบ) + ที่ชำรุด + ภาพรวม สนน. */
   var p = r.pump && calcPump(r.pump), names = PUMP_KHET[k] || [];
   if (p || names.length) {
@@ -1023,10 +1023,10 @@ function khetHtml(k, r){
     if (p) b += '<div class="meta" style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px"><b>ภาพรวม สนน.</b> บ่อสูบ ' + num(p.b) + ' แห่ง · ปกติ ' + num(p.ok) + ' · ชำรุด ' + num(p.bad) + '<br>เครื่องสูบ ' + num(p.m) + ' เครื่อง · ชำรุด ' + num(p.mb) + '</div>'
       + '<p class="db-note">สถานะ ณ ' + dbDate(p.date) + ' · รายชื่อบ่อในเขตจากแท็บ "พิกัด" ไฟล์บ่อสูบ</p>';
     h += box('⚙️ บ่อสูบน้ำในเขต' + esc(k), b); n++;
-  }
+  } else h += box('⚙️ บ่อสูบน้ำในเขต' + esc(k), '<div class="meta" style="color:var(--muted)">ไม่มี</div>');
   var ml = (r.meet || []).filter(function(m){ return hit([m.title, m.location, m.desc]); });
   if (ml.length) { h += '<div class="db-sech">📅 ประชุมที่เกี่ยวกับเขต' + esc(k) + '</div>' + ml.slice(0, 6).map(meetCard).join(''); n++; }
-  if (!n) h += '<p class="hint">ยังไม่มีข้อมูลล้างท่อ/กระสอบทราย/บ่อสูบ/ประชุม ของเขตนี้</p>';
+  else h += box('📅 ประชุมที่เกี่ยวกับเขต' + esc(k), '<div class="meta" style="color:var(--muted)">ไม่มีนัดประชุมที่กล่าวถึงเขตนี้</div>');
   return h;
 }
 function doSearch(qo){
@@ -1039,8 +1039,8 @@ function doSearch(qo){
   var box = document.getElementById('sres'); box.innerHTML = '<div class="loading">กำลังค้นหา…</div>';
   call('searchProjects', authArg({ q: q }), function(r){
     var h = '';
-    if (!r.os.length && !r.db.length) h = kh ? '' : '<p class="hint">ไม่พบ "' + esc(q) + '"</p>';
-    if (kh) h += '<div id="khetBox"><div class="loading">กำลังรวมข้อมูลเขต' + esc(kh) + '…</div></div>' + (r.os.length || r.db.length ? '<div class="db-sech">🏗️ โครงการในเขต' + esc(kh) + '</div>' : '');
+    if (kh) h += '<div id="khetBox"><div class="loading">กำลังรวมข้อมูลเขต' + esc(kh) + '…</div></div><div class="db-sech">🏗️ โครงการในเขต' + esc(kh) + '</div>';
+    if (!r.os.length) h += '<div class="sec sec-mine"><span>ใน One Sheet</span></div><p class="hint">ไม่มี</p>';
     if (r.os.length) {
       h += '<div class="sec sec-mine"><span>ใน One Sheet (' + r.os.length + ')</span></div>';
       state.searchOS = r.os;
@@ -1051,6 +1051,7 @@ function doSearch(qo){
           + (p.result !== '' ? '<div class="meta">ผลงาน ' + p.result + '% · แผน ' + (p.plan !== '' ? p.plan + '%' : '-') + '</div>' : '') + daysLine(p) + '</div>';
       });
     }
+    if (!r.db.length) h += '<div class="sec sec-other"><span>ในฐานข้อมูลโครงการของกอง</span></div><p class="hint">ไม่มี</p>';
     if (r.db.length) {
       h += '<div class="sec sec-other"><span>ในฐานข้อมูลโครงการของกอง (' + r.db.length + ')</span></div>';
       r.db.forEach(function(x){ h += budgetCard(x.sheet, x.headers, x.row, x.slide ? 'One Sheet สไลด์ ' + x.slide : (x.osNo ? 'อยู่ใน One Sheet #' + x.osNo : '')); });
