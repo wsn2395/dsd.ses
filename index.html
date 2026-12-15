@@ -816,10 +816,12 @@ function setNav(key){
   document.getElementById('app').classList.toggle('listview', key === 'onesheet');
   var n = document.getElementById('nav'), items = [];
   if (state.home === 'overview') items.push(['overview', state.staffHome ? '🏠 สรุป' : '📊 ภาพรวม']);
-  items.push(['onesheet', '📝 One Sheet'], ['search', '🔍 ค้นหาโครงการทั้งหมด']);
+  items.push(['onesheet', '📝 One Sheet'], ['search', '🔍 ค้นหา']);
   (state.tabs || []).forEach(function(t){ items.push([t.key, t.icon + ' ' + t.title]); });
   var ORDER = ['overview', 'meet', 'onesheet', 'clean', 'truck', 'pump', 'sand', 'budget'];   // ลำดับแถบที่พี่กำหนด 15 ธ.ค. 69 (ค้นหาอยู่ท้ายสุดเสมอ)
-  var rank = function(k){ if (k === 'search') return 999; var i = ORDER.indexOf(k); return i < 0 ? 500 : i; };
+  var STAFF = ['overview', 'meet', 'onesheet', 'budget', 'search'];   // ไม่ใช่ผู้บริหาร: ลำดับที่พี่กำหนด 15 ธ.ค. 69 15:28 แถบอื่น (ถ้ามีสิทธิ์) ต่อท้าย
+  var rank = state.exec ? function(k){ if (k === 'search') return 999; var i = ORDER.indexOf(k); return i < 0 ? 500 : i; }
+    : function(k){ var i = STAFF.indexOf(k); return i >= 0 ? i : 100 + (ORDER.indexOf(k) < 0 ? 50 : ORDER.indexOf(k)); };
   items = items.map(function(x, i){ return [x, i]; }).sort(function(a, b){ return rank(a[0][0]) - rank(b[0][0]) || a[1] - b[1]; }).map(function(x){ return x[0]; });
   n.innerHTML = items.map(function(x){ return '<button class="' + (x[0] === key ? 'on' : '') + '" onclick="openTab(\'' + x[0] + '\')">' + esc(x[1]) + '</button>'; }).join('');
   n.style.display = 'flex';
@@ -950,7 +952,7 @@ function renderOverview(o){
 
 /* ---------- ค้นหา ---------- */
 function showSearch(){
-  setNav('search'); setHdr('ค้นหาโครงการ');
+  setNav('search'); setHdr('ค้นหา');
   app('<label for="khSel" style="font-weight:700">📍 สรุปรายเขต</label><select id="khSel" style="margin-bottom:14px" onchange="if(this.value)doSearch(\'เขต\'+this.value)"><option value="">เลือกเขต ดูทุกเรื่องของเขตนั้น</option>'
     + KHET50.slice().sort(function(a, b){ return a.localeCompare(b, 'th'); }).map(function(k){ return '<option value="' + k + '"' + (khetOf(state.lastQ || '') === k ? ' selected' : '') + '>เขต' + k + '</option>'; }).join('') + '</select>'
     + '<label for="q" style="font-weight:700">🔍 ค้นหาด้วยคำ</label><input id="q" class="search" placeholder="เช่น ชื่อถนน ผู้รับจ้าง เลขสัญญา" onkeydown="if(event.key===\'Enter\')doSearch()" value="' + esc(khetOf(state.lastQ || '') ? '' : (state.lastQ || '')) + '">'
