@@ -99,6 +99,7 @@
   header .logo{width:34px;height:34px;border-radius:9px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
   header h1{font-family:Prompt,Sarabun,sans-serif;font-weight:600;font-size:17px;letter-spacing:.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   header button{border-color:rgba(255,255,255,.55);border-radius:999px;padding:6px 12px;font-size:13px;background:rgba(255,255,255,.08)}
+  .meet-mine{border-left:5px solid #dc2626 !important;background:#fff8f8}
   header #btnBack{flex:none;padding:6px 11px 6px 8px;font-weight:600;white-space:nowrap}
   header #btnBack ~ .logo{display:none}
   header #btnBack[style*="none"] ~ .logo{display:block}
@@ -742,7 +743,8 @@ function clearPhotos(){
 function setUser(u){
   state.admin = !!u.admin; state.exec = !!u.exec; state.role = u.role || '';
   state.home = u.home || 'onesheet'; state.tabs = u.tabs || []; state.oneSheet = u.oneSheet || null;
-  state.canPin = !!u.canChangePin; state.meetCals = u.meetCals || []; document.getElementById('btnKey').style.display = state.canPin ? '' : 'none';
+  state.canPin = !!u.canChangePin; state.meetCals = u.meetCals || []; state.titles = null; state.mkFor = null;
+  if (!store('c_|people')) call('getPeople', null, function(l){ try { store('c_|people', JSON.stringify(l)); } catch(e){} state.titles = null; state.mkFor = null; }); document.getElementById('btnKey').style.display = state.canPin ? '' : 'none';
   state.tabs.forEach(function(t){ var x = DASH_TITLES[t.key]; if (x) { t.title = x[0]; t.icon = x[1]; } });
 }
 /* ลิงก์ชีตหลังบ้าน: เห็นเฉพาะสิทธิ์ ผู้ดูแล (ไม่แสดงกับผู้บริหาร/เจ้าหน้าที่ทั่วไป) */
@@ -980,12 +982,40 @@ function renderBudget(){
 
 /* ---------- ประชุม ---------- */
 function gcalDate(iso, allDay){ var d = new Date(iso); return allDay ? iso.slice(0, 10).replace(/-/g, '') : d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+/* ป้ายปฏิทิน (คนละสี) + ป้าย "เกี่ยวกับคุณ" (เทียบคำในหัวข้อ/สถานที่/รายละเอียด กับชื่อและกลุ่มงานของผู้ใช้) */
+var CAL_COLOR = { 'ผู้บริหาร': ['#fff1e0', '#b45309', '#f59e0b'], 'กลุ่มงานวิศวกรรมท่อ': ['#e0f2fe', '#0369a1', '#0ea5e9'] };
+function myTitle(){
+  var t = state.titles || {}; if (!state.titles) { try { (JSON.parse(store('c_|people') || '[]') || []).forEach(function(x){ if (x && x.name) t[x.name] = x.title || ''; }); } catch(e){} state.titles = t; }
+  return t[state.person] || '';
+}
+function meetKeys(){
+  if (state.mkFor === state.person + '|' + myTitle()) return state.mk;
+  var k = [], nm = String(state.person || '').replace(/^(นางสาว|นาย|นาง|ว่าที่\s*ร(้อย)?\.?\s*ต(รี)?\.?)\s*/, '');
+  nm.split(/\s+/).forEach(function(w){ if (w.length >= 3) k.push(w); });
+  var t = myTitle();
+  if (/^หัวหน้า/.test(t)) {
+    var g = t.replace(/^หัวหน้า/, ''), core = g.replace(/^(กลุ่มงาน|ฝ่าย)/, '');
+    k.push(g, core, core.replace(/ระบายน้ำ/, ''), 'หัวหน้ากลุ่มงาน', 'ทุกกลุ่มงาน', 'หัวหน้าฝ่าย');
+  }
+  state.mk = k.map(function(x){ return x.replace(/\s+/g, ''); }).filter(function(x){ return x.length >= 3; });
+  state.mkFor = state.person + '|' + t; return state.mk;
+}
+function meetMine(m){
+  var tx = (String(m.title || '') + ' ' + String(m.location || '') + ' ' + String(m.desc || '')).replace(/\s+/g, '');
+  return meetKeys().some(function(k){ return tx.indexOf(k) >= 0; });
+}
+function meetTags(m){
+  var h = '';
+  if (m.cal) { var c = CAL_COLOR[m.cal] || ['#eef2f5', '#334155']; h += '<span class="chip" style="background:' + c[0] + ';color:' + c[1] + ';display:inline-block;margin:4px 6px 2px 0">📅 ' + esc(m.cal) + '</span>'; }
+  if (meetMine(m)) h += '<span class="chip" style="background:#dc2626;color:#fff;display:inline-block;margin:4px 0 2px">⭐ เกี่ยวกับคุณ</span>';
+  return h ? '<div>' + h + '</div>' : '';
+}
 function meetCard(m){
   var s = new Date(m.start), e = new Date(m.end);
   var when = s.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }) + (m.allDay ? ' · ทั้งวัน' : ' · ' + s.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + '–' + e.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.');
   var add = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(m.title) + '&dates=' + gcalDate(m.start, m.allDay) + '/' + gcalDate(m.end, m.allDay)
     + '&location=' + encodeURIComponent(m.location) + '&details=' + encodeURIComponent(m.desc);
-  return '<div class="card"><div class="title">' + esc(m.title) + '</div>' + (m.cal ? '<span class="chip" style="background:#e6f4ee;color:#00744B;display:inline-block;margin:4px 0">📅 ปฏิทิน' + esc(m.cal) + '</span>' : '') + '<div class="meta">🕘 ' + esc(when) + (m.location ? '<br>📍 ' + esc(m.location) : '') + '</div>'
+  return '<div class="card' + (meetMine(m) ? ' meet-mine' : '') + '"><div class="title">' + esc(m.title) + '</div>' + meetTags(m) + '<div class="meta">🕘 ' + esc(when) + (m.location ? '<br>📍 ' + esc(m.location) : '') + '</div>'
     + (m.desc ? '<div class="info" style="margin-top:6px;white-space:pre-line">' + esc(m.desc) + '</div>' : '')
     + '<a class="maplink" target="_blank" rel="noopener" href="' + add + '">＋ เพิ่มลงปฏิทินของฉัน (มีแจ้งเตือน)</a></div>';
 }
@@ -1079,8 +1109,8 @@ function calPick(k){ state.cal.sel = k; loadWeek(); }
 function meetRow(m, i, withDate){
   var s = new Date(m.start), e = new Date(m.end), tf = { hour: '2-digit', minute: '2-digit' };
   var tm = m.allDay ? 'ทั้งวัน' : s.toLocaleTimeString('th-TH', tf) + '–' + e.toLocaleTimeString('th-TH', tf);
-  return '<div class="card tap meet-row" onclick="meetDetail(' + i + ')"><div class="mt">' + (withDate ? '<small>' + s.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + '</small>' : '') + esc(tm) + '</div>'
-    + '<div style="flex:1"><div class="title">' + esc(m.title) + '</div>' + (m.location ? '<div class="meta">📍 ' + esc(m.location) + '</div>' : '') + '</div><span class="chev">›</span></div>';
+  return '<div class="card tap meet-row' + (meetMine(m) ? ' meet-mine' : '') + '" onclick="meetDetail(' + i + ')"><div class="mt">' + (withDate ? '<small>' + s.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + '</small>' : '') + esc(tm) + '</div>'
+    + '<div style="flex:1"><div class="title">' + esc(m.title) + '</div>' + meetTags(m) + (m.location ? '<div class="meta">📍 ' + esc(m.location) + '</div>' : '') + '</div><span class="chev">›</span></div>';
 }
 function meetBack(){ if (state.cal.mode === 'month') renderCal(); else renderWeek(); }
 function meetDetail(i){
