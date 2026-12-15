@@ -742,7 +742,7 @@ function clearPhotos(){
 /* ===================== แอปหลายแท็บ ===================== */
 function setUser(u){
   state.admin = !!u.admin; state.exec = !!u.exec; state.role = u.role || '';
-  state.home = u.home || 'onesheet'; state.tabs = u.tabs || []; state.oneSheet = u.oneSheet || null;
+  state.home = u.home || 'onesheet'; state.staffHome = !u.exec && state.home === 'onesheet'; if (state.staffHome) state.home = 'overview'; state.tabs = u.tabs || []; state.oneSheet = u.oneSheet || null;
   state.canPin = !!u.canChangePin; state.meetCals = u.meetCals || []; state.titles = null; state.mkFor = null;
   if (!store('c_|people')) call('getPeople', null, function(l){ try { store('c_|people', JSON.stringify(l)); } catch(e){} state.titles = null; state.mkFor = null; }); document.getElementById('btnKey').style.display = state.canPin ? '' : 'none';
   state.tabs.forEach(function(t){ var x = DASH_TITLES[t.key]; if (x) { t.title = x[0]; t.icon = x[1]; } });
@@ -812,7 +812,7 @@ function setNav(key){
   state.tab = key; setPdf(null);
   document.getElementById('app').classList.toggle('listview', key === 'onesheet');
   var n = document.getElementById('nav'), items = [];
-  if (state.home === 'overview') items.push(['overview', '📊 ภาพรวม']);
+  if (state.home === 'overview') items.push(['overview', state.staffHome ? '🏠 สรุป' : '📊 ภาพรวม']);
   items.push(['onesheet', '📝 One Sheet'], ['search', '🔍 ค้นหาโครงการทั้งหมด']);
   (state.tabs || []).forEach(function(t){ items.push([t.key, t.icon + ' ' + t.title]); });
   var ORDER = ['overview', 'meet', 'onesheet', 'clean', 'truck', 'pump', 'sand', 'budget'];   // ลำดับแถบที่พี่กำหนด 15 ธ.ค. 69 (ค้นหาอยู่ท้ายสุดเสมอ)
@@ -858,7 +858,56 @@ function planVal(p){ return planLocked(p) ? p.planAuto : p.plan; }
 function planLocked(p){ return p.planAuto !== '' && p.planAuto != null; }
 
 /* ---------- หน้าภาพรวม ---------- */
+/* หน้าสรุปของเจ้าหน้าที่ (ไม่ใช่ผู้บริหาร): ประชุม 7 วัน + โครงการของฉัน (หน้าแอปล้วน ใช้ getMeetings/getProjects) */
+function showStaffHome(){
+  setNav('overview'); setHdr('สรุป · ' + state.person);
+  var me = state.person, rd = function(k){ try { return JSON.parse(store(ckey(k)) || 'null'); } catch(e){ return null; } };
+  var box = { m: tabOf('meet') ? rd('mm7') : [], p: rd('proj') };
+  var render = function(){
+    if (state.tab !== 'overview' || !state.staffHome) return;
+    var h = '';
+    if (tabOf('meet')) {
+      h += '<div class="db-sech" style="margin-top:4px">📅 ประชุม 7 วันข้างหน้า</div>';
+      if (box.m === null) h += '<p class="hint">กำลังโหลดประชุม…</p>';
+      else if (box.m.err) h += '<p class="hint">' + esc(box.m.err) + '</p>';
+      else {
+        var now = Date.now(), end = now + 7 * 864e5;
+        var ml = box.m.filter(function(m){ return new Date(m.end).getTime() >= now && new Date(m.start).getTime() <= end; });
+        h += ml.length ? ml.slice(0, 6).map(meetCard).join('') : '<p class="hint">ไม่มีนัดประชุมใน 7 วันนี้</p>';
+        h += '<button class="ghost" style="width:100%;margin-bottom:8px" onclick="openTab(\'meet\')">ดูปฏิทินประชุมทั้งหมด ›</button>';
+      }
+    }
+    h += '<div class="db-sech">📝 โครงการของฉัน</div>';
+    if (!box.p) h += '<p class="hint">กำลังโหลดโครงการ…</p>';
+    else {
+      var list = box.p; state.projects = list;
+      var mine = list.filter(function(p){ return (p.holder === me || p.lead === me) && p.inOS && p.budget !== '2570'; });
+      var todo = mine.filter(function(p){ return !p.confirmed; });
+      var late = mine.filter(function(p){ return p.result !== '' && planVal(p) !== '' && planVal(p) != null && Number(p.result) < Number(planVal(p)); });
+      h += '<div class="tiles" style="margin-bottom:10px;grid-template-columns:repeat(3,1fr);gap:8px">'
+        + '<div class="tile" onclick="showList()"><div class="t">ของฉัน</div><div class="n">' + mine.length + '</div><div class="s">ใน One Sheet</div></div>'
+        + '<div class="tile" onclick="showList()"><div class="t">ยังไม่อัพเดท</div><div class="n" style="color:' + (todo.length ? 'var(--no)' : 'var(--ok)') + '">' + todo.length + '</div><div class="s">' + (todo.length ? 'รอบนี้ (ศ.–ส.)' : 'ครบแล้ว 👍') + '</div></div>'
+        + '<div class="tile" onclick="showList()"><div class="t">ช้ากว่าแผน</div><div class="n" style="color:' + (late.length ? 'var(--no)' : 'var(--ok)') + '">' + late.length + '</div><div class="s">ตามวันสัญญา</div></div></div>';
+      var row = function(p){
+        var i = list.indexOf(p);
+        return '<div class="card tap" onclick="openForm(' + i + ')"><div class="top"><span class="title">' + esc(p.name) + '</span>'
+          + (p.confirmed ? '<span class="chip ok">อัพเดทแล้ว</span>' : '<span class="chip no">ยังไม่อัพเดท</span>') + '</div>'
+          + '<div class="meta">' + esc(p.khet) + (p.result !== '' ? ' · ผลงาน ' + esc(p.result) + '% / แผน ' + esc(planVal(p) === '' || planVal(p) == null ? '-' : planVal(p)) + '%' : '') + '</div></div>';
+      };
+      if (!mine.length) h += '<p class="hint">ยังไม่มีโครงการที่คุณเป็นหัวหน้าหรือผู้ถือเอกสาร</p>';
+      h += todo.map(row).join('') + mine.filter(function(p){ return p.confirmed; }).map(row).join('');
+      h += '<button class="ghost" style="width:100%" onclick="showList()">ดูโครงการทั้งหมด ›</button>';
+    }
+    app(h + oneSheetBtn());
+  };
+  render();
+  if (tabOf('meet')) call('getMeetings', authArg(), function(l){ try { store(ckey('mm7'), JSON.stringify(l)); } catch(e){} box.m = l; render(); },
+    function(){ if (!box.m) { box.m = { err: 'โหลดประชุมไม่ได้ ลองใหม่ภายหลัง' }; render(); } });
+  call('getProjects', cred(), function(l){ try { store(ckey('proj'), JSON.stringify(l)); } catch(e){} box.p = l; render(); },
+    function(msg){ if (!box.p) { app('<div class="err" style="display:block">' + esc(msg) + '</div>'); } });
+}
 function showOverview(){
+  if (state.staffHome) return showStaffHome();
   setNav('overview'); setHdr('ภาพรวม · ' + state.person); loading();
   callC('getOverview', authArg(), 'ov', function(o){
     var h = '', os = o.os, pct = os.total ? Math.round(os.done / os.total * 100) : 0, by = {};
