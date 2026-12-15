@@ -895,11 +895,14 @@ function renderOverview(o){
     var h = '', os = o.os, pct = os.total ? Math.round(os.done / os.total * 100) : 0, by = {};
     (o.tabs || []).forEach(function(t){ by[t.key] = t; });
     var mm = (o.meetings || []).filter(meetMine);
-    h += '<div id="meetMineBox">' + (mm.length ? '<div class="db-sech" style="margin-top:4px;color:#dc2626;border-color:#dc2626">⭐ ประชุมที่เกี่ยวกับฉัน (' + mm.length + ')</div>' + mm.map(meetCard).join('') : '') + '</div>';
+    // บนสุด: เฉพาะประชุมที่เกี่ยวกับฉัน; ประชุมอื่นดูที่แท็บประชุม (พี่สั่ง 15 ธ.ค. 69)
+    h += '<div id="meetMineBox">';
     if (o.meetings) {
-      h += '<div class="db-sech" style="margin-top:4px">📅 ประชุม 7 วันข้างหน้า</div>';
-      h += o.meetings.length ? o.meetings.map(meetCard).join('') : '<p class="hint">ไม่มีนัดประชุม</p>';
+      h += '<div class="db-sech" style="margin-top:4px;color:#dc2626;border-color:#dc2626">⭐ ประชุมที่เกี่ยวกับฉัน' + (mm.length ? ' (' + mm.length + ')' : '') + '</div>'
+        + (mm.length ? mm.map(meetCard).join('') : '<p class="hint">ไม่มีประชุมที่เกี่ยวกับคุณใน 7 วันนี้</p>')
+        + '<button class="ghost" style="width:100%;margin-bottom:8px" onclick="openTab(\'meet\')">📅 ดูประชุมทั้งหมด ›</button>';
     }
+    h += '</div>';
     h += '<div class="db-sech">📊 Dashboard</div><div class="db-tiles">';
     var osTile = '<div class="db-tile" onclick="openTab(\'onesheet\')"><div class="db-ti">🏗️ โครงการ (One Sheet)</div>'
       + (os.done == null || state.exec
