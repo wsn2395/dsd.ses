@@ -743,7 +743,7 @@ function clearPhotos(){
 /* ===================== แอปหลายแท็บ ===================== */
 function setUser(u){
   state.admin = !!u.admin; state.exec = !!u.exec; state.role = u.role || '';
-  state.home = u.home || 'onesheet'; state.staffHome = !u.exec && state.home === 'onesheet'; if (state.staffHome) state.home = 'overview'; state.tabs = u.tabs || []; state.oneSheet = u.oneSheet || null;
+  state.home = u.home || 'onesheet'; state.staffHome = !u.exec && (state.home === 'onesheet' || (u.role === 'ผู้ดูแล' && state.person !== 'ผู้ดูแลระบบ'));   /* ผู้ดูแลที่เป็นเจ้าหน้าที่ (พุฒิพงศ์/วาสิณี) ใช้หน้าสรุปเจ้าหน้าที่ด้วย */ if (state.staffHome) state.home = 'overview'; state.tabs = u.tabs || []; state.oneSheet = u.oneSheet || null;
   state.canPin = !!u.canChangePin; state.meetCals = u.meetCals || []; state.titles = null; state.mkFor = null;
   if (!store('c_|people')) call('getPeople', null, function(l){ try { store('c_|people', JSON.stringify(l)); } catch(e){} state.titles = null; state.mkFor = null; }); document.getElementById('btnKey').style.display = state.canPin ? '' : 'none';
   state.tabs.forEach(function(t){ var x = DASH_TITLES[t.key]; if (x) { t.title = x[0]; t.icon = x[1]; } });
