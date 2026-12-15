@@ -466,10 +466,10 @@ function saveChangePin(){
 }
 
 /* ---------- หน้ารายการโครงการ ---------- */
-function showList(view){
-  state.fromSearch = false; state.viewOnly = !!view; setNav('onesheet');
+function showList(view, mineOnly){
+  state.fromSearch = false; state.viewOnly = !!view; state.viewMine = !!(view && mineOnly); setNav('onesheet');
   document.getElementById('btnSwitch').style.display = '';
-  document.getElementById('hdr').textContent = state.viewOnly ? '👀 ดูข้อมูลโครงการ' : (state.admin ? state.person + ' · ทุกโครงการ' : state.person);
+  document.getElementById('hdr').textContent = state.viewOnly ? (state.viewMine ? '👀 โครงการที่เกี่ยวกับฉัน' : '👀 โครงการทั้งหมด') : (state.admin ? state.person + ' · ทุกโครงการ' : state.person);
   document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดโครงการ…</div>';
   callC('getProjects', cred(), 'proj', function(list){
     state.projects = list;
@@ -558,16 +558,17 @@ function showList(view){
         arr.forEach(function(p){ s += card(p); });
         return s;
       };
-      h += sec('โครงการที่คุณดูแล', mine, 'sec-mine') + sec('โครงการของคนอื่น', others, 'sec-other');
-      if (outList.length) h += outSec(outList);
+      h += sec('โครงการที่คุณดูแล', mine, 'sec-mine') + (state.viewMine ? '' : sec('โครงการของคนอื่น', others, 'sec-other'));
+      if (outList.length && !state.viewMine) h += outSec(outList);
     } else {
       var osL = list.filter(function(p){ return p.inOS; }), outL = list.filter(function(p){ return !p.inOS; });
-      var myL = osL.filter(function(p){ return p.canEdit; }), viewL = osL.filter(function(p){ return !p.canEdit; });
+      var myL = osL.filter(function(p){ return state.viewMine ? isMine(p) : p.canEdit; }), viewL = osL.filter(function(p){ return !p.canEdit; });
       var todo = todoOf(myL);
       if (myL.length) {
         h += '<div class="summary"><span>โครงการของคุณ · ยังไม่อัพเดท</span><strong style="color:' + (todo ? 'var(--no)' : 'var(--ok)') + '">' + todo + ' / ' + myL.length + '</strong></div>';
         myL.forEach(function(p){ h += card(p); });
       }
+      if (state.viewMine) { viewL = []; outL = []; if (!myL.length) h += '<p class="hint">ยังไม่มีโครงการที่คุณเป็นหัวหน้าหรือผู้ถือเอกสาร</p>'; }
       if (viewL.length) {
         var t2 = todoOf(viewL);
         h += '<div class="sec sec-other"><span>' + (myL.length ? 'โครงการอื่น' : 'ทุกโครงการ') + ' (' + viewL.length + ') · ดูอย่างเดียว</span><span class="sec-todo">' + (t2 ? 'ยังไม่อัพเดท ' + t2 : 'ครบแล้ว ✓') + '</span></div>';
@@ -876,7 +877,11 @@ function showStaffHome(){
     setHdr('สรุป · ' + state.person);
     var B = function(ic, t, sub, fn, main){ return '<button class="' + (main ? 'primary' : 'ghost') + '" style="width:100%;margin:0 0 8px;text-align:left;padding:12px 14px" onclick="' + fn + '">' + ic + ' <b>' + t + '</b><br><small style="font-weight:400;opacity:.85">' + sub + '</small></button>'; };
     var a = document.getElementById('app'), d = document.createElement('div');
-    d.innerHTML = B('👀', 'ดูข้อมูลโครงการ', 'ดูอย่างเดียว ทุกโครงการใน One Sheet', 'showList(true)')
+    var me = state.person, my = os.filter(function(p){ return p.holder === me || p.lead === me; }), myTodo = my.filter(function(p){ return !p.confirmed; }).length;
+    var T = function(t, n, fn, c){ return '<div class="tile" style="text-align:center;padding:10px 6px" onclick="' + fn + '"><div class="t" style="font-size:13px">' + t + '</div><div class="n"' + (c ? ' style="color:' + c + '"' : '') + '>' + n + '</div><div class="s">ดูรายละเอียด ›</div></div>'; };
+    d.innerHTML = '<div class="card" style="margin-bottom:8px"><div class="title" style="margin-bottom:8px">📊 สรุปโครงการ (One Sheet)</div><div class="tiles" style="grid-template-columns:repeat(3,1fr);gap:8px">'
+      + T('ทั้งหมด', os.length, 'showList(true)') + T('เกี่ยวกับฉัน', my.length, 'showList(true,true)')
+      + T('ยังไม่อัพเดท', myTodo, 'showList()', myTodo ? 'var(--no)' : 'var(--ok)') + '</div></div>'
       + B('✏️', 'อัพเดทโครงการ', 'กรอกความคืบหน้าโครงการของฉัน (ศุกร์ 08.00 – เสาร์ 23.59)', 'showList()', true)
       + (tabOf('budget') ? B('📚', 'โครงการย้อนหลัง', 'โครงการตามปีงบประมาณ', 'openTab(\'budget\')') : '');
     var mb = document.getElementById('meetMineBox'); a.insertBefore(d, mb ? mb.nextSibling : a.firstChild);   // ประชุมของคุณอยู่บนสุด แล้วตามด้วยปุ่ม
