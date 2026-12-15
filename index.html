@@ -419,7 +419,7 @@ function showPin(name, msg){
     + '<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input id="f_rem" type="checkbox" checked style="width:auto"> จำรหัสในเครื่องนี้</label>'
     + '<div class="err" id="perr"' + (msg ? ' style="display:block"' : '') + '>' + esc(msg || '') + '</div>'
     + '<div class="actions" style="position:static"><button class="ghost" data-back onclick="logout()">เปลี่ยนชื่อ</button><button class="primary" id="btnLogin" onclick="doLogin()">เข้าใช้</button></div></div>'
-    + '<p class="hint">ไม่ทราบรหัส ติดต่อผู้รวบรวม</p>';
+    + '<p class="hint">ไม่ทราบรหัส ติดต่อผู้ดูแลระบบ</p>';
   setTimeout(function(){ var i = document.getElementById('f_pin'); if (i) i.focus(); }, 50);
 }
 function doLogin(){
@@ -598,7 +598,7 @@ function openForm(i, edit){
     + field('problem', 'ปัญหาอุปสรรค', '', p.problem)
     + field('solution', 'แนวทางการแก้ไข', '', p.solution)
     + field('pay', 'ผลการเบิกจ่าย', '', p.pay)
-    + field('note', 'หมายเหตุถึงผู้รวบรวม', '<small>(ถ้ามี เช่น ข้อมูลสัญญาผิด)</small>', p.note)
+    + field('note', 'หมายเหตุถึงผู้ดูแลระบบ', '<small>(ถ้ามี เช่น ข้อมูลสัญญาผิด)</small>', p.note)
     + (p.inOS ? photoField(p) : '')
     + field('filler', 'ชื่อผู้กรอก', '', filler, true)
     + '<div class="err" id="ferr"></div>'
@@ -742,7 +742,7 @@ function clearPhotos(){
 function setUser(u){
   state.admin = !!u.admin; state.exec = !!u.exec; state.role = u.role || '';
   state.home = u.home || 'onesheet'; state.tabs = u.tabs || []; state.oneSheet = u.oneSheet || null;
-  state.canPin = !!u.canChangePin; document.getElementById('btnKey').style.display = state.canPin ? '' : 'none';
+  state.canPin = !!u.canChangePin; state.meetCals = u.meetCals || []; document.getElementById('btnKey').style.display = state.canPin ? '' : 'none';
   state.tabs.forEach(function(t){ var x = DASH_TITLES[t.key]; if (x) { t.title = x[0]; t.icon = x[1]; } });
 }
 function goHome(){ if (state.home === 'overview') showOverview(); else showList(); }
@@ -974,7 +974,7 @@ function meetCard(m){
   var when = s.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }) + (m.allDay ? ' · ทั้งวัน' : ' · ' + s.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + '–' + e.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.');
   var add = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(m.title) + '&dates=' + gcalDate(m.start, m.allDay) + '/' + gcalDate(m.end, m.allDay)
     + '&location=' + encodeURIComponent(m.location) + '&details=' + encodeURIComponent(m.desc);
-  return '<div class="card"><div class="title">' + esc(m.title) + '</div><div class="meta">🕘 ' + esc(when) + (m.location ? '<br>📍 ' + esc(m.location) : '') + '</div>'
+  return '<div class="card"><div class="title">' + esc(m.title) + '</div>' + (m.cal ? '<span class="chip" style="background:#e6f4ee;color:#00744B;display:inline-block;margin:4px 0">📅 ปฏิทิน' + esc(m.cal) + '</span>' : '') + '<div class="meta">🕘 ' + esc(when) + (m.location ? '<br>📍 ' + esc(m.location) : '') + '</div>'
     + (m.desc ? '<div class="info" style="margin-top:6px;white-space:pre-line">' + esc(m.desc) + '</div>' : '')
     + '<a class="maplink" target="_blank" rel="noopener" href="' + add + '">＋ เพิ่มลงปฏิทินของฉัน (มีแจ้งเตือน)</a></div>';
 }
@@ -1082,7 +1082,9 @@ function meetDetail(i){
 function meetForm(def){
   var d = new Date(); d.setDate(d.getDate() + 1);
   var ds = (def && def >= ymd(new Date())) ? def : ymd(d);
+  var cals = state.meetCals || [];
   app('<div class="card"><div class="title">นัดประชุมใหม่</div>'
+    + (cals.length > 1 ? '<label>ลงปฏิทิน</label><select id="m_cal">' + cals.map(function(c){ return '<option>' + esc(c) + '</option>'; }).join('') + '</select>' : '')
     + '<label>หัวข้อประชุม</label><input id="m_title">'
     + '<div class="row2"><div><label>วันที่</label><input id="m_date" type="date" value="' + ds + '"></div><div><label>เริ่ม</label><input id="m_start" type="time" value="09:00"></div><div><label>ถึง</label><input id="m_end" type="time" value="10:00"></div></div>'
     + '<label>สถานที่ / ลิงก์ออนไลน์</label><input id="m_loc">'
@@ -1093,7 +1095,7 @@ function meetForm(def){
 function saveMeet(){
   var v = function(k){ return document.getElementById('m_' + k).value; }, btn = document.getElementById('btnMeet'), e = document.getElementById('merr');
   btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
-  call('addMeeting', authArg({ title: v('title'), date: v('date'), start: v('start'), end: v('end'), location: v('loc'), desc: v('desc') }),
+  call('addMeeting', authArg({ title: v('title'), date: v('date'), start: v('start'), end: v('end'), location: v('loc'), desc: v('desc'), cal: document.getElementById('m_cal') ? v('cal') : '' }),
     function(){ toast('บันทึกนัดประชุมแล้ว'); openTab('meet'); },
     function(msg){ btn.disabled = false; btn.textContent = 'บันทึกลงปฏิทิน'; e.textContent = msg; e.style.display = 'block'; });
 }
