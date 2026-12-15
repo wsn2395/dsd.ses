@@ -879,7 +879,7 @@ function showStaffHome(){
     d.innerHTML = B('👀', 'ดูข้อมูลโครงการ', 'ดูอย่างเดียว ทุกโครงการใน One Sheet', 'showList(true)')
       + B('✏️', 'อัพเดทโครงการ', 'กรอกความคืบหน้าโครงการของฉัน (ศุกร์ 08.00 – เสาร์ 23.59)', 'showList()', true)
       + (tabOf('budget') ? B('📚', 'โครงการย้อนหลัง', 'โครงการตามปีงบประมาณ', 'openTab(\'budget\')') : '');
-    a.insertBefore(d, a.firstChild);
+    var mb = document.getElementById('meetMineBox'); a.insertBefore(d, mb ? mb.nextSibling : a.firstChild);   // ประชุมของคุณอยู่บนสุด แล้วตามด้วยปุ่ม
   };
   render();
   if (hasMeet) call('getMeetings', authArg(), function(l){ try { store(ckey('mm7'), JSON.stringify(l)); } catch(e){} var ch = JSON.stringify(l) !== JSON.stringify(box.m); box.m = l; if (ch) render(); }, function(){});
@@ -894,6 +894,8 @@ function showOverview(){
 function renderOverview(o){
     var h = '', os = o.os, pct = os.total ? Math.round(os.done / os.total * 100) : 0, by = {};
     (o.tabs || []).forEach(function(t){ by[t.key] = t; });
+    var mm = (o.meetings || []).filter(meetMine);
+    h += '<div id="meetMineBox">' + (mm.length ? '<div class="db-sech" style="margin-top:4px;color:#dc2626;border-color:#dc2626">⭐ ประชุมที่เกี่ยวกับฉัน (' + mm.length + ')</div>' + mm.map(meetCard).join('') : '') + '</div>';
     if (o.meetings) {
       h += '<div class="db-sech" style="margin-top:4px">📅 ประชุม 7 วันข้างหน้า</div>';
       h += o.meetings.length ? o.meetings.map(meetCard).join('') : '<p class="hint">ไม่มีนัดประชุม</p>';
