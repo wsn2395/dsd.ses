@@ -996,12 +996,13 @@ function meetKeys(){
   if (/^หัวหน้า/.test(t)) {
     var g = t.replace(/^หัวหน้า/, ''), core = g.replace(/^(กลุ่มงาน|ฝ่าย)/, '');
     k.push(g, core, core.replace(/ระบายน้ำ/, ''), 'หัวหน้ากลุ่มงาน', 'ทุกกลุ่มงาน', 'หัวหน้าฝ่าย');
+    if (/^วิศวกรรม/.test(core)) k.push('วิศวะ');   // ปฏิทินผู้บริหารเขียนย่อว่า (วิศวะ)
   }
   state.mk = k.map(function(x){ return x.replace(/\s+/g, ''); }).filter(function(x){ return x.length >= 3; });
   state.mkFor = state.person + '|' + t; return state.mk;
 }
 function meetMine(m){
-  if (m.cal && meetKeys().indexOf(String(m.cal).replace(/^กลุ่มงาน/, '').replace(/\s+/g, '')) >= 0) return true;   // นัดในปฏิทินของกลุ่มงานตัวเอง = เกี่ยวข้องทั้งหมด
+  if (m.cal && meetKeys().indexOf(String(m.cal).replace(/^กลุ่มงาน/, '').replace(/\s+/g, '')) >= 0) return false;   // ปฏิทินของกลุ่มงานตัวเอง ไม่ต้องติดป้าย (พี่สั่ง 15 ธ.ค. 69)
   var tx = (String(m.title || '') + ' ' + String(m.location || '') + ' ' + String(m.desc || '')).replace(/\s+/g, '');
   return meetKeys().some(function(k){ return tx.indexOf(k) >= 0; });
 }
