@@ -1131,7 +1131,8 @@ function ymd(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice
 function showMeetings(t){
   var now = new Date();
   state.mt = t; state.cal = state.cal || { y: now.getFullYear(), m: now.getMonth(), sel: ymd(now) };
-  setNav(t.key); setHdr(t.icon + ' ' + t.title); state.cal.mode = 'week'; loadWeek();
+  setNav(t.key); setHdr(t.icon + ' ' + t.title);
+  state.cal.sel = ymd(now); loadMonthView();   // เปิดมาเป็นปฏิทินรวมทั้งเดือน (พี่สั่ง 15 ธ.ค. 69)
 }
 function weekStart(k){ var d = new Date(k + 'T00:00:00'); d.setDate(d.getDate() - d.getDay()); return d; }
 function loadWeek(){
@@ -1162,9 +1163,9 @@ function renderWeek(){
   h += '<div class="wk" id="wk"><div class="wk-h"><button class="ghost" onclick="weekMove(-1)">‹</button><b>' + c.ws.getDate() + ' ' + TH_S[c.ws.getMonth()] + ' – ' + we7.getDate() + ' ' + TH_S[we7.getMonth()] + ' ' + (we7.getFullYear() + 543) + '</b><button class="ghost" onclick="weekMove(1)">›</button></div><div class="wk-g">';
   for (var i = 0; i < 7; i++) {
     var d = new Date(c.ws); d.setDate(d.getDate() + i); var k = ymd(d), n = (c.by[k] || []).length;
-    h += '<div class="wk-d' + (k === today ? ' today' : '') + (k === c.sel ? ' sel' : '') + '" onclick="weekPick(\'' + k + '\')"><small>' + DW[i] + '</small><span>' + d.getDate() + '</span><i>' + (n ? new Array(Math.min(n, 3) + 1).join('•') : '&nbsp;') + '</i></div>';
+    h += '<div class="wk-d' + (k === today ? ' today' : '') + (k === c.sel ? ' sel' : '') + '" onclick="weekPick(\'' + k + '\')"><small>' + DW[i] + '</small><span>' + d.getDate() + '</span><i>' + (n ? (c.by[k] || []).slice(0, 3).map(function(j){ return meetMine(c.list[j]) ? '<b style="color:#dc2626">•</b>' : '•'; }).join('') : '&nbsp;') + '</i></div>';
   }
-  h += '</div><div class="wk-f">' + (c.sel !== today ? '<button class="ghost" onclick="weekMove(0)">วันนี้</button>' : '') + '<button class="ghost" onclick="loadMonthView()">📅 ดูทั้งเดือน</button></div></div>';
+  h += '</div><div class="wk-f">' + (c.sel !== today ? '<button class="ghost" onclick="weekMove(0)">วันนี้</button>' : '') + '<button class="ghost" data-back onclick="loadMonthView()">📅 ดูทั้งเดือน</button></div></div>';
   // รายการเรียงตามวัน: ตั้งแต่ต้นสัปดาห์ 4 สัปดาห์ แสดงเฉพาะวันที่มีนัด + วันที่เลือก
   var days = Object.keys(c.by); if (days.indexOf(c.sel) < 0) days.push(c.sel);
   days = days.filter(function(k){ return k >= ymd(c.ws); }).sort();
@@ -1200,15 +1201,19 @@ function loadMonth(){
 }
 function renderCal(){
   var c = state.cal, today = ymd(new Date());
-  var h = '<button class="ghost" data-back style="margin-bottom:12px" onclick="loadWeek()">‹ กลับมุมมองรายการ</button>';
+  var h = (state.mt && state.mt.perm === 'edit' ? '<button class="primary" style="width:100%;margin-bottom:8px" onclick="meetForm(state.cal.sel)">＋ นัดประชุมใหม่</button>' : '')
+    + '<button class="ghost" style="width:100%;margin-bottom:12px" onclick="loadWeek()">📋 ดูแบบรายการ (สัปดาห์)</button>';
   h += '<div class="cal"><div class="cal-h"><button class="ghost" onclick="calMove(-1)">‹</button><b>' + TH_M[c.m] + ' ' + (c.y + 543) + '</b><button class="ghost" onclick="calMove(1)">›</button></div>'
     + '<div class="cal-g">' + ['อา','จ','อ','พ','พฤ','ศ','ส'].map(function(x){ return '<div class="cal-w">' + x + '</div>'; }).join('');
   for (var d = new Date(c.gs); d <= c.ge; d.setDate(d.getDate() + 1)) {
     var k = ymd(d), ids = c.by[k] || [];
     h += '<div class="cal-d' + (d.getMonth() !== c.m ? ' out' : '') + (k === today ? ' today' : '') + (k === c.sel ? ' sel' : '') + '" onclick="calPick(\'' + k + '\')"><span>' + d.getDate() + '</span>'
-      + ids.slice(0, 2).map(function(i){ return '<em>' + esc(c.list[i].title) + '</em>'; }).join('') + (ids.length > 2 ? '<em>+' + (ids.length - 2) + '</em>' : '') + '</div>';
+      + ids.slice().sort(function(a, b){ return meetMine(c.list[b]) - meetMine(c.list[a]); }).slice(0, 2).map(function(i){ return meetMine(c.list[i]) ? '<em style="background:#dc2626;color:#fff;border-radius:4px;padding:0 3px">' + esc(c.list[i].title) + '</em>' : '<em>' + esc(c.list[i].title) + '</em>'; }).join('') + (ids.length > 2 ? '<em>+' + (ids.length - 2) + '</em>' : '') + '</div>';
   }
-  h += '</div></div><p class="hint" style="text-align:center">แตะวันเพื่อดูรายการนัด</p>';
+  h += '</div></div><p class="hint" style="text-align:center">แตะวันเพื่อดูรายการนัด · <b style="color:#dc2626">สีแดง = เกี่ยวกับคุณ</b></p>';
+  var nowT = Date.now(), up = [];
+  (c.list || []).forEach(function(m, i){ var sd = new Date(m.start); if (sd.getMonth() === c.m && sd.getFullYear() === c.y && new Date(m.end).getTime() >= nowT) up.push(i); });
+  h += '<div class="db-sech">📋 นัดที่เหลือในเดือนนี้ (' + up.length + ')</div>' + (up.length ? up.map(function(i){ return meetRow(c.list[i], i, true); }).join('') : '<p class="hint">ไม่มีนัดที่เหลือในเดือนนี้</p>');
   app(h); window.scrollTo(0, 0); setPdf(function(){ pdfClone('ตารางประชุม ' + TH_M[c.m] + ' ' + (c.y + 543), '', document.getElementById('app')); });
 }
 function calPick(k){ state.cal.sel = k; loadWeek(); }
