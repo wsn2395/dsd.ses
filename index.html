@@ -504,7 +504,7 @@ function showList(view, mineOnly){
       arr.forEach(function(p){ s += card(p); });
       return s;
     };
-    var h = oneSheetBtn();
+    var h = osSeg(false);
     if (!list.length) h += '<p class="hint">ไม่พบโครงการของชื่อนี้</p>';
     if (state.exec) {
       // ผู้บริหาร: เห็นเนื้องานและความคืบหน้า ไม่เห็นสถานะการอัพเดทของเจ้าหน้าที่
@@ -733,10 +733,24 @@ function save(){
 
 /* ---------- รูปภาพ (สูงสุด 5 รูปต่อโครงการต่อสัปดาห์) ---------- */
 var PHOTO_MAX = 5, pendingPhotos = [];
-function oneSheetBtn(){
-  var o = state.oneSheet;
-  if (!o || !o.url) return '';
-  return '<button class="os-btn" onclick="window.open(state.oneSheet.url, \'_blank\')">📄 ดู One Sheet ล่าสุด' + (o.date ? ' (' + esc(o.date) + ')' : '') + '</button>';
+/* หมวด One Sheet: สลับ "รายการโครงการ" กับ "สไลด์ PDF" ตัวจริง (ลิงก์จากตั้งค่าแอป B1) — พี่ขอ 19 ธ.ค. 69 */
+function osPdfUrl(){
+  var u = state.oneSheet && state.oneSheet.url; if (!u) return '';
+  var m = String(u).match(/\/d\/([\w-]{20,})/) || String(u).match(/[?&]id=([\w-]{20,})/);
+  return m ? 'https://drive.google.com/file/d/' + m[1] + '/preview' : u;
+}
+function osSeg(pdf){
+  if (!osPdfUrl()) return '';
+  var b = function(on, t, f){ return '<button class="' + (on ? 'primary' : 'ghost') + '" style="flex:1;padding:10px" onclick="' + f + '">' + t + '</button>'; };
+  return '<div style="display:flex;gap:8px;margin-bottom:12px">' + b(!pdf, '📋 รายการโครงการ', 'showList(state.viewOnly,state.viewMine)') + b(pdf, '🖼 สไลด์ PDF', 'showOsPdf()') + '</div>';
+}
+function showOsPdf(){
+  setNav('onesheet'); document.getElementById('app').classList.remove('listview');
+  var o = state.oneSheet || {}, src = osPdfUrl();
+  document.getElementById('app').innerHTML = osSeg(true)
+    + (o.date ? '<p class="hint">One Sheet ฉบับ ' + esc(o.date) + '</p>' : '')
+    + '<iframe src="' + esc(src) + '" style="width:100%;height:78vh;border:1px solid var(--line);border-radius:12px;background:#fff" allow="autoplay"></iframe>'
+    + '<a class="maplink" target="_blank" rel="noopener" href="' + esc(o.url) + '">↗ เปิดเต็มจอ</a>';
 }
 function photoField(p){
   pendingPhotos = [];
@@ -997,7 +1011,6 @@ function renderOverview(o){
         + '<button class="ghost" style="width:100%;margin-bottom:8px" onclick="openTab(\'meet\')">📅 ดูประชุมทั้งหมด ›</button>';
     }
     h += '</div>';
-    if (state.exec) h += oneSheetBtn();   // ผู้บริหาร: สไลด์ One Sheet ปัดดูได้ที่หน้าแรก (พี่ขอ 19 ธ.ค. 69)
     h += '<div class="db-sech">📊 Dashboard</div><div class="db-tiles">';
     var osTile = '<div class="db-tile" onclick="openTab(\'onesheet\')"><div class="db-ti">🏗️ โครงการ (One Sheet)</div>'
       + (os.done == null || state.exec
@@ -1024,7 +1037,7 @@ function renderOverview(o){
         + Object.keys(st).sort(function(a, b){ return st[b] - st[a]; }).slice(0, 3).map(function(k){ return esc(k) + ' ' + st[k]; }).join(' · ')
         + '</div><div class="db-tg">ดูรายละเอียด ›</div></div>';
     });
-    h += '</div>' + (state.exec ? '' : oneSheetBtn()) + adminLinks();
+    h += '</div>' + adminLinks();
     app(h);
     later.forEach(function(t){
       var put = function(d){ t.dash = d; state.dashMem = state.dashMem || {}; state.dashMem[t.key] = d; var e = document.getElementById('dbt_' + t.key); if (e) e.innerHTML = dashTile(t); };
@@ -1143,7 +1156,6 @@ function doSearch(qo){
       h += '<div class="sec sec-other"><span>ในฐานข้อมูลโครงการของกอง (' + r.db.length + ')</span></div>';
       r.db.forEach(function(x){ h += budgetCard(x.sheet, x.headers, x.row, x.slide ? 'One Sheet สไลด์ ' + x.slide : (x.osNo ? 'อยู่ใน One Sheet #' + x.osNo : '')); });
     }
-    if (state.oneSheet && state.oneSheet.url && r.os.length) h = oneSheetBtn() + h;
     box.innerHTML = h; setPdf(function(){ pdfClone(kh ? 'สรุปเขต' + kh : 'ผลการค้นหาโครงการ', 'คำค้น "' + q + '"', box, true); });
     if (kh) khetBlock(kh, function(html){ var e = document.getElementById('khetBox'); if (e) e.innerHTML = html; });
   }, function(msg){ box.innerHTML = '<div class="err" style="display:block">' + esc(msg) + '</div>'; });
