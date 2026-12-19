@@ -211,7 +211,13 @@
 .sl-foot{padding:10px 16px;font-size:13px;color:var(--muted);background:#fafbfc}
 .sl-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 30px}.sl-nav .primary{flex:1;padding:12px}.sl-nav .ghost{padding:12px 14px}
 .slide-link{width:100%;margin-bottom:10px;padding:10px}
-.sl-scope{background:#fbfdfc;border-bottom:1px solid var(--line)}.sl-scope li{font-size:14.5px}.sc-ol{margin:0;padding-left:24px}.sc-ol li{list-style:decimal}
+.sl-scope{background:#fbfdfc;border-bottom:1px solid var(--line)}.sl-scope li{font-size:14.5px}
+.os-strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
+.os-sl{flex:0 0 82%;max-width:320px;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer}
+.os-sh{background:linear-gradient(120deg,#00744b,#1e88e5);color:#fff;padding:10px 12px;min-height:84px}.os-sh small{display:block;opacity:.85;font-size:12px}.os-sh b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.35}
+.os-k{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}.os-k>div{padding:8px 2px}.os-k small{display:block;font-size:11px;color:var(--muted)}.os-k b{font-size:17px}
+.os-k .ok{background:#e6f4ea}.os-k .ok b{color:#1a7f37}.os-k .warn{background:#fff1e0}.os-k .warn b{color:#c25e00}.os-k .bad{background:#fdecea}.os-k .bad b{color:#b42318}
+.os-f{font-size:12.5px;color:var(--muted);padding:8px 12px}.sc-ol{margin:0;padding-left:24px}.sc-ol li{list-style:decimal}
 @media (min-width:760px){.sl-info{grid-template-columns:1fr 1fr}.sl-body{grid-template-columns:1fr 1fr}.sl-sec:nth-child(odd){border-right:1px solid #f0f1f3}.sl-title{font-size:22px}}
 @media (max-width:420px){.sl-kpi{grid-template-columns:1fr 1fr}.sl-kpi>div:nth-child(2){border-right:0}.sl-kpi>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
   /* ===== แดชบอร์ด (หน้าแรก + ล้างท่อ / บ่อสูบ / กระสอบทราย / รถดูดเลน) ===== */
@@ -468,7 +474,7 @@ function saveChangePin(){
 
 /* ---------- หน้ารายการโครงการ ---------- */
 function showList(view, mineOnly){
-  state.fromSearch = false; state.viewOnly = !!view; state.viewMine = !!(view && mineOnly); setNav('onesheet');
+  state.fromSearch = false; state.fromHome = false; state.viewOnly = !!view; state.viewMine = !!(view && mineOnly); setNav('onesheet');
   document.getElementById('btnSwitch').style.display = '';
   document.getElementById('hdr').textContent = state.viewOnly ? (state.viewMine ? '👀 โครงการที่เกี่ยวกับฉัน' : '👀 โครงการทั้งหมด') : (state.admin ? state.person + ' · ทุกโครงการ' : state.person);
   document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดโครงการ…</div>';
@@ -695,7 +701,7 @@ function viewProject(i){
     + '<div class="sl-foot">👷 หัวหน้าโครงการ: <b>' + esc(p.lead || '-') + '</b> · 📁 ผู้ถือเอกสาร: <b>' + esc(p.holder || '-') + '</b>'
     + '</div>' + (p.saved ? '<div class="sl-upd">🕒 อัพเดทล่าสุด ' + esc(beDay(p.saved)) + '</div>' : '') + '</div>';
   var fs = state.fromSearch, canEd = p.canEdit !== false && !fs && !state.viewOnly;   /* แก้ได้เฉพาะเมื่อเข้ามาจากหน้า One Sheet (หน้าแก้ไข) */
-  var nav = '<div class="sl-nav"><button class="ghost" data-back onclick="' + (fs ? 'backToSearch()' : 'showList(state.viewOnly)') + '">‹ ' + (fs ? 'กลับผลค้นหา' : 'กลับรายการ') + '</button>'
+  var nav = '<div class="sl-nav"><button class="ghost" data-back onclick="' + (fs ? 'backToSearch()' : state.fromHome ? 'state.fromHome=false;goHome()' : 'showList(state.viewOnly)') + '">‹ ' + (fs ? 'กลับผลค้นหา' : state.fromHome ? 'กลับหน้าแรก' : 'กลับรายการ') + '</button>'
     + (!fs && i > 0 ? '<button class="ghost" onclick="viewProject(' + (i - 1) + ')">‹ ก่อนหน้า</button>' : '')
     + (!fs && i < state.projects.length - 1 ? '<button class="ghost" onclick="viewProject(' + (i + 1) + ')">ถัดไป ›</button>' : '')
     + (canEd ? '<button class="primary" onclick="openForm(' + i + ', true)">✏️ แก้ไข</button>' : '') + '</div>';
@@ -945,6 +951,29 @@ function showOverview(){
   setNav('overview'); setHdr('ภาพรวม · ' + state.person); loading();
   callC('getOverview', authArg(), 'ov', renderOverview);
 }
+function osStrip(){
+  var draw = function(list){
+    var e = document.getElementById('osStrip'); if (!e || !list) return;
+    state.projects = list;
+    var a = list.map(function(p, i){ return [p, i]; }).filter(function(x){ return x[0].inOS; })
+      .sort(function(x, y){ return (Number(x[0].slide) || 999) - (Number(y[0].slide) || 999); });
+    if (!a.length) { e.innerHTML = ''; return; }
+    e.innerHTML = '<div class="db-sech">🏗️ One Sheet (' + a.length + ' โครงการ) <small style="font-weight:400;color:var(--muted)">ปัดซ้าย-ขวา</small></div><div class="os-strip">'
+      + a.map(function(x){
+        var p = x[0], plan = planVal(p), res = p.result, d = (plan !== '' && plan != null && res !== '') ? Math.round((Number(res) - Number(plan)) * 10) / 10 : null;
+        var dc = d == null ? '' : (d >= 0 ? 'ok' : (d > -10 ? 'warn' : 'bad'));
+        return '<div class="os-sl" onclick="openOsHome(' + x[1] + ')"><div class="os-sh"><small>' + (p.slide ? 'สไลด์ ' + esc(p.slide) : '#' + esc(p.no)) + ' · ' + esc(p.khet) + '</small><b>' + esc(p.name) + '</b></div>'
+          + '<div class="os-k"><div><small>แผน</small><b>' + (plan === '' || plan == null ? '-' : plan + '%') + '</b></div><div><small>ผลงาน</small><b>' + (res === '' ? '-' : res + '%') + '</b></div>'
+          + '<div class="' + dc + '"><small>เร็ว/ช้า</small><b>' + (d == null ? '-' : (d > 0 ? '+' : '') + d + '%') + '</b></div></div>'
+          + (res !== '' ? '<div class="bar" style="margin:0 12px"><i style="width:' + Math.min(Number(res), 100) + '%"></i>' + (plan !== '' && plan != null ? '<b style="left:' + Math.min(Number(plan), 100) + '%"></b>' : '') + '</div>' : '')
+          + '<div class="os-f">' + (p.dTotal != null ? (p.dLeft < 0 ? '<span class="bad-t">เกินสัญญา ' + (-p.dLeft) + ' วัน</span>' : 'เหลือ ' + p.dLeft + ' วัน') : 'สิ้นสุด ' + esc(p.cEnd || p.end || '-')) + ' · ดูสไลด์ ›</div></div>';
+      }).join('') + '</div>';
+  };
+  var old = null; try { old = JSON.parse(store(ckey('proj')) || 'null'); } catch(e){}
+  if (old) draw(old);
+  call('getProjects', cred(), function(l){ try { store(ckey('proj'), JSON.stringify(l)); } catch(e){} draw(l); }, function(){});
+}
+function openOsHome(i){ state.fromSearch = false; state.viewOnly = true; state.fromHome = true; viewProject(i); }
 function renderOverview(o){
     var h = '', os = o.os, pct = os.total ? Math.round(os.done / os.total * 100) : 0, by = {};
     (o.tabs || []).forEach(function(t){ by[t.key] = t; });
@@ -957,6 +986,7 @@ function renderOverview(o){
         + '<button class="ghost" style="width:100%;margin-bottom:8px" onclick="openTab(\'meet\')">📅 ดูประชุมทั้งหมด ›</button>';
     }
     h += '</div>';
+    if (state.exec) h += '<div id="osStrip"></div>';   // ผู้บริหาร: สไลด์ One Sheet ปัดดูได้ที่หน้าแรก (พี่ขอ 19 ธ.ค. 69)
     h += '<div class="db-sech">📊 Dashboard</div><div class="db-tiles">';
     var osTile = '<div class="db-tile" onclick="openTab(\'onesheet\')"><div class="db-ti">🏗️ โครงการ (One Sheet)</div>'
       + (os.done == null || state.exec
@@ -992,6 +1022,7 @@ function renderOverview(o){
       if (state.dashMem && state.dashMem[t.key]) return put(state.dashMem[t.key]);
       if (t.type === 'dash') call('getDash', authArg({ key: t.key }), put, gv); else gv();   // หลังบ้านใหม่มี getDash ใช้ก่อน ไม่ได้ค่อยอ่านชีตตรง
     });
+    if (state.exec) osStrip();
     window.scrollTo(0, 0); setPdf(function(){ pdfClone('ภาพรวมกองระบบท่อระบายน้ำ', '', document.getElementById('app')); });
 }
 
