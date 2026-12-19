@@ -211,7 +211,7 @@
 .sl-foot{padding:10px 16px;font-size:13px;color:var(--muted);background:#fafbfc}
 .sl-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 30px}.sl-nav .primary{flex:1;padding:12px}.sl-nav .ghost{padding:12px 14px}
 .slide-link{width:100%;margin-bottom:10px;padding:10px}
-.sl-scope{background:#fbfdfc;border-bottom:1px solid var(--line)}.sl-scope li{font-size:14.5px}
+.sl-scope{background:#fbfdfc;border-bottom:1px solid var(--line)}.sl-scope li{font-size:14.5px}.sc-ol{margin:0;padding-left:24px}.sc-ol li{list-style:decimal}
 @media (min-width:760px){.sl-info{grid-template-columns:1fr 1fr}.sl-body{grid-template-columns:1fr 1fr}.sl-sec:nth-child(odd){border-right:1px solid #f0f1f3}.sl-title{font-size:22px}}
 @media (max-width:420px){.sl-kpi{grid-template-columns:1fr 1fr}.sl-kpi>div:nth-child(2){border-right:0}.sl-kpi>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
   /* ===== แดชบอร์ด (หน้าแรก + ล้างท่อ / บ่อสูบ / กระสอบทราย / รถดูดเลน) ===== */
@@ -631,9 +631,26 @@ function scopeMap(ok){
     if (!old) ok(m);
   }, function(){ if (!old) ok({}); });
 }
+function scopeItems(txt){
+  var t = String(txt || '').trim(); if (!t) return [];
+  var parts = t.split(/;\s*|\n+/);
+  if (parts.length === 1) {   // ไม่มี ; คั่น: ตัดตามเลขข้อที่เรียงกัน เช่น 1.1 1.2 … หรือ 1. 2. …
+    [function(k){ return '1\\.' + k; }, function(k){ return String(k) + '\\.'; }].some(function(lab){
+      var cut = [], pos = 0;
+      for (var k = 2; k < 60; k++) {
+        var re = new RegExp('\\s' + lab(k) + '\\s+(?!ลบ|ม\\.|เมตร|มม|กม)(?=[ก-๙])', 'g'); re.lastIndex = pos;
+        var m = re.exec(t); if (!m) break; cut.push(m.index); pos = m.index + 1;
+      }
+      if (!cut.length || !new RegExp('^' + lab(1) + '\\s').test(t)) return false;
+      parts = []; var st = 0; cut.forEach(function(c){ parts.push(t.slice(st, c)); st = c; }); parts.push(t.slice(st));
+      return true;
+    });
+  }
+  return parts.map(function(x){ return x.trim().replace(/^\d{1,2}(\.\d{1,2})?\.?\s+(?=[ก-๙A-Za-z])/, '').replace(/^[-•·–]\s*/, '').trim(); }).filter(Boolean);
+}
 function scopeHtml(txt){
-  var a = String(txt || '').split(/;\s*|\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
-  return a.length ? '<ul>' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="sl-none">ไม่มี</div>';
+  var a = scopeItems(txt);
+  return a.length ? '<ol class="sc-ol">' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '<div class="sl-none">ไม่มี</div>';
 }
 function fillScope(p){
   var k = contractKey(p.contract);
