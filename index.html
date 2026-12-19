@@ -298,7 +298,7 @@
 /* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
    จำลอง google.script.run ให้โค้ดเดิมใช้ต่อได้โดยไม่ต้องแก้ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzWT5mDP_uuUGUjuwKum8knbUcTgGRRAYnb-SQuKJKRWPUx3wQwITvBMcVq5806USb8-w/exec';
-var API_FUNCS = ['uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin'];
+var API_FUNCS = ['getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin'];
 function apiRunner_(ok, fail){
   var r = {
     withSuccessHandler: function(f){ return apiRunner_(f, fail); },
@@ -809,7 +809,18 @@ function adminLinks(){
     + L(WAR_ROOM, '📋 ชีตหลัก One Sheet War Room (รหัส / สิทธิ์ / ตั้งค่า / Apps Script)')
     + L(DASH_BOOKS.clean.book, '🚿 ชีตข้อมูลล้างท่อ') + L(DASH_BOOKS.truck.book, '🚛 ชีตข้อมูลรถดูดเลน')
     + L(DASH_BOOKS.pump.book, '⚙️ ชีตข้อมูลบ่อสูบ') + L(DASH_BOOKS.sand.book, '🧱 ชีตข้อมูลกระสอบทราย')
-    + '<p class="hint" style="margin:6px 0 0">Apps Script: เปิดชีตหลัก แล้วกดเมนู ส่วนขยาย › Apps Script</p></div>';
+    + '<p class="hint" style="margin:6px 0 0">Apps Script: เปิดชีตหลัก แล้วกดเมนู ส่วนขยาย › Apps Script</p></div>'
+    + '<div class="db-sech">👥 การเข้าใช้งานแอป</div><div class="card" id="usageBox"><div class="loading" style="padding:10px 0">กำลังโหลด…</div></div>';
+}
+function loadUsage(){
+  var e = document.getElementById('usageBox'); if (!e) return;
+  call('getUsage', authArg(), function(r){
+    var a = (r.people || []).sort(function(x, y){ return y.n30 - x.n30 || y.n - x.n || x.name.localeCompare(y.name, 'th'); });
+    var never = a.filter(function(x){ return !x.n; }).length;
+    e.innerHTML = '<table class="db-pt" style="margin-top:0"><thead><tr><th>ชื่อ</th><th>7 วัน</th><th>30 วัน</th><th>ทั้งหมด</th></tr></thead><tbody>'
+      + a.map(function(x){ return '<tr' + (x.n ? '' : ' style="color:var(--muted)"') + '><td>' + esc(x.name) + (x.last ? '<br><small style="color:var(--muted)">ล่าสุด ' + esc(x.last) + '</small>' : '<br><small>ยังไม่เคยเข้า</small>') + '</td><td>' + x.n7 + '</td><td>' + x.n30 + '</td><td>' + x.n + '</td></tr>'; }).join('')
+      + '</tbody></table><p class="db-note">นับ 1 ครั้งทุกครั้งที่เปิดแอป' + (r.since ? ' · เริ่มนับ ' + esc(r.since) : '') + (never ? ' · ยังไม่เคยเข้า ' + never + ' คน' : '') + '</p>';
+  }, function(m){ e.innerHTML = '<p class="hint" style="margin:0">' + (/ไม่รู้จักคำสั่ง/.test(m) ? 'ยังไม่เปิดใช้ ต้องวางโค้ดหลังบ้านชุดใหม่และ Deploy ก่อน' : esc(m)) + '</p>'; });
 }
 function goHome(){ if (state.home === 'overview') showOverview(); else showList(); }
 function backToSearch(){ showSearch(); var q = state.lastQ; if (!q) return; if (khetOf(q)) doSearch('เขต' + khetOf(q)); else doSearch(); }
@@ -986,7 +997,7 @@ function renderOverview(o){
         + '<button class="ghost" style="width:100%;margin-bottom:8px" onclick="openTab(\'meet\')">📅 ดูประชุมทั้งหมด ›</button>';
     }
     h += '</div>';
-    if (state.exec) h += '<div id="osStrip"></div>';   // ผู้บริหาร: สไลด์ One Sheet ปัดดูได้ที่หน้าแรก (พี่ขอ 19 ธ.ค. 69)
+    if (state.exec) h += oneSheetBtn() + '<div id="osStrip"></div>';   // ผู้บริหาร: สไลด์ One Sheet ปัดดูได้ที่หน้าแรก (พี่ขอ 19 ธ.ค. 69)
     h += '<div class="db-sech">📊 Dashboard</div><div class="db-tiles">';
     var osTile = '<div class="db-tile" onclick="openTab(\'onesheet\')"><div class="db-ti">🏗️ โครงการ (One Sheet)</div>'
       + (os.done == null || state.exec
@@ -1013,7 +1024,7 @@ function renderOverview(o){
         + Object.keys(st).sort(function(a, b){ return st[b] - st[a]; }).slice(0, 3).map(function(k){ return esc(k) + ' ' + st[k]; }).join(' · ')
         + '</div><div class="db-tg">ดูรายละเอียด ›</div></div>';
     });
-    h += '</div>' + oneSheetBtn() + adminLinks();
+    h += '</div>' + (state.exec ? '' : oneSheetBtn()) + adminLinks();
     app(h);
     later.forEach(function(t){
       var put = function(d){ t.dash = d; state.dashMem = state.dashMem || {}; state.dashMem[t.key] = d; var e = document.getElementById('dbt_' + t.key); if (e) e.innerHTML = dashTile(t); };
@@ -1023,6 +1034,7 @@ function renderOverview(o){
       if (t.type === 'dash') call('getDash', authArg({ key: t.key }), put, gv); else gv();   // หลังบ้านใหม่มี getDash ใช้ก่อน ไม่ได้ค่อยอ่านชีตตรง
     });
     if (state.exec) osStrip();
+    loadUsage();
     window.scrollTo(0, 0); setPdf(function(){ pdfClone('ภาพรวมกองระบบท่อระบายน้ำ', '', document.getElementById('app')); });
 }
 
