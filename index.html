@@ -596,7 +596,7 @@ function openForm(i, edit){
   document.getElementById('app').classList.remove('listview'); setPdf(function(){ pdfProject(p); });
   var filler = p.filler || (state.admin ? '' : state.person);
   var h = '<div class="card"><div class="title">#' + esc(p.no) + ' ' + esc(p.name) + '</div>'
-    + '<div class="info">' + esc(p.khet) + '<br>ผู้รับจ้าง: ' + esc(p.contractor) + '<br>สัญญา ' + esc(p.contract) + '<span id="signDate"></span> · สิ้นสุด ' + esc(p.cEnd || p.end) + (p.cStart ? ' · เริ่ม ' + esc(p.cStart) : '') + daysInfo(p)
+    + '<div class="info">' + esc(p.khet) + '<br>ผู้รับจ้าง: ' + esc(p.contractor) + '<br>สัญญา ' + esc(p.contract) + '<span id="signDate"></span> · สิ้นสุด ' + esc(thMon(p.cEnd || p.end)) + (p.cStart ? ' · เริ่ม ' + esc(thMon(p.cStart)) : '') + daysInfo(p)
     + '<br>หัวหน้า: ' + esc(p.lead) + ' · ผู้ถือเอกสาร: ' + esc(p.holder) + '</div></div>'
     + '<div class="card slide" style="padding:0">' + scopeSec() + '</div>'
     + (p.inOS ? '<div class="row2"><div><label>แผนงาน %</label><input id="f_plan" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="' + esc(planVal(p)) + '"' + (planLocked(p) ? ' readonly style="background:#f2f4f7"' : '') + ' oninput="calcDiff()">' + (p.planAuto !== '' && p.planAuto != null ? '<div class="info" style="font-size:12px">คำนวณอัตโนมัติ: ' + esc(p.planSrc) + '</div>' : '') + '</div>'
@@ -654,7 +654,16 @@ function scopeItems(txt){
   }
   return parts.map(function(x){ return x.trim().replace(/^\d{1,2}(\.\d{1,2})?\.?\s+(?=[ก-๙A-Za-z])/, '').replace(/^[-•·–]\s*/, '').trim(); }).filter(Boolean);
 }
-function signDate(v){
+var TH_MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function thMon(v){   // 25/7/2568 หรือ 2025-07-25 → 25 ก.ค. 2568 (แบบในสไลด์)
+  var t = String(v == null ? '' : v).trim(), m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return (+m[3]) + ' ' + TH_MON[+m[2] - 1] + ' ' + (+m[1] < 2400 ? +m[1] + 543 : +m[1]);
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m && +m[2] >= 1 && +m[2] <= 12) return (+m[1]) + ' ' + TH_MON[+m[2] - 1] + ' ' + (+m[3] < 2400 ? +m[3] + 543 : +m[3]);
+  return t;
+}
+function signDate(v){ return thMon(v); }
+function signDateOld(v){
   var t = String(v == null ? '' : v).trim(), m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (m) return (+m[3]) + '/' + (+m[2]) + '/' + (+m[1] < 2400 ? +m[1] + 543 : +m[1]);
   m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) return (+m[1]) + '/' + (+m[2]) + '/' + (+m[3] < 2400 ? +m[3] + 543 : +m[3]);
@@ -689,7 +698,7 @@ function viewProject(i){
     + '<div class="sl-head"><div class="sl-no">#' + esc(p.no) + (p.slide ? ' · สไลด์ ' + esc(p.slide) : '') + '</div><div class="sl-title">' + esc(p.name) + '</div>'
     + '<div class="sl-tag">' + esc(p.khet) + (p.budget ? ' · งบ ' + esc(p.budget) : '') + '</div></div>'
     + '<div class="sl-info"><div><b>ผู้รับจ้าง</b> ' + esc(p.contractor || '-') + '</div><div><b>สัญญา</b> ' + esc(p.contract || '-') + '<span id="signDate"></span></div>'
-    + '<div>' + (p.cStart ? '<b>เริ่ม</b> ' + esc(p.cStart) + ' · ' : '') + '<b>สิ้นสุดสัญญา</b> ' + esc(p.cEnd || p.end || '-') + '</div>'
+    + '<div>' + (p.cStart ? '<b>เริ่ม</b> ' + esc(thMon(p.cStart)) + ' · ' : '') + '<b>สิ้นสุดสัญญา</b> ' + esc(thMon(p.cEnd || p.end) || '-') + '</div>'
     + (p.dTotal != null ? '<div><b>ระยะเวลา</b> ' + p.dTotal + ' วัน · ใช้ไป ' + p.dUsed + ' วัน · ' + (p.dLeft < 0 ? '<span class="bad-t">เกินสัญญา ' + (-p.dLeft) + ' วัน</span>' : 'เหลือ ' + p.dLeft + ' วัน') + '</div>' : '')
     + '</div>';
   if (p.inOS) {
@@ -998,7 +1007,7 @@ function osStrip(){
           + '<div class="os-k"><div><small>แผน</small><b>' + (plan === '' || plan == null ? '-' : plan + '%') + '</b></div><div><small>ผลงาน</small><b>' + (res === '' ? '-' : res + '%') + '</b></div>'
           + '<div class="' + dc + '"><small>เร็ว/ช้า</small><b>' + (d == null ? '-' : (d > 0 ? '+' : '') + d + '%') + '</b></div></div>'
           + (res !== '' ? '<div class="bar" style="margin:0 12px"><i style="width:' + Math.min(Number(res), 100) + '%"></i>' + (plan !== '' && plan != null ? '<b style="left:' + Math.min(Number(plan), 100) + '%"></b>' : '') + '</div>' : '')
-          + '<div class="os-f">' + (p.dTotal != null ? (p.dLeft < 0 ? '<span class="bad-t">เกินสัญญา ' + (-p.dLeft) + ' วัน</span>' : 'เหลือ ' + p.dLeft + ' วัน') : 'สิ้นสุด ' + esc(p.cEnd || p.end || '-')) + ' · ดูสไลด์ ›</div></div>';
+          + '<div class="os-f">' + (p.dTotal != null ? (p.dLeft < 0 ? '<span class="bad-t">เกินสัญญา ' + (-p.dLeft) + ' วัน</span>' : 'เหลือ ' + p.dLeft + ' วัน') : 'สิ้นสุด ' + esc(thMon(p.cEnd || p.end) || '-')) + ' · ดูสไลด์ ›</div></div>';
       }).join('') + '</div>';
   };
   var old = null; try { old = JSON.parse(store(ckey('proj')) || 'null'); } catch(e){}
@@ -1542,7 +1551,7 @@ function pdfOneSheet(){
 }
 function pdfProject(p){
   var f = function(k){ var el = document.getElementById('f_' + k); return el ? el.value : (p[k] || ''); };
-  var rows = [['งบปี / เขต', p.budget + ' · ' + p.khet], ['ผู้รับจ้าง', p.contractor], ['สัญญา', p.contract + (p.cStart ? ' · เริ่ม ' + p.cStart : '') + ' · สิ้นสุด ' + (p.cEnd || p.end)],
+  var rows = [['งบปี / เขต', p.budget + ' · ' + p.khet], ['ผู้รับจ้าง', p.contractor], ['สัญญา', p.contract + (p.cStart ? ' · เริ่ม ' + thMon(p.cStart) : '') + ' · สิ้นสุด ' + (thMon(p.cEnd || p.end))],
     ['ระยะเวลา', p.dTotal == null ? '-' : p.dTotal + ' วัน · ใช้ไป ' + p.dUsed + ' วัน · ' + (p.dLeft < 0 ? 'เกินสัญญา ' + (-p.dLeft) + ' วัน' : 'เหลือ ' + p.dLeft + ' วัน')],
     ['หัวหน้า / ผู้ถือเอกสาร', p.lead + ' / ' + p.holder]];
   if (p.inOS) rows.push(['แผนงาน / ผลงาน', (f('plan') || '-') + '% / ' + (f('result') || '-') + '%'], ['คาดว่าจะแล้วเสร็จ', f('finish')]);
