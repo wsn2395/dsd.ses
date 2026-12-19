@@ -596,7 +596,7 @@ function openForm(i, edit){
   document.getElementById('app').classList.remove('listview'); setPdf(function(){ pdfProject(p); });
   var filler = p.filler || (state.admin ? '' : state.person);
   var h = '<div class="card"><div class="title">#' + esc(p.no) + ' ' + esc(p.name) + '</div>'
-    + '<div class="info">' + esc(p.khet) + '<br>ผู้รับจ้าง: ' + esc(p.contractor) + '<br>สัญญา ' + esc(p.contract) + ' · สิ้นสุด ' + esc(p.cEnd || p.end) + (p.cStart ? ' · เริ่ม ' + esc(p.cStart) : '') + daysInfo(p)
+    + '<div class="info">' + esc(p.khet) + '<br>ผู้รับจ้าง: ' + esc(p.contractor) + '<br>สัญญา ' + esc(p.contract) + '<span id="signDate"></span> · สิ้นสุด ' + esc(p.cEnd || p.end) + (p.cStart ? ' · เริ่ม ' + esc(p.cStart) : '') + daysInfo(p)
     + '<br>หัวหน้า: ' + esc(p.lead) + ' · ผู้ถือเอกสาร: ' + esc(p.holder) + '</div></div>'
     + '<div class="card slide" style="padding:0">' + scopeSec() + '</div>'
     + (p.inOS ? '<div class="row2"><div><label>แผนงาน %</label><input id="f_plan" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="' + esc(planVal(p)) + '"' + (planLocked(p) ? ' readonly style="background:#f2f4f7"' : '') + ' oninput="calcDiff()">' + (p.planAuto !== '' && p.planAuto != null ? '<div class="info" style="font-size:12px">คำนวณอัตโนมัติ: ' + esc(p.planSrc) + '</div>' : '') + '</div>'
@@ -627,13 +627,13 @@ var SCOPE_BOOK = '14IMqHKrN0sluwHHViuCAcqV7VXUQgbese8MrG8cVKnI';
 function contractKey(s){ var m = String(s || '').replace(/\s+/g, '').match(/(\d+)\/(\d{4})/); return m ? (+m[1]) + '/' + m[2] : ''; }
 function scopeMap(ok){
   if (state.scopes) return ok(state.scopes);
-  var old = null; try { old = JSON.parse(store('c_|scope') || 'null'); } catch(e){}
+  var old = null; try { old = JSON.parse(store('c_|scope2') || 'null'); } catch(e){}
   if (old) { state.scopes = old; ok(old); }
   gvizTab(SCOPE_BOOK, 'สัญญา', function(t){
-    var ci = t.head.indexOf('เลขที่สัญญา'), qi = t.head.indexOf('ปริมาณงาน'), m = {};
+    var ci = t.head.indexOf('เลขที่สัญญา'), qi = t.head.indexOf('ปริมาณงาน'), si = t.head.indexOf('วันที่ลงนามสัญญา'), m = {};
     if (ci < 0 || qi < 0) return;
-    t.rows.forEach(function(r){ var k = contractKey(r[ci]); if (k && r[qi]) m[k] = String(r[qi]); });
-    state.scopes = m; try { store('c_|scope', JSON.stringify(m)); } catch(e){}
+    t.rows.forEach(function(r){ var k = contractKey(r[ci]); if (k) m[k] = { q: String(r[qi] || ''), sign: si >= 0 ? signDate(r[si]) : '' }; });
+    state.scopes = m; try { store('c_|scope2', JSON.stringify(m)); } catch(e){}
     if (!old) ok(m);
   }, function(){ if (!old) ok({}); });
 }
@@ -654,6 +654,12 @@ function scopeItems(txt){
   }
   return parts.map(function(x){ return x.trim().replace(/^\d{1,2}(\.\d{1,2})?\.?\s+(?=[ก-๙A-Za-z])/, '').replace(/^[-•·–]\s*/, '').trim(); }).filter(Boolean);
 }
+function signDate(v){
+  var t = String(v == null ? '' : v).trim(), m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return (+m[3]) + '/' + (+m[2]) + '/' + (+m[1] < 2400 ? +m[1] + 543 : +m[1]);
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (m) return (+m[1]) + '/' + (+m[2]) + '/' + (+m[3] < 2400 ? +m[3] + 543 : +m[3]);
+  return t;
+}
 function scopeHtml(txt){
   var a = scopeItems(txt);
   return a.length ? '<ol class="sc-ol">' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '<div class="sl-none">ไม่มี</div>';
@@ -661,8 +667,9 @@ function scopeHtml(txt){
 function fillScope(p){
   var k = contractKey(p.contract);
   var put = function(html){ var e = document.getElementById('scopeBox'); if (e && state.current === p) e.innerHTML = html; };
+  var putSign = function(d){ var e = document.getElementById('signDate'); if (e && state.current === p) e.textContent = d ? ' ลงวันที่ ' + d : ' ลงวันที่ -'; };
   if (!k) return put('<div class="sl-none">ไม่มี (ยังไม่มีเลขสัญญา)</div>');
-  scopeMap(function(m){ put(m[k] ? scopeHtml(m[k]) : '<div class="sl-none">ไม่มี (ยังไม่มีในชีตสัญญา)</div>'); });
+  scopeMap(function(m){ var x = m[k]; putSign(x && x.sign); put(x && x.q ? scopeHtml(x.q) : '<div class="sl-none">ไม่มี (ยังไม่มีในชีตสัญญา)</div>'); });
 }
 function scopeSec(){ return '<div class="sl-sec sl-scope"><h4>📋 เนื้องานตามสัญญา <small style="font-weight:400;color:var(--muted)">ดูอย่างเดียว</small></h4><div id="scopeBox"><div class="sl-none">กำลังโหลด…</div></div></div>'; }
 /* ---------- หน้าดูโครงการแบบสไลด์ (อ่านอย่างเดียว) ---------- */
@@ -681,7 +688,7 @@ function viewProject(i){
   var h = '<div class="slide">'
     + '<div class="sl-head"><div class="sl-no">#' + esc(p.no) + (p.slide ? ' · สไลด์ ' + esc(p.slide) : '') + '</div><div class="sl-title">' + esc(p.name) + '</div>'
     + '<div class="sl-tag">' + esc(p.khet) + (p.budget ? ' · งบ ' + esc(p.budget) : '') + '</div></div>'
-    + '<div class="sl-info"><div><b>ผู้รับจ้าง</b> ' + esc(p.contractor || '-') + '</div><div><b>สัญญา</b> ' + esc(p.contract || '-') + '</div>'
+    + '<div class="sl-info"><div><b>ผู้รับจ้าง</b> ' + esc(p.contractor || '-') + '</div><div><b>สัญญา</b> ' + esc(p.contract || '-') + '<span id="signDate"></span></div>'
     + '<div>' + (p.cStart ? '<b>เริ่ม</b> ' + esc(p.cStart) + ' · ' : '') + '<b>สิ้นสุดสัญญา</b> ' + esc(p.cEnd || p.end || '-') + '</div>'
     + (p.dTotal != null ? '<div><b>ระยะเวลา</b> ' + p.dTotal + ' วัน · ใช้ไป ' + p.dUsed + ' วัน · ' + (p.dLeft < 0 ? '<span class="bad-t">เกินสัญญา ' + (-p.dLeft) + ' วัน</span>' : 'เหลือ ' + p.dLeft + ' วัน') + '</div>' : '')
     + '</div>';
