@@ -283,7 +283,7 @@
 @font-face{font-family:OSTH;src:url(fonts/THSarabunNew-webfont.ttf);font-display:swap}
 @font-face{font-family:OSTH;font-weight:700;src:url(fonts/THSarabunNew_bold-webfont.ttf);font-display:swap}
 @font-face{font-family:OSSC;font-weight:700;src:url(fonts/SaoChingcha-Bold.ttf);font-display:swap}
-.os{width:960px;height:540px;background:#fff;position:relative;overflow:hidden;color:#111;font-family:OSTH,'TH Sarabun New','TH SarabunPSK',Sarabun,sans-serif}
+.os{width:960px;height:540px;background:#fff;position:relative;overflow:hidden;color:#000;font-family:OSTH,'TH Sarabun New','TH SarabunPSK',Sarabun,sans-serif}
 .os-t{position:absolute;left:14px;right:14px;top:8px;height:48px;border:4px solid #f5c400;border-radius:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 70px}
 .os-t span{font-family:OSSC,OSTH,sans-serif;font-weight:700;font-size:20px;line-height:1.45;text-align:center;max-height:40px;overflow:hidden;width:100%}
 .os-t small{position:absolute;right:10px;bottom:1px;font-size:11px}
@@ -723,12 +723,16 @@ function scopeSec(){ return '<div class="sl-sec sl-scope"><h4>📋 เนื้�
 /* ---------- One Sheet รายโครงการ (หน้าตาเหมือนสไลด์จริง 960×540) ข้อมูลสดจากที่เจ้าหน้าที่กรอก — พี่ขอ 19 ธ.ค. 69 ----------
    แผนที่: ตัดจากสไลด์จริงฉบับล่าสุดที่หาได้ (maps/mXX.jpg) จับคู่ด้วยชื่อโครงการ · รูป: 3 รูปล่าสุดที่เจ้าหน้าที่แนบ (getPhotos) */
 var OS_MAPS = [["m01", "ก่อสร้างรางระบายน้ำ ค.ส.ล. ถนนพระรามที่ 1 ช่วงแยกปทุมวันถึงคลองอรชร"], ["m04", "ก่อสร้างระบบระบายน้ำเพื่อแก้ไขปัญหาน้ำท่วมถนนอู่ทองใน พื้นที่เขตดุสิต"], ["m05", "ก่อสร้างระบบระบายน้ำเพื่อแก้ไขปัญหาน้ำท่วมพื้นที่ระหว่างถนนอำนวยสงคราม และถนนพระรามที่ 5"], ["m07", "ก่อสร้างระบบระบายน้ำเพื่อแก้ไขปัญหาน้ำท่วมบริเวณซอยดาวข่างและถนนสุโขทัย"], ["m08", "ก่อสร้างระบบระบายน้ำถนนพระรามที่ 1 ช่วงซอยเกษมสันต์ 3 ถึงบ่อสูบน้ำช่างกลปทุมวัน"], ["m09", "ปรับปรุงระบบระบายน้ำถนนราชดำเนินนอก ช่วงจากถนนศรีอยุธยาถึงคลองผดุงกรุงเกษม"], ["m10", "ก่อสร้างบ่อสูบน้ำถนนสุคนธสวัสดิ์ ตอนลงคลองเสือน้อย"], ["m13", "ปรับปรุงบ่อสูบน้ำใต้สะพานพระโขนง ตอนลงคลองพระโขนง"], ["m14", "โครงการก่อสร้างระบบระบายน้ำถนนลาดกระบังบริเวณแยกกิ่งแก้ว"], ["m16", "ปรับปรุงบ่อสูบน้ำซอยสะพานยาว ตอนลงแม่น้ำเจ้าพระยา"], ["m17", "ก่อสร้างบ่อสูบน้ำถนนนวมินทร์ ตอนลงบึงลำพังพวย"], ["m18", "ก่อสร้างบ่อสูบน้ำ บริเวณปลายซอยท่าข้าม ตอนลงแม่น้ำเจ้าพระยา"], ["m19", "ก่อสร้างระบบระบายน้ำเพื่อแก้ไขปัญหาน้ำท่วมพื้นที่ระหว่างถนนมหาราช และถนนท้ายวัง"], ["m20", "ก่อสร้างบ่อสูบน้ำซอยอินทามระ 45 ตอนลงคลองห้วยขวาง"], ["m21", "ก่อสร้างบ่อสูบน้ำซอยพัฒนาการ 50 ตอนลงคลองหัวหมาก"], ["m22", "ก่อสร้างบ่อสูบน้ำถนนสุขาภิบาล 5 ตอนลงคลองบัว"], ["m23", "ก่อสร้างระบบระบายน้ำถนนบางกระดี่ ช่วงจากถนนพระรามที่ 2 ถึงคลองสนามชัย"], ["m24", "ก่อสร้างระบบระบายน้ำเพื่อแก้ไขปัญหาน้ำท่วมถนนราชวิถีและถนนพิชัย"], ["m25", "ก่อสร้างบ่อสูบน้ำถนนวัชรพล ตอนลงคลองท่าแร้ง"], ["m26", "ก่อสร้างบ่อสูบน้ำถนนลาดพร้าวตอนลงคลองเจ้าคุณสิงห์"], ["m27", "ก่อสร้างบ่อสูบน้ำคลองรางอ้อรางแก้ว ตอนลงคลองถนน"], ["m28", "โครงการปรับปรุงและก่อสร้างระบบระบายน้ำถนนสุขุมวิท และถนนสรรพาวุธ"], ["m29", "ปรับปรุงระบบระบายน้ำถนนกำแพงเพชร 7 ช่วงจากแยกนิคมมักกะสัน ถึงคลองลาว"], ["m30", "ปรับปรุงบ่อสูบน้ำสุขุมวิทซอย 1 ตอนลงคลองแสนแสบ"], ["m31", "ปรับปรุงระบบระบายน้ำถนนจักรเพชร ถนนตรีเพชร"], ["m32", "ก่อสร้างบ่อสูบน้ำถนนเสนานิคม (ฝั่งตะวันออก) ตอนลงคลองลาดพร้าว"], ["m33", "โครงการก่อสร้างบ่อสูบน้ำเจริญกรุง 32 (ไปรษณีย์กลาง)"], ["m34", "ปรับปรุงระบบระบายน้ำในสวนลุมพินี"], ["m35", "ปรับปรุงบ่อสูบน้ำจักรวาล ตอนลงคลองสามเสน"], ["m36", "โครงการปรับปรุงระบบระบายน้ำซอยสุขุมวิท 26"], ["m37", "โครงการก่อสร้างระบบระบายน้ำถนนสาธุประดิษฐ์ ช่วงจากแยกถนนจันทน์ ถึงคลองมะนาว"], ["m38", "ปรับปรุงบ่อสูบน้ำคลองวัดตึก"], ["m39", "ก่อสร้างรางระบายน้ำ ค.ส.ล. ถนนรามคำแหงช่วงตั้งแต่แยกรามคำแหงถึงแยกลำสาลี"], ["m40", "ปรับปรุงบ่อสูบน้ำข้างสำนักงานเขตบางกะปิ"], ["m41", "ก่อสร้างบ่อสูบน้ำถนนจันทรุเบกษา ตอนลงคลองสอง"], ["m42", "ก่อสร้างบ่อสูบน้ำซอยรัชดาภิเษก 36 แยก 9-3-2 (พาร์ 3) ตอนลงคลองลาดพร้าว"], ["m43", "ก่อสร้างท่อลอดถนนพหลโยธินและถนนประเสริฐมนูกิจ บริเวณแยกเกษตร"], ["m44", "ปรับปรุงบ่อสูบน้ำคลองกะจะ ตอนถนนศรีนครินทร์"], ["m45", "ก่อสร้างระบบระบายน้ำบริเวณห้าแยกลาดพร้าว และถนนพหลโยธิน"]];
+var OS_OLDPH = {"m01": 3, "m04": 2, "m05": 2, "m07": 2, "m08": 3, "m09": 3, "m10": 2, "m13": 3, "m14": 3, "m16": 3, "m17": 3, "m18": 2, "m19": 2, "m20": 2, "m21": 2, "m22": 2, "m23": 2, "m25": 2, "m26": 2, "m27": 2, "m28": 3, "m29": 2, "m30": 3, "m31": 1, "m32": 3, "m33": 3, "m35": 3, "m36": 2, "m37": 3, "m38": 3, "m39": 2, "m40": 2, "m41": 3, "m42": 2, "m43": 2, "m44": 3, "m45": 3};   // รูปเก่าจากสไลด์จริง (maps/pXX_n.jpg) ใช้จนกว่าเจ้าหน้าที่จะแนบรูปใหม่
 function osNorm(s){ return String(s || '').replace(/\u0e4d\u0e32/g, '\u0e33').replace(/โครงการ/g, '').replace(/[^\u0e01-\u0e2e\u0e30-\u0e3a\u0e40-\u0e4c0-9]/g, ''); }
 function osMapOf(p){
   var n = osNorm(p.name); if (!n) return '';
   for (var i = 0; i < OS_MAPS.length; i++) { var k = osNorm(OS_MAPS[i][1]).slice(0, 28); if (n.indexOf(k) >= 0 || osNorm(OS_MAPS[i][1]).indexOf(n.slice(0, 28)) >= 0) return 'maps/' + OS_MAPS[i][0] + '.jpg'; }
   return '';
 }
+function osOldPhotos(p){ var m = osMapOf(p).match(/m(\d+)\.jpg$/), n = m ? OS_OLDPH['m' + m[1]] || 0 : 0, a = [];
+  for (var i = 1; i <= n; i++) a.push('maps/p' + m[1] + '_' + i + '.jpg'); return a; }
+function osPhBox(list){ return [0, 1, 2].map(function(i){ return '<div class="os-ph">' + (list[i] ? '<img src="' + list[i] + '" alt="">' : (list.length ? '' : '<span>ยังไม่มีรูป</span>')) + '</div>'; }).join(''); }
 function osMoney(v){ var n = Number(String(v == null ? '' : v).replace(/[^\d.]/g, '')); return n ? n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + '.- บาท' : '-'; }
 function osLines(t){ return String(t || '').split(/\n+/).map(function(x){ return x.replace(/^\s*[-–•·]\s*/, '').trim(); }).filter(function(x){ return x && x !== '-'; }); }
 function osUl(t){ var a = osLines(t); return a.length ? '<ul>' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<ul><li>-</li></ul>'; }
@@ -741,7 +745,7 @@ function osHtml(p, x){
   var sc = scopeItems(x.q), map = osMapOf(p);
   return '<div class="os-t"><span>' + esc(p.name) + '</span><small>' + esc(p.khet) + '</small></div>'
     + '<div class="os-map">' + (map ? '<img src="' + map + '" alt="">' : '<span>แผนที่โครงการ<br><small>(ยังไม่มีไฟล์แผนที่)</small></span>') + '</div>'
-    + '<div class="os-phs" id="osPhs">' + [0, 1, 2].map(function(){ return '<div class="os-ph"><span>' + (p.photos ? 'กำลังโหลดรูป…' : 'ยังไม่มีรูป') + '</span></div>'; }).join('') + '</div>'
+    + '<div class="os-phs" id="osPhs">' + osPhBox(p._ph && p._ph.length ? p._ph : osOldPhotos(p)) + '</div>'
     + '<div class="os-rc"><div class="os-r" id="osR"><div class="os-kv"><b>ดำเนินการโดย</b><span class="sp3">' + esc(p.contractor || '-') + '</span>'
     + '<b>สัญญาเลขที่</b><span class="sp3">' + esc(p.contract || '-') + (x.sign ? '&nbsp;&nbsp; ลว. ' + esc(x.sign) : '') + '</span>'
     + '<b>เริ่มต้นสัญญา</b><span>' + esc(thMon(p.cStart) || '-') + '</span><b>สิ้นสุดสัญญา</b><span>' + esc(thMon(p.cEnd || p.end) || '-') + '</span>'
@@ -769,7 +773,7 @@ function osFit(root){   // ข้อความยาวเกินพื้�
 }
 function osScale(){
   var w = document.getElementById('osw'), s = document.getElementById('osSlide'); if (!w || !s) return;
-  s.style.transform = 'scale(' + (w.clientWidth / 960) + ')';
+  s.style.zoom = w.clientWidth / 960;   // ใช้ zoom ไม่ใช้ transform: ตัวหนังสือคมชัด (transform ทำให้ภาพเบลอ)
 }
 function osRender(p){
   var s = document.getElementById('osSlide'); if (!s) return;
@@ -783,14 +787,12 @@ function osRender(p){
   draw(null);
   if (k) scopeMap(function(m){ draw(m[k]); });
 }
-function osPhotos(p){
-  if (!p.photos) return;
-  var put = function(list){
-    var box = document.getElementById('osPhs'); if (!box || state.current !== p) return;
-    box.innerHTML = [0, 1, 2].map(function(i){ return '<div class="os-ph">' + (list[i] ? '<img src="' + list[i] + '" alt="">' : '<span>' + (i < list.length || list.length ? '' : 'ยังไม่มีรูป') + '</span>') + '</div>'; }).join('');
-  };
-  if (p._ph) return put(p._ph);
-  call('getPhotos', { authName: state.person, authPin: state.pin, row: p.row, pname: p.name }, function(list){ p._ph = list || []; put(p._ph); }, function(){ put([]); });
+function osPhotos(p){   // มีรูปใหม่ที่เจ้าหน้าที่แนบ → ใช้รูปใหม่ ไม่มี/โหลดไม่ได้ → คงรูปเก่าจากสไลด์ไว้
+  if (!p.photos || p._ph) return;
+  call('getPhotos', { authName: state.person, authPin: state.pin, row: p.row, pname: p.name }, function(list){
+    p._ph = list || []; var box = document.getElementById('osPhs');
+    if (p._ph.length && box && state.current === p) box.innerHTML = osPhBox(p._ph);
+  }, function(){ p._ph = []; });
 }
 function osFull(){
   var s = document.getElementById('osSlide'); if (!s) return;
@@ -803,7 +805,7 @@ function osFullFit(){
   var W = window.innerWidth, H = window.innerHeight, rot = H > W, k = rot ? Math.min(H / 960, W / 540) : Math.min(W / 960, H / 540);
   var f = o.querySelector('.os-fin'); f.style.width = (960 * k) + 'px'; f.style.height = (540 * k) + 'px';
   f.style.transform = 'translate(-50%,-50%)' + (rot ? ' rotate(90deg)' : '');
-  f.firstChild.style.transform = 'scale(' + k + ')';
+  f.firstChild.style.zoom = k;
 }
 function osClose(fromPop){ var o = document.getElementById('osFull'); if (!o) return false; o.remove(); if (!fromPop) history.back(); return true; }
 window.addEventListener('resize', function(){ osScale(); osFullFit(); });
