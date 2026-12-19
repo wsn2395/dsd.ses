@@ -401,13 +401,13 @@ function filterPeople(q){
 function tryName(name, pin){
   state.person = name;
   var cu = null; try { cu = JSON.parse(store(ckey('user')) || 'null'); } catch(e){}
-  if (cu) { state.pin = pin || ''; setUser(cu); goHome(); }   // เปิดหน้าเดิมทันที แล้วตรวจสิทธิ์ตามหลัง
+  if (cu) { state.pin = pin || ''; setUser(cu); startPage(); }   // เปิดหน้าเดิมทันที แล้วตรวจสิทธิ์ตามหลัง
   else document.getElementById('app').innerHTML = '<div class="loading">กำลังเข้าใช้…</div>';
   google.script.run.withSuccessHandler(function(u){
     state.pin = pin || ''; state.admin = u.admin; state.oneSheet = u.oneSheet || null; store('os_person', name);
     var same = cu && JSON.stringify(cu) === JSON.stringify(u);
     store(ckey('user'), JSON.stringify(u)); setUser(u);
-    if (!cu) goHome(); else if (!same && state.tab) setNav(state.tab);
+    if (!cu) startPage(); else if (!same && state.tab) setNav(state.tab);
   }).withFailureHandler(function(err){
     var m = err && err.message ? err.message : String(err);
     if (pin) store('os_pin', null);
@@ -438,7 +438,7 @@ function doLogin(){
     state.pin = pin; state.admin = u.admin; state.oneSheet = u.oneSheet || null;
     store('os_person', state.person);
     if (document.getElementById('f_rem').checked) store('os_pin', pin); else store('os_pin', null);
-    store(ckey('user'), JSON.stringify(u)); setUser(u); goHome();
+    store(ckey('user'), JSON.stringify(u)); setUser(u); startPage();
   }).withFailureHandler(function(err){
     var m = (err && err.message ? err.message : String(err)).replace('AUTH: ', '');
     btn.disabled = false; btn.textContent = 'เข้าใช้'; e.textContent = m; e.style.display = 'block';
@@ -474,6 +474,7 @@ function saveChangePin(){
 
 /* ---------- หน้ารายการโครงการ ---------- */
 function showList(view, mineOnly){
+  ss('osPdf', null);
   state.fromSearch = false; state.fromHome = false; state.viewOnly = !!view; state.viewMine = !!(view && mineOnly); setNav('onesheet');
   document.getElementById('btnSwitch').style.display = '';
   document.getElementById('hdr').textContent = state.viewOnly ? (state.viewMine ? '👀 โครงการที่เกี่ยวกับฉัน' : '👀 โครงการทั้งหมด') : (state.admin ? state.person + ' · ทุกโครงการ' : state.person);
@@ -761,7 +762,7 @@ function osSeg(pdf){
   return '<div style="display:flex;gap:8px;margin-bottom:12px">' + b(!pdf, '📋 รายการโครงการ', 'showList(state.viewOnly,state.viewMine)') + b(pdf, '🖼 สไลด์ PDF', 'showOsPdf()') + '</div>';
 }
 function showOsPdf(){
-  setNav('onesheet'); document.getElementById('app').classList.remove('listview');
+  setNav('onesheet'); ss('osPdf', '1'); document.getElementById('app').classList.remove('listview');
   var o = state.oneSheet || {}, src = osPdfUrl();
   document.getElementById('app').innerHTML = osSeg(true)
     + (o.date ? '<p class="hint">One Sheet ฉบับ ' + esc(o.date) + '</p>' : '')
@@ -852,6 +853,15 @@ function loadUsage(){
       + '</tbody></table><p class="db-note">นับ 1 ครั้งทุกครั้งที่เปิดแอป' + (r.since ? ' · เริ่มนับ ' + esc(r.since) : '') + (never ? ' · ยังไม่เคยเข้า ' + never + ' คน' : '') + '</p>';
   }, function(m){ e.innerHTML = '<p class="hint" style="margin:0">' + (/ไม่รู้จักคำสั่ง/.test(m) ? 'ยังไม่เปิดใช้ ต้องวางโค้ดหลังบ้านชุดใหม่และ Deploy ก่อน' : esc(m)) + '</p>'; });
 }
+/* ดึงหน้ารีเฟรชแล้วอยู่หน้าเดิม (พี่ขอ 19 ธ.ค. 69): จำแท็บล่าสุดไว้ใน sessionStorage */
+function ss(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch(e){ return null; } }
+function startPage(){
+  var k = ss('lastTab'), q = ss('lastQ'), pdf = ss('osPdf') === '1';
+  if (!k || k === 'overview' || !(k === 'onesheet' || k === 'search' || tabOf(k))) return goHome();
+  if (k === 'search') { if (q) state.lastQ = q; showSearch(); if (q) { if (khetOf(q)) doSearch('เขต' + khetOf(q)); else { var i = document.getElementById('q'); if (i) i.value = q; doSearch(); } } return; }
+  if (k === 'onesheet' && pdf && osPdfUrl()) return showOsPdf();
+  openTab(k);
+}
 function goHome(){ if (state.home === 'overview') showOverview(); else showList(); }
 function backToSearch(){ showSearch(); var q = state.lastQ; if (!q) return; if (khetOf(q)) doSearch('เขต' + khetOf(q)); else doSearch(); }
 function formBack(){ if (state.fromSearch) showSearch(); else showList(); }
@@ -904,7 +914,7 @@ window.addEventListener('popstate', function(){ _trap = false; if (_skipPop) { _
 })();
 function hideNav(){ var n = document.getElementById('nav'); n.style.display = 'none'; n.innerHTML = ''; }
 function setNav(key){
-  state.tab = key; setPdf(null);
+  state.tab = key; ss('lastTab', key); if (key !== 'onesheet') ss('osPdf', null); setPdf(null);
   document.getElementById('app').classList.toggle('listview', key === 'onesheet');
   var n = document.getElementById('nav'), items = [];
   if (state.home === 'overview') items.push(['overview', state.staffHome ? '🏠 สรุป' : '📊 ภาพรวม']);
@@ -1150,7 +1160,7 @@ function doSearch(qo){
   var q = (qo || qi.value).trim(); if (!q) return;
   if (!qo && sel) sel.value = khetOf(q) || '';   // ค้นจากช่องคำ: ให้ดรอปดาวน์ตรงกับคำ
   if (qo && qi) qi.value = '';
-  state.lastQ = q;
+  state.lastQ = q; ss('lastQ', q);
   var kh = khetOf(q); if (kh) q = kh;
   var box = document.getElementById('sres'); box.innerHTML = '<div class="loading">กำลังค้นหา…</div>';
   call('searchProjects', authArg({ q: q }), function(r){
