@@ -211,6 +211,7 @@
 .sl-foot{padding:10px 16px;font-size:13px;color:var(--muted);background:#fafbfc}
 .sl-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 30px}.sl-nav .primary{flex:1;padding:12px}.sl-nav .ghost{padding:12px 14px}
 .slide-link{width:100%;margin-bottom:10px;padding:10px}
+.sl-scope{background:#fbfdfc;border-bottom:1px solid var(--line)}.sl-scope li{font-size:14.5px}
 @media (min-width:760px){.sl-info{grid-template-columns:1fr 1fr}.sl-body{grid-template-columns:1fr 1fr}.sl-sec:nth-child(odd){border-right:1px solid #f0f1f3}.sl-title{font-size:22px}}
 @media (max-width:420px){.sl-kpi{grid-template-columns:1fr 1fr}.sl-kpi>div:nth-child(2){border-right:0}.sl-kpi>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
   /* ===== แดชบอร์ด (หน้าแรก + ล้างท่อ / บ่อสูบ / กระสอบทราย / รถดูดเลน) ===== */
@@ -591,6 +592,7 @@ function openForm(i, edit){
   var h = '<div class="card"><div class="title">#' + esc(p.no) + ' ' + esc(p.name) + '</div>'
     + '<div class="info">' + esc(p.khet) + '<br>ผู้รับจ้าง: ' + esc(p.contractor) + '<br>สัญญา ' + esc(p.contract) + ' · สิ้นสุด ' + esc(p.cEnd || p.end) + (p.cStart ? ' · เริ่ม ' + esc(p.cStart) : '') + daysInfo(p)
     + '<br>หัวหน้า: ' + esc(p.lead) + ' · ผู้ถือเอกสาร: ' + esc(p.holder) + '</div></div>'
+    + '<div class="card slide" style="padding:0">' + scopeSec() + '</div>'
     + (p.inOS ? '<div class="row2"><div><label>แผนงาน %</label><input id="f_plan" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="' + esc(planVal(p)) + '"' + (planLocked(p) ? ' readonly style="background:#f2f4f7"' : '') + ' oninput="calcDiff()">' + (p.planAuto !== '' && p.planAuto != null ? '<div class="info" style="font-size:12px">คำนวณอัตโนมัติ: ' + esc(p.planSrc) + '</div>' : '') + '</div>'
     + '<div><label>ผลงาน %</label><input id="f_result" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="' + esc(p.result) + '" oninput="calcDiff()"></div>'
     + '<div><label>เร็ว/ช้า</label><div class="diff" id="f_diff">-</div></div></div>'
@@ -607,13 +609,39 @@ function openForm(i, edit){
     + '<div class="actions"><button class="ghost" data-back onclick="formBack()">กลับ</button><button class="primary" id="btnSave" onclick="save()">' + (p.inOS ? 'บันทึก และยืนยันข้อมูลสัปดาห์นี้' : 'บันทึก') + '</button></div>';
   h = '<button class="ghost slide-link" onclick="viewProject(' + i + ')">🖼 ดูแบบสไลด์</button>' + h;
   document.getElementById('app').innerHTML = h;
-  calcDiff(); window.scrollTo(0, 0);
+  calcDiff(); window.scrollTo(0, 0); fillScope(p);
   if (p.canEdit === false) {
     document.querySelectorAll('#app input, #app textarea').forEach(function(x){ x.readOnly = true; x.style.background = '#f2f4f7'; if (x.type === 'file') x.style.display = 'none'; });
     document.querySelectorAll('#app .ph-box button').forEach(function(x){ x.style.display = 'none'; });
     var b = document.getElementById('btnSave'); if (b) { b.disabled = true; b.textContent = '👀 ดูอย่างเดียว (ไม่ใช่โครงการที่คุณรับผิดชอบ)'; }
   }
 }
+/* ---------- เนื้องานตามสัญญา (อ่านอย่างเดียว) จากชีตสัญญา "ข้อมูลกรอกทำบริหารสัญญา" แท็บ สัญญา ช่อง ปริมาณงาน ---------- */
+var SCOPE_BOOK = '14IMqHKrN0sluwHHViuCAcqV7VXUQgbese8MrG8cVKnI';
+function contractKey(s){ var m = String(s || '').replace(/\s+/g, '').match(/(\d+)\/(\d{4})/); return m ? (+m[1]) + '/' + m[2] : ''; }
+function scopeMap(ok){
+  if (state.scopes) return ok(state.scopes);
+  var old = null; try { old = JSON.parse(store('c_|scope') || 'null'); } catch(e){}
+  if (old) { state.scopes = old; ok(old); }
+  gvizTab(SCOPE_BOOK, 'สัญญา', function(t){
+    var ci = t.head.indexOf('เลขที่สัญญา'), qi = t.head.indexOf('ปริมาณงาน'), m = {};
+    if (ci < 0 || qi < 0) return;
+    t.rows.forEach(function(r){ var k = contractKey(r[ci]); if (k && r[qi]) m[k] = String(r[qi]); });
+    state.scopes = m; try { store('c_|scope', JSON.stringify(m)); } catch(e){}
+    if (!old) ok(m);
+  }, function(){ if (!old) ok({}); });
+}
+function scopeHtml(txt){
+  var a = String(txt || '').split(/;\s*|\n+/).map(function(x){ return x.trim(); }).filter(Boolean);
+  return a.length ? '<ul>' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<div class="sl-none">ไม่มี</div>';
+}
+function fillScope(p){
+  var k = contractKey(p.contract);
+  var put = function(html){ var e = document.getElementById('scopeBox'); if (e && state.current === p) e.innerHTML = html; };
+  if (!k) return put('<div class="sl-none">ไม่มี (ยังไม่มีเลขสัญญา)</div>');
+  scopeMap(function(m){ put(m[k] ? scopeHtml(m[k]) : '<div class="sl-none">ไม่มี (ยังไม่มีในชีตสัญญา)</div>'); });
+}
+function scopeSec(){ return '<div class="sl-sec sl-scope"><h4>📋 เนื้องานตามสัญญา <small style="font-weight:400;color:var(--muted)">ดูอย่างเดียว</small></h4><div id="scopeBox"><div class="sl-none">กำลังโหลด…</div></div></div>'; }
 /* ---------- หน้าดูโครงการแบบสไลด์ (อ่านอย่างเดียว) ---------- */
 function beDay(s){ s = String(s || '').split(' ')[0]; return s.replace(/\/(\d{4})$/, function(m, y){ return '/' + (+y < 2400 ? +y + 543 : y); }); }
 function bullets(t){
@@ -642,7 +670,7 @@ function viewProject(i){
   } else {
     h += '<div class="sl-kpi one"><div><small>ขั้นตอนปัจจุบัน</small><b>' + esc(p.stage || 'ยังไม่ระบุ') + '</b></div></div>';
   }
-  h += '<div class="sl-body">'
+  h += scopeSec() + '<div class="sl-body">'
     + '<div class="sl-sec"><h4>ผลการดำเนินการ</h4>' + bullets(p.progress) + '</div>'
     + '<div class="sl-sec"><h4>ปัญหาอุปสรรค</h4>' + bullets(p.problem) + '</div>'
     + '<div class="sl-sec"><h4>แนวทางการแก้ไข</h4>' + bullets(p.solution) + '</div>'
@@ -654,7 +682,7 @@ function viewProject(i){
     + (!fs && i > 0 ? '<button class="ghost" onclick="viewProject(' + (i - 1) + ')">‹ ก่อนหน้า</button>' : '')
     + (!fs && i < state.projects.length - 1 ? '<button class="ghost" onclick="viewProject(' + (i + 1) + ')">ถัดไป ›</button>' : '')
     + (canEd ? '<button class="primary" onclick="openForm(' + i + ', true)">✏️ แก้ไข</button>' : '') + '</div>';
-  a.innerHTML = h + nav; window.scrollTo(0, 0);
+  a.innerHTML = h + nav; window.scrollTo(0, 0); fillScope(p);
 }
 function field(k, label, hint, val, single){
   return '<label for="f_' + k + '">' + label + ' ' + (hint || '') + '</label>'
