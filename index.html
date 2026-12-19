@@ -278,6 +278,41 @@
   .db-kchip.on{background:var(--green);border-color:var(--green);color:#fff} .db-kchip.on b,.db-kchip.on i{color:#fff}
   @media (min-width:820px){ .db-two{grid-template-columns:1fr 1fr;gap:0 14px} .db-tiles{display:grid;grid-template-columns:1fr 1fr;gap:0 14px} }
   @media (max-width:560px){ .db-hero{grid-template-columns:1fr;justify-items:center;text-align:center} .db-kp b{font-size:17px} .db-kp{width:100%} }
+.osw{position:relative;width:100%;aspect-ratio:960/540;overflow:hidden;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.18);background:#fff;margin-bottom:6px}
+.osw .os{transform-origin:0 0}
+@font-face{font-family:OSTH;src:url(fonts/THSarabunNew-webfont.ttf);font-display:swap}
+@font-face{font-family:OSTH;font-weight:700;src:url(fonts/THSarabunNew_bold-webfont.ttf);font-display:swap}
+@font-face{font-family:OSSC;font-weight:700;src:url(fonts/SaoChingcha-Bold.ttf);font-display:swap}
+.os{width:960px;height:540px;background:#fff;position:relative;overflow:hidden;color:#111;font-family:OSTH,'TH Sarabun New','TH SarabunPSK',Sarabun,sans-serif}
+.os-t{position:absolute;left:14px;right:14px;top:8px;height:48px;border:4px solid #f5c400;border-radius:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 70px}
+.os-t span{font-family:OSSC,OSTH,sans-serif;font-weight:700;font-size:20px;line-height:1.05;text-align:center;max-height:40px;overflow:hidden;width:100%}
+.os-t small{position:absolute;right:10px;bottom:1px;font-size:11px}
+.os-map{position:absolute;left:0;top:62px;width:542px;height:306px;background:#eef2f4;display:flex;align-items:center;justify-content:center;color:#778;font-size:16px;text-align:center;overflow:hidden}
+.os-map img{width:100%;height:100%;object-fit:contain}
+.os-phs{position:absolute;left:30px;top:372px;width:484px;height:164px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.os-ph{background:#eef2f4;display:flex;align-items:center;justify-content:center;color:#889;font-size:14px;overflow:hidden}
+.os-ph img{width:100%;height:100%;object-fit:cover}
+.os-r{position:absolute;left:552px;right:8px;top:64px;height:286px;overflow:hidden;font-size:14px;line-height:1.18}
+.os-kv{display:grid;grid-template-columns:auto 1fr auto 1fr;column-gap:8px}
+.os-kv .sp3{grid-column:span 3}
+.os-kv b,.os-h{color:#1f4e9c;font-weight:700;text-decoration:underline}
+.os-h{margin-top:3px}
+.os-r ol{margin:0;padding-left:20px}.os-r ul,.os-box ul{margin:0;padding-left:16px}
+.os-k{position:absolute;left:543px;right:0;top:353px;display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:14px}
+.os-k.one{grid-template-columns:1fr}
+.os-k div{padding:1px 0;line-height:1.2;border:1px solid #fff;white-space:nowrap;overflow:hidden}
+.os-k .h1{background:#6fa8dc}.os-k .h2{background:#ffd966}.os-k .h3{background:#ea6b66}.os-k .h4{background:#d9d9d9}
+.os-k .v{background:#eef0f2}.os-k .bad{color:#c00;font-weight:700}
+.os-box{position:absolute;left:543px;right:0;font-size:14px;line-height:1.15;padding:2px 8px;box-sizing:border-box;overflow:hidden}
+.os-box b{display:block;font-weight:700;text-decoration:underline}
+.os-box.b1{top:401px;height:46px;background:#fde4e4}.os-box.b1 b{color:#a33}
+.os-box.b2{top:449px;height:44px;background:#e2f4dd}.os-box.b2 b{color:#2a7a2a}
+.os-box.b3{top:495px;height:43px;background:#fbf0d9}.os-box.b3 b{color:#8a6a1a}
+.os-upd{position:absolute;left:4px;bottom:0;font-size:11px;color:#999}
+.os-bar{display:flex;align-items:center;gap:10px;margin:0 0 14px}.os-bar button{padding:8px 14px}.os-bar small{color:var(--muted)}
+.os-full{position:fixed;inset:0;background:#111;z-index:9999}
+.os-fin{position:absolute;left:50%;top:50%;overflow:hidden}.os-fin .os{transform-origin:0 0}
+.os-x{position:fixed;left:10px;top:10px;z-index:10000;background:rgba(255,255,255,.9);border:0;border-radius:20px;padding:8px 14px;font-size:15px}
 </style>
 </head>
 <body>
@@ -298,7 +333,7 @@
 /* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
    จำลอง google.script.run ให้โค้ดเดิมใช้ต่อได้โดยไม่ต้องแก้ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzWT5mDP_uuUGUjuwKum8knbUcTgGRRAYnb-SQuKJKRWPUx3wQwITvBMcVq5806USb8-w/exec';
-var API_FUNCS = ['getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin'];
+var API_FUNCS = ['getPhotos', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin'];
 function apiRunner_(ok, fail){
   var r = {
     withSuccessHandler: function(f){ return apiRunner_(f, fail); },
@@ -628,13 +663,15 @@ var SCOPE_BOOK = '14IMqHKrN0sluwHHViuCAcqV7VXUQgbese8MrG8cVKnI';
 function contractKey(s){ var m = String(s || '').replace(/\s+/g, '').match(/(\d+)\/(\d{4})/); return m ? (+m[1]) + '/' + m[2] : ''; }
 function scopeMap(ok){
   if (state.scopes) return ok(state.scopes);
-  var old = null; try { old = JSON.parse(store('c_|scope2') || 'null'); } catch(e){}
+  var old = null; try { old = JSON.parse(store('c_|scope3') || 'null'); } catch(e){}
   if (old) { state.scopes = old; ok(old); }
   gvizTab(SCOPE_BOOK, 'สัญญา', function(t){
     var ci = t.head.indexOf('เลขที่สัญญา'), qi = t.head.indexOf('ปริมาณงาน'), si = t.head.indexOf('วันที่ลงนามสัญญา'), m = {};
+    var hx = function(w){ for (var j = 0; j < t.head.length; j++) if (String(t.head[j]).indexOf(w) === 0) return j; return -1; };
+    var di = hx('ระยะเวลาก่อสร้าง'), vi = hx('ค่างาน');
     if (ci < 0 || qi < 0) return;
-    t.rows.forEach(function(r){ var k = contractKey(r[ci]); if (k) m[k] = { q: String(r[qi] || ''), sign: si >= 0 ? signDate(r[si]) : '' }; });
-    state.scopes = m; try { store('c_|scope2', JSON.stringify(m)); } catch(e){}
+    t.rows.forEach(function(r){ var k = contractKey(r[ci]); if (k) m[k] = { q: String(r[qi] || ''), sign: si >= 0 ? signDate(r[si]) : '', dur: di >= 0 ? String(r[di] == null ? '' : r[di]) : '', val: vi >= 0 ? r[vi] : '' }; });
+    state.scopes = m; try { store('c_|scope3', JSON.stringify(m)); } catch(e){}
     if (!old) ok(m);
   }, function(){ if (!old) ok({}); });
 }
@@ -682,6 +719,91 @@ function fillScope(p){
   scopeMap(function(m){ var x = m[k]; putSign(x && x.sign); put(x && x.q ? scopeHtml(x.q) : '<div class="sl-none">ไม่มี (ยังไม่มีในชีตสัญญา)</div>'); });
 }
 function scopeSec(){ return '<div class="sl-sec sl-scope"><h4>📋 เนื้องานตามสัญญา <small style="font-weight:400;color:var(--muted)">ดูอย่างเดียว</small></h4><div id="scopeBox"><div class="sl-none">กำลังโหลด…</div></div></div>'; }
+/* ---------- One Sheet รายโครงการ (หน้าตาเหมือนสไลด์จริง 960×540) ข้อมูลสดจากที่เจ้าหน้าที่กรอก — พี่ขอ 19 ธ.ค. 69 ----------
+   แผนที่: ตัดจากสไลด์จริงฉบับล่าสุดที่หาได้ (maps/mXX.jpg) จับคู่ด้วยชื่อโครงการ · รูป: 3 รูปล่าสุดที่เจ้าหน้าที่แนบ (getPhotos) */
+var OS_MAPS = [["m01", "ก่อสร้างรางระบายน้ำ ค.ส.ล. ถนนพระรามที่ 1 ช่วงแยกปทุมวันถึงคลองอรชร"], ["m04", "ก่อสร้างระบบระบายน้ำเพื่อแก้ไขปัญหาน้ำท่วมถนนอู่ทองใน พื้นที่เขตดุสิต"], ["m05", "ก่อสร้างระบบระบายน้ำเพื่อแก้ไขปัญหาน้ำท่วมพื้นที่ระหว่างถนนอำนวยสงคราม และถนนพระรามที่ 5"], ["m07", "ก่อสร้างระบบระบายน้ำเพื่อแก้ไขปัญหาน้ำท่วมบริเวณซอยดาวข่างและถนนสุโขทัย"], ["m08", "ก่อสร้างระบบระบายน้ำถนนพระรามที่ 1 ช่วงซอยเกษมสันต์ 3 ถึงบ่อสูบน้ำช่างกลปทุมวัน"], ["m09", "ปรับปรุงระบบระบายน้ำถนนราชดำเนินนอก ช่วงจากถนนศรีอยุธยาถึงคลองผดุงกรุงเกษม"], ["m10", "ก่อสร้างบ่อสูบน้ำถนนสุคนธสวัสดิ์ ตอนลงคลองเสือน้อย"], ["m13", "ปรับปรุงบ่อสูบน้ำใต้สะพานพระโขนง ตอนลงคลองพระโขนง"], ["m14", "โครงการก่อสร้างระบบระบายน้ำถนนลาดกระบังบริเวณแยกกิ่งแก้ว"], ["m16", "ปรับปรุงบ่อสูบน้ำซอยสะพานยาว ตอนลงแม่น้ำเจ้าพระยา"], ["m17", "ก่อสร้างบ่อสูบน้ำถนนนวมินทร์ ตอนลงบึงลำพังพวย"], ["m18", "ก่อสร้างบ่อสูบน้ำ บริเวณปลายซอยท่าข้าม ตอนลงแม่น้ำเจ้าพระยา"], ["m19", "ก่อสร้างระบบระบายน้ำเพื่อแก้ไขปัญหาน้ำท่วมพื้นที่ระหว่างถนนมหาราช และถนนท้ายวัง"], ["m20", "ก่อสร้างบ่อสูบน้ำซอยอินทามระ 45 ตอนลงคลองห้วยขวาง"], ["m21", "ก่อสร้างบ่อสูบน้ำซอยพัฒนาการ 50 ตอนลงคลองหัวหมาก"], ["m22", "ก่อสร้างบ่อสูบน้ำถนนสุขาภิบาล 5 ตอนลงคลองบัว"], ["m23", "ก่อสร้างระบบระบายน้ำถนนบางกระดี่ ช่วงจากถนนพระรามที่ 2 ถึงคลองสนามชัย"], ["m24", "ก่อสร้างระบบระบายน้ำเพื่อแก้ไขปัญหาน้ำท่วมถนนราชวิถีและถนนพิชัย"], ["m25", "ก่อสร้างบ่อสูบน้ำถนนวัชรพล ตอนลงคลองท่าแร้ง"], ["m26", "ก่อสร้างบ่อสูบน้ำถนนลาดพร้าวตอนลงคลองเจ้าคุณสิงห์"], ["m27", "ก่อสร้างบ่อสูบน้ำคลองรางอ้อรางแก้ว ตอนลงคลองถนน"], ["m28", "โครงการปรับปรุงและก่อสร้างระบบระบายน้ำถนนสุขุมวิท และถนนสรรพาวุธ"], ["m29", "ปรับปรุงระบบระบายน้ำถนนกำแพงเพชร 7 ช่วงจากแยกนิคมมักกะสัน ถึงคลองลาว"], ["m30", "ปรับปรุงบ่อสูบน้ำสุขุมวิทซอย 1 ตอนลงคลองแสนแสบ"], ["m31", "ปรับปรุงระบบระบายน้ำถนนจักรเพชร ถนนตรีเพชร"], ["m32", "ก่อสร้างบ่อสูบน้ำถนนเสนานิคม (ฝั่งตะวันออก) ตอนลงคลองลาดพร้าว"], ["m33", "โครงการก่อสร้างบ่อสูบน้ำเจริญกรุง 32 (ไปรษณีย์กลาง)"], ["m34", "ปรับปรุงระบบระบายน้ำในสวนลุมพินี"], ["m35", "ปรับปรุงบ่อสูบน้ำจักรวาล ตอนลงคลองสามเสน"], ["m36", "โครงการปรับปรุงระบบระบายน้ำซอยสุขุมวิท 26"], ["m37", "โครงการก่อสร้างระบบระบายน้ำถนนสาธุประดิษฐ์ ช่วงจากแยกถนนจันทน์ ถึงคลองมะนาว"], ["m38", "ปรับปรุงบ่อสูบน้ำคลองวัดตึก"], ["m39", "ก่อสร้างรางระบายน้ำ ค.ส.ล. ถนนรามคำแหงช่วงตั้งแต่แยกรามคำแหงถึงแยกลำสาลี"], ["m40", "ปรับปรุงบ่อสูบน้ำข้างสำนักงานเขตบางกะปิ"], ["m41", "ก่อสร้างบ่อสูบน้ำถนนจันทรุเบกษา ตอนลงคลองสอง"], ["m42", "ก่อสร้างบ่อสูบน้ำซอยรัชดาภิเษก 36 แยก 9-3-2 (พาร์ 3) ตอนลงคลองลาดพร้าว"], ["m43", "ก่อสร้างท่อลอดถนนพหลโยธินและถนนประเสริฐมนูกิจ บริเวณแยกเกษตร"], ["m44", "ปรับปรุงบ่อสูบน้ำคลองกะจะ ตอนถนนศรีนครินทร์"], ["m45", "ก่อสร้างระบบระบายน้ำบริเวณห้าแยกลาดพร้าว และถนนพหลโยธิน"]];
+function osNorm(s){ return String(s || '').replace(/\u0e4d\u0e32/g, '\u0e33').replace(/โครงการ/g, '').replace(/[^\u0e01-\u0e2e\u0e30-\u0e3a\u0e40-\u0e4c0-9]/g, ''); }
+function osMapOf(p){
+  var n = osNorm(p.name); if (!n) return '';
+  for (var i = 0; i < OS_MAPS.length; i++) { var k = osNorm(OS_MAPS[i][1]).slice(0, 28); if (n.indexOf(k) >= 0 || osNorm(OS_MAPS[i][1]).indexOf(n.slice(0, 28)) >= 0) return 'maps/' + OS_MAPS[i][0] + '.jpg'; }
+  return '';
+}
+function osMoney(v){ var n = Number(String(v == null ? '' : v).replace(/[^\d.]/g, '')); return n ? n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + '.- บาท' : '-'; }
+function osLines(t){ return String(t || '').split(/\n+/).map(function(x){ return x.replace(/^\s*[-–•·]\s*/, '').trim(); }).filter(function(x){ return x && x !== '-'; }); }
+function osUl(t){ var a = osLines(t); return a.length ? '<ul>' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<ul><li>-</li></ul>'; }
+function osWrap(){ return '<div class="osw" id="osw"><div class="os" id="osSlide"></div></div>'
+  + '<div class="os-bar"><button class="ghost" onclick="osFull()">⛶ ขยายเต็มจอ</button><small>หมุนจอแนวนอนอัตโนมัติ · ข้อมูลล่าสุดที่เจ้าหน้าที่กรอก</small></div>'; }
+function osHtml(p, x){
+  x = x || {};
+  var plan = planVal(p), res = p.result, d = (plan !== '' && plan != null && res !== '' && res != null) ? Math.round((Number(res) - Number(plan)) * 10) / 10 : null;
+  var pc = function(v){ return v === '' || v == null ? '-' : v + '%'; };
+  var sc = scopeItems(x.q), map = osMapOf(p);
+  return '<div class="os-t"><span>' + esc(p.name) + '</span><small>' + esc(p.khet) + '</small></div>'
+    + '<div class="os-map">' + (map ? '<img src="' + map + '" alt="">' : '<span>แผนที่โครงการ<br><small>(ยังไม่มีไฟล์แผนที่)</small></span>') + '</div>'
+    + '<div class="os-phs" id="osPhs">' + [0, 1, 2].map(function(){ return '<div class="os-ph"><span>' + (p.photos ? 'กำลังโหลดรูป…' : 'ยังไม่มีรูป') + '</span></div>'; }).join('') + '</div>'
+    + '<div class="os-r" id="osR"><div class="os-kv"><b>ดำเนินการโดย</b><span class="sp3">' + esc(p.contractor || '-') + '</span>'
+    + '<b>สัญญาเลขที่</b><span class="sp3">' + esc(p.contract || '-') + (x.sign ? '&nbsp;&nbsp; ลว. ' + esc(x.sign) : '') + '</span>'
+    + '<b>เริ่มต้นสัญญา</b><span>' + esc(thMon(p.cStart) || '-') + '</span><b>สิ้นสุดสัญญา</b><span>' + esc(thMon(p.cEnd || p.end) || '-') + '</span>'
+    + '<b>ระยะเวลาก่อสร้าง</b><span>' + (x.dur ? esc(x.dur) + ' วัน' : (p.dTotal != null ? p.dTotal + ' วัน' : '-')) + '</span><b>วงเงินค่าก่อสร้าง</b><span>' + esc(osMoney(x.val)) + '</span></div>'
+    + '<div class="os-h">ปริมาณงาน</div>' + (sc.length ? '<ol>' + sc.map(function(y){ return '<li>' + esc(y) + '</li>'; }).join('') + '</ol>' : '<ul><li>-</li></ul>')
+    + '<div class="os-h">ผลการดำเนินการ</div>' + osUl(p.progress) + '</div>'
+    + (p.inOS
+      ? '<div class="os-k"><div class="h1">แผนงาน</div><div class="h2">ผลงาน</div><div class="h3">เร็ว/ช้ากว่าแผน</div><div class="h4">คาดว่าจะแล้วเสร็จ</div>'
+        + '<div class="v">' + pc(plan) + '</div><div class="v">' + pc(res) + '</div><div class="v' + (d != null && d < 0 ? ' bad' : '') + '">' + (d == null ? '-' : (d > 0 ? '+' : '') + d + '%') + '</div><div class="v">' + esc(p.finish || '-') + '</div></div>'
+      : '<div class="os-k one"><div class="h4">ขั้นตอนปัจจุบัน</div><div class="v">' + esc(p.stage || '-') + '</div></div>')
+    + '<div class="os-box b1"><b>ปัญหาอุปสรรค</b>' + osUl(p.problem) + '</div>'
+    + '<div class="os-box b2"><b>แนวทางการแก้ไข</b>' + osUl(p.solution) + '</div>'
+    + '<div class="os-box b3"><b>ผลการเบิกจ่าย</b>' + osUl(p.pay) + '</div>'
+    + (p.saved ? '<div class="os-upd">อัพเดท ' + esc(beDay(p.saved)) + '</div>' : '');
+}
+function osFit(root){   // ตัวหนังสือยาวเกินกล่อง → ย่อตัวอักษรลงทีละนิด (ไม่ต่ำกว่า 7px) ไม่ให้ล้นขอบ
+  if (!root) return;
+  root.querySelectorAll('.os-r, .os-box, .os-t span').forEach(function(el){
+    var f = parseFloat(getComputedStyle(el).fontSize), n = 0;
+    while ((el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) && f > 7 && n++ < 40) { f -= 0.25; el.style.fontSize = f + 'px'; }
+  });
+}
+function osScale(){
+  var w = document.getElementById('osw'), s = document.getElementById('osSlide'); if (!w || !s) return;
+  s.style.transform = 'scale(' + (w.clientWidth / 960) + ')';
+}
+function osRender(p){
+  var s = document.getElementById('osSlide'); if (!s) return;
+  var draw = function(x){
+    if (state.current !== p || !document.getElementById('osSlide')) return;
+    s.innerHTML = osHtml(p, x); osScale();
+    var go = function(){ osFit(s); }; (document.fonts && document.fonts.ready) ? document.fonts.ready.then(go) : go();
+    osPhotos(p);
+  };
+  var k = contractKey(p.contract);
+  draw(null);
+  if (k) scopeMap(function(m){ draw(m[k]); });
+}
+function osPhotos(p){
+  if (!p.photos) return;
+  var put = function(list){
+    var box = document.getElementById('osPhs'); if (!box || state.current !== p) return;
+    box.innerHTML = [0, 1, 2].map(function(i){ return '<div class="os-ph">' + (list[i] ? '<img src="' + list[i] + '" alt="">' : '<span>' + (i < list.length || list.length ? '' : 'ยังไม่มีรูป') + '</span>') + '</div>'; }).join('');
+  };
+  if (p._ph) return put(p._ph);
+  call('getPhotos', { authName: state.person, authPin: state.pin, row: p.row, pname: p.name }, function(list){ p._ph = list || []; put(p._ph); }, function(){ put([]); });
+}
+function osFull(){
+  var s = document.getElementById('osSlide'); if (!s) return;
+  var o = document.createElement('div'); o.className = 'os-full'; o.id = 'osFull';
+  o.innerHTML = '<div class="os-fin"><div class="os">' + s.innerHTML + '</div></div><button class="os-x" onclick="osClose()">✕ ปิด</button>';
+  document.body.appendChild(o); history.pushState({ osf: 1 }, ''); osFullFit();
+}
+function osFullFit(){
+  var o = document.getElementById('osFull'); if (!o) return;
+  var W = window.innerWidth, H = window.innerHeight, rot = H > W, k = rot ? Math.min(H / 960, W / 540) : Math.min(W / 960, H / 540);
+  var f = o.querySelector('.os-fin'); f.style.width = (960 * k) + 'px'; f.style.height = (540 * k) + 'px';
+  f.style.transform = 'translate(-50%,-50%)' + (rot ? ' rotate(90deg)' : '');
+  f.firstChild.style.transform = 'scale(' + k + ')';
+}
+function osClose(fromPop){ var o = document.getElementById('osFull'); if (!o) return false; o.remove(); if (!fromPop) history.back(); return true; }
+window.addEventListener('resize', function(){ osScale(); osFullFit(); });
+window.addEventListener('popstate', function(){ osClose(true); });
 /* ---------- หน้าดูโครงการแบบสไลด์ (อ่านอย่างเดียว) ---------- */
 function beDay(s){ s = String(s || '').split(' ')[0]; return s.replace(/\/(\d{4})$/, function(m, y){ return '/' + (+y < 2400 ? +y + 543 : y); }); }
 function bullets(t){
@@ -689,6 +811,8 @@ function bullets(t){
   if (!lines.length) return '<div class="sl-none">-</div>';
   return '<ul>' + lines.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
 }
+/* ใช้ไปกี่วัน: ถ้าเกินสัญญา นับรวมถึงวันนี้ (วันสัญญา + วันที่เกิน) — พี่ขอ 19 ธ.ค. 69 */
+function usedDays(p){ return p.dLeft < 0 && p.dTotal != null ? Number(p.dTotal) - Number(p.dLeft) : p.dUsed; }
 function viewProject(i){
   var p = state.projects[i]; state.current = p;
   var a = document.getElementById('app'); a.classList.remove('listview'); setPdf(function(){ pdfProject(p); });
@@ -700,7 +824,7 @@ function viewProject(i){
     + '<div class="sl-tag">' + esc(p.khet) + (p.budget ? ' · งบ ' + esc(p.budget) : '') + '</div></div>'
     + '<div class="sl-info"><div><b>ผู้รับจ้าง</b> ' + esc(p.contractor || '-') + '</div><div><b>สัญญา</b> ' + esc(p.contract || '-') + '<span id="signDate"></span></div>'
     + '<div>' + (p.cStart ? '<b>เริ่ม</b> ' + esc(thMon(p.cStart)) + ' · ' : '') + '<b>สิ้นสุดสัญญา</b> ' + esc(thMon(p.cEnd || p.end) || '-') + '</div>'
-    + (p.dTotal != null ? '<div><b>ระยะเวลา</b> ' + p.dTotal + ' วัน · ใช้ไป ' + p.dUsed + ' วัน · ' + (p.dLeft < 0 ? '<span class="bad-t">เกินสัญญา ' + (-p.dLeft) + ' วัน</span>' : 'เหลือ ' + p.dLeft + ' วัน') + '</div>' : '')
+    + (p.dTotal != null ? '<div><b>ระยะเวลา</b> ' + p.dTotal + ' วัน · ใช้ไป ' + usedDays(p) + ' วัน · ' + (p.dLeft < 0 ? '<span class="bad-t">เกินสัญญา ' + (-p.dLeft) + ' วัน</span>' : 'เหลือ ' + p.dLeft + ' วัน') + '</div>' : '')
     + '</div>';
   if (p.inOS) {
     h += '<div class="sl-kpi"><div><small>แผนงาน</small><b>' + pc(plan) + '</b></div><div><small>ผลงาน</small><b>' + pc(res) + '</b></div>'
@@ -722,7 +846,7 @@ function viewProject(i){
     + (!fs && i > 0 ? '<button class="ghost" onclick="viewProject(' + (i - 1) + ')">‹ ก่อนหน้า</button>' : '')
     + (!fs && i < state.projects.length - 1 ? '<button class="ghost" onclick="viewProject(' + (i + 1) + ')">ถัดไป ›</button>' : '')
     + (canEd ? '<button class="primary" onclick="openForm(' + i + ', true)">✏️ แก้ไข</button>' : '') + '</div>';
-  a.innerHTML = h + nav; window.scrollTo(0, 0); fillScope(p);
+  a.innerHTML = osWrap() + h + nav; window.scrollTo(0, 0); fillScope(p); osRender(p);
 }
 function field(k, label, hint, val, single){
   return '<label for="f_' + k + '">' + label + ' ' + (hint || '') + '</label>'
@@ -955,11 +1079,11 @@ function mapLink(lat, lng){
 function daysLine(p){
   if (p.dTotal == null) return '';
   var late = p.dLeft < 0;
-  return '<div class="days">⏱ ใช้ไป ' + p.dUsed + ' / ' + p.dTotal + ' วัน · ' + (late ? '<b class="late">เกินสัญญา ' + (-p.dLeft) + ' วัน</b>' : 'เหลือ ' + p.dLeft + ' วัน') + '</div>';
+  return '<div class="days">⏱ ใช้ไป ' + usedDays(p) + ' / ' + p.dTotal + ' วัน · ' + (late ? '<b class="late">เกินสัญญา ' + (-p.dLeft) + ' วัน</b>' : 'เหลือ ' + p.dLeft + ' วัน') + '</div>';
 }
 function daysInfo(p){
   if (p.dTotal == null) return '<br>⏱ ยังคำนวณวันไม่ได้ (ไม่พบวันเริ่มสัญญา)';
-  return '<br>⏱ สัญญา ' + p.dTotal + ' วัน · ใช้ไป ' + p.dUsed + ' วัน · ' + (p.dLeft < 0 ? '<b style="color:var(--no)">เกินสัญญา ' + (-p.dLeft) + ' วัน</b>' : 'เหลือ ' + p.dLeft + ' วัน');
+  return '<br>⏱ สัญญา ' + p.dTotal + ' วัน · ใช้ไป ' + usedDays(p) + ' วัน · ' + (p.dLeft < 0 ? '<b style="color:var(--no)">เกินสัญญา ' + (-p.dLeft) + ' วัน</b>' : 'เหลือ ' + p.dLeft + ' วัน');
 }
 function planVal(p){ return planLocked(p) ? p.planAuto : p.plan; }
 function planLocked(p){ return p.planAuto !== '' && p.planAuto != null; }
@@ -1562,7 +1686,7 @@ function pdfOneSheet(){
 function pdfProject(p){
   var f = function(k){ var el = document.getElementById('f_' + k); return el ? el.value : (p[k] || ''); };
   var rows = [['งบปี / เขต', p.budget + ' · ' + p.khet], ['ผู้รับจ้าง', p.contractor], ['สัญญา', p.contract + (p.cStart ? ' · เริ่ม ' + thMon(p.cStart) : '') + ' · สิ้นสุด ' + (thMon(p.cEnd || p.end))],
-    ['ระยะเวลา', p.dTotal == null ? '-' : p.dTotal + ' วัน · ใช้ไป ' + p.dUsed + ' วัน · ' + (p.dLeft < 0 ? 'เกินสัญญา ' + (-p.dLeft) + ' วัน' : 'เหลือ ' + p.dLeft + ' วัน')],
+    ['ระยะเวลา', p.dTotal == null ? '-' : p.dTotal + ' วัน · ใช้ไป ' + usedDays(p) + ' วัน · ' + (p.dLeft < 0 ? 'เกินสัญญา ' + (-p.dLeft) + ' วัน' : 'เหลือ ' + p.dLeft + ' วัน')],
     ['หัวหน้า / ผู้ถือเอกสาร', p.lead + ' / ' + p.holder]];
   if (p.inOS) rows.push(['แผนงาน / ผลงาน', (f('plan') || '-') + '% / ' + (f('result') || '-') + '%'], ['คาดว่าจะแล้วเสร็จ', f('finish')]);
   else rows.push(['ขั้นตอนปัจจุบัน', f('stage')]);
