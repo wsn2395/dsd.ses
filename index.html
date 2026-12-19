@@ -997,7 +997,7 @@ function renderOverview(o){
         + '<button class="ghost" style="width:100%;margin-bottom:8px" onclick="openTab(\'meet\')">📅 ดูประชุมทั้งหมด ›</button>';
     }
     h += '</div>';
-    if (state.exec) h += oneSheetBtn() + '<div id="osStrip"></div>';   // ผู้บริหาร: สไลด์ One Sheet ปัดดูได้ที่หน้าแรก (พี่ขอ 19 ธ.ค. 69)
+    if (state.exec) h += oneSheetBtn();   // ผู้บริหาร: สไลด์ One Sheet ปัดดูได้ที่หน้าแรก (พี่ขอ 19 ธ.ค. 69)
     h += '<div class="db-sech">📊 Dashboard</div><div class="db-tiles">';
     var osTile = '<div class="db-tile" onclick="openTab(\'onesheet\')"><div class="db-ti">🏗️ โครงการ (One Sheet)</div>'
       + (os.done == null || state.exec
@@ -1033,7 +1033,6 @@ function renderOverview(o){
       if (state.dashMem && state.dashMem[t.key]) return put(state.dashMem[t.key]);
       if (t.type === 'dash') call('getDash', authArg({ key: t.key }), put, gv); else gv();   // หลังบ้านใหม่มี getDash ใช้ก่อน ไม่ได้ค่อยอ่านชีตตรง
     });
-    if (state.exec) osStrip();
     loadUsage();
     window.scrollTo(0, 0); setPdf(function(){ pdfClone('ภาพรวมกองระบบท่อระบายน้ำ', '', document.getElementById('app')); });
 }
