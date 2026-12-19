@@ -676,7 +676,7 @@ function scopeHtml(txt){
 function fillScope(p){
   var k = contractKey(p.contract);
   var put = function(html){ var e = document.getElementById('scopeBox'); if (e && state.current === p) e.innerHTML = html; };
-  var putSign = function(d){ var e = document.getElementById('signDate'); if (e && state.current === p) e.textContent = d ? ' ลงวันที่ ' + d : ' ลงวันที่ -'; };
+  var putSign = function(d){ var e = document.getElementById('signDate'); if (e && state.current === p) e.innerHTML = '<span style="margin-left:14px"></span>ลงวันที่ ' + esc(d || '-'); };
   if (!k) return put('<div class="sl-none">ไม่มี (ยังไม่มีเลขสัญญา)</div>');
   scopeMap(function(m){ var x = m[k]; putSign(x && x.sign); put(x && x.q ? scopeHtml(x.q) : '<div class="sl-none">ไม่มี (ยังไม่มีในชีตสัญญา)</div>'); });
 }
