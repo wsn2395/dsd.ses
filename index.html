@@ -237,6 +237,27 @@
   .db-hero{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:center}
   .db-ring{width:170px;height:170px}
   .db-kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  /* รถดูดเลน/เครื่องจักร: การ์ดรายพื้นที่ ตัวเลขใหญ่ */
+  .tk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tk-c{background:var(--bg);border-radius:14px;padding:12px;border-top:5px solid var(--ok)}
+  .tk-c.mid{border-top-color:var(--accent)} .tk-c.lo{border-top-color:var(--no)}
+  .tk-n{font:600 16px Prompt,Sarabun,sans-serif;line-height:1.3}
+  .tk-big{display:flex;align-items:baseline;gap:6px;margin:6px 0 2px}
+  .tk-big b{font:700 38px/1 Prompt,Sarabun,sans-serif;color:var(--ok)} .tk-c.mid .tk-big b{color:var(--accent)} .tk-c.lo .tk-big b{color:var(--no)}
+  .tk-big span{font:600 20px Prompt,Sarabun,sans-serif;color:var(--muted)}
+  .tk-l{color:var(--muted);font-size:14px}
+  .tk-dots{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+  .tk-dots i{font-style:normal;font-size:22px;line-height:1;width:34px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--okbg)}
+  .tk-dots i.x{background:var(--nobg);filter:grayscale(1);opacity:.75}
+  .tk-bar{height:10px;border-radius:6px;background:var(--nobg);overflow:hidden;margin:8px 0} .tk-bar i{display:block;height:100%;background:var(--ok)}
+  .tk-pill{display:inline-block;font:600 15px Prompt,Sarabun,sans-serif;border-radius:999px;padding:3px 12px;margin:2px 4px 2px 0}
+  .tk-pill.ok{background:var(--okbg);color:var(--ok)} .tk-pill.no{background:var(--nobg);color:var(--no)}
+  .tk-note{font-size:14px;color:var(--ink);background:#fff;border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.45}
+  .tk-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+  .tk-sum>div{background:var(--bg);border-radius:12px;padding:10px 4px}
+  .tk-sum b{display:block;font:700 34px/1.1 Prompt,Sarabun,sans-serif}
+  .tk-sum small{color:var(--muted);font-size:14px}
+  @media (max-width:380px){ .tk-grid{grid-template-columns:1fr} }
   .db-kp>div{background:var(--bg);border-radius:12px;padding:10px}
   .db-kp b{display:block;font:600 21px Prompt,Sarabun,sans-serif;white-space:nowrap}
   .db-kp small{color:var(--muted);font-size:12.5px}
@@ -2030,15 +2051,35 @@ function drawPumpList(){
 function htmlTruck(d, t){
   var c = calcTruck(d); if (!c) return '';
   state.dt = c;
-  var h = '<div class="db-card"><h2>รถดูดเลนและเครื่องจักร</h2><div class="db-kp db-k2" style="margin-top:4px">'
-    + '<div><small>' + esc(c.main.type) + ' พร้อมใช้</small><b class="' + (c.main.bad ? 'db-mid' : 'db-ok') + '">' + c.main.ok + ' / ' + c.main.total + '</b><small>คัน</small></div>'
-    + '<div><small>ชำรุด / รอซ่อม</small><b class="' + (c.main.bad ? 'db-lo' : 'db-ok') + '">' + c.main.bad + '</b><small>คัน</small></div></div></div>';
-  var tr = function(x, name){ return dbRow(esc(name || x.type), 'พร้อมใช้ ' + x.ok + ' · ชำรุด ' + x.bad + ' จาก ' + x.total + (x.note ? ' · ' + esc(x.note) : ''), x.total, x.ok, dbReady); };
-  if (c.areas.length) h += '<div class="db-card"><h2>รถดูดเลน แยกตามพื้นที่</h2>' + c.areas.map(function(x){
-      var m = x.type.match(/\(([^)]+)\)/); return tr(x, m ? m[1] : x.type); }).join('') + '</div>';
-  var list = c.areas.length ? c.others : c.rows;
-  h += '<div class="db-card"><h2>' + (c.areas.length ? 'เครื่องจักรอื่น พร้อมใช้ / ทั้งหมด' : 'พร้อมใช้ / ทั้งหมด') + '</h2>' + list.map(function(x){ return tr(x); }).join('')
-    + '<p class="db-note">ข้อมูลวันที่ ' + dbDate(c.date) + (c.rows[0].by && /^(นาย|นาง|น\.ส\.|ว่าที่)/.test(c.rows[0].by) ? ' · แก้ไขโดย ' + esc(c.rows[0].by) : '') + '</p>'
+  var lv = function(x){ var v = x.total ? x.ok / x.total * 100 : 0; return v < 50 ? 'lo' : v < 80 ? 'mid' : ''; };
+  var notes = function(x){ return x.note ? String(x.note).split(/\s*,\s*/).map(function(n){ return '<div class="tk-note">🔧 ' + esc(n) + '</div>'; }).join('') : ''; };
+  var m = c.main;
+  // สรุปบนสุด: พร้อมใช้ / ชำรุด / ทั้งหมด ตัวใหญ่
+  var h = '<div class="db-card"><h2>🚛 รถดูดเลน</h2><div class="tk-sum">'
+    + '<div><small>พร้อมใช้</small><b style="color:var(--ok)">' + m.ok + '</b><small>คัน</small></div>'
+    + '<div><small>ชำรุด / ซ่อม</small><b style="color:' + (m.bad ? 'var(--no)' : 'var(--ok)') + '">' + m.bad + '</b><small>คัน</small></div>'
+    + '<div><small>ทั้งหมด</small><b>' + m.total + '</b><small>คัน</small></div></div>';
+  // รายพื้นที่: การ์ดละพื้นที่ ตัวเลขใหญ่ + ไอคอนรถทีละคัน + สาเหตุแยกบรรทัด
+  if (c.areas.length) h += '<h2 style="margin-top:14px">แยกตามพื้นที่</h2><div class="tk-grid">' + c.areas.map(function(x){
+      var mm = x.type.match(/\(([^)]+)\)/), name = (mm ? mm[1] : x.type).replace(/^พท\.\s*/, '');
+      var dots = ''; for (var k = 0; k < x.total; k++) dots += '<i class="' + (k < x.ok ? '' : 'x') + '">🚛</i>';
+      return '<div class="tk-c ' + lv(x) + '"><div class="tk-n">' + esc(name) + '</div>'
+        + '<div class="tk-big"><b>' + x.ok + '</b><span>/ ' + x.total + '</span></div><div class="tk-l">คัน พร้อมใช้</div>'
+        + '<div class="tk-dots">' + dots + '</div>'
+        + (x.bad ? '<span class="tk-pill no">ชำรุด ' + x.bad + ' คัน</span>' : '<span class="tk-pill ok">พร้อมทุกคัน</span>')
+        + notes(x) + '</div>'; }).join('') + '</div>';
+  h += '</div>';
+  // เครื่องจักรอื่น: การ์ดแบบเดียวกัน ใช้แถบแทนไอคอน (จำนวนเยอะ)
+  var list = c.areas.length ? c.others : c.rows.filter(function(x){ return x !== m; });
+  var allOld = list.length && list.every(function(x){ return /ตัวเลขเดิม/.test(x.note || ''); });
+  if (list.length) h += '<div class="db-card"><h2>🛠 เครื่องจักรอื่น</h2>' + (allOld ? '<p class="db-note" style="margin:0 0 8px">' + esc(list[0].note) + '</p>' : '') + '<div class="tk-grid">' + list.map(function(x){
+      var v = x.total ? x.ok / x.total * 100 : 0, old = /ตัวเลขเดิม/.test(x.note || '');
+      return '<div class="tk-c ' + lv(x) + '"><div class="tk-n">' + esc(x.type) + '</div>'
+        + '<div class="tk-big"><b>' + x.ok + '</b><span>/ ' + x.total + '</span></div><div class="tk-l">พร้อมใช้</div>'
+        + '<div class="tk-bar"><i style="width:' + Math.min(100, v) + '%"></i></div>'
+        + (x.bad ? '<span class="tk-pill no">ชำรุด ' + x.bad + '</span>' : '<span class="tk-pill ok">พร้อมทั้งหมด</span>')
+        + (old ? (allOld ? '' : '<div class="tk-l" style="margin-top:6px">' + esc(x.note) + '</div>') : notes(x)) + '</div>'; }).join('') + '</div></div>';
+  h += '<div class="db-card"><p class="db-note" style="margin:0">ข้อมูลวันที่ ' + dbDate(c.date) + (c.rows[0].by && /^(นาย|นาง|น\.ส\.|ว่าที่)/.test(c.rows[0].by) ? ' · แก้ไขโดย ' + esc(c.rows[0].by) : '') + '</p>'
     + (t && t.type === 'dash' && t.perm === 'edit' ? '<button class="db-edit" onclick="truckForm()">✏️ แก้ไขตัวเลข</button>' : '')
     + (t && t.type !== 'dash' && (state.admin || t.perm === 'edit') ? '<a class="db-edit" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/' + DASH_BOOKS.truck.book + '/edit">✏️ แก้ไขตัวเลข (เปิดชีต)</a><p class="db-note">เพิ่มแถวใหม่ใส่วันที่วันนี้ แอปจะใช้วันที่ล่าสุดเอง</p>' : '') + '</div>';
   return h;
