@@ -2235,11 +2235,28 @@ function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navig
 function inLine(){ return /\bLine\//i.test(navigator.userAgent) || /FBAN|FBAV|Instagram/i.test(navigator.userAgent); }
 function installTile(){ return isStandalone() ? '' : '<button class="ghost inst-tile" style="width:100%;margin:0 0 10px;text-align:left;padding:12px 14px;border:1px dashed #00744B" onclick="installApp()">📲 <b>ติดตั้งแอปลงหน้าจอ</b><br><small style="opacity:.8">ครั้งต่อไปกดไอคอนเปิดได้เลย ไม่ต้องหาลิงก์ และไม่ต้องล็อกอินใหม่</small></button>'; }
 function showInstallBtn(){ if (isStandalone()) document.querySelectorAll('.inst-tile').forEach(function(b){ b.remove(); }); }
-window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; showInstallBtn(); });
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; showInstallBtn(); if (/[?&]install=1/.test(location.search)) installAsk(); });
+/* มาจากปุ่มติดตั้งในไลน์/แอปอื่น: ขึ้นปุ่มใหญ่ปุ่มเดียว แตะแล้ว Chrome ขึ้นหน้าต่างติดตั้งทันที */
+function installAsk(){
+  if (document.getElementById('instAsk')) return;
+  var o = document.createElement('div'); o.id = 'instAsk';
+  o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:41;display:flex;align-items:center;justify-content:center;padding:20px';
+  o.innerHTML = '<div style="background:#fff;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center">'
+    + '<div style="font-weight:700;font-size:18px;margin-bottom:12px">📲 ติดตั้งแอปกองระบบท่อ</div>'
+    + '<button class="primary" style="width:100%;padding:14px;font-size:18px" onclick="document.getElementById(\'instAsk\').remove();installApp()">แตะเพื่อติดตั้ง</button>'
+    + '<div style="margin-top:10px"><a href="#" onclick="document.getElementById(\'instAsk\').remove();return false" style="color:#667085">ไว้ทีหลัง</a></div></div>';
+  document.body.appendChild(o);
+}
 window.addEventListener('appinstalled', function(){ installEvt = null; showInstallBtn(); toast('ติดตั้งแล้ว ✓ เปิดจากไอคอนบนหน้าจอได้เลย'); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
 function installApp(){
   if (installEvt) { installEvt.prompt(); installEvt.userChoice.then(function(){ installEvt = null; showInstallBtn(); }); return; }
+  var ua = navigator.userAgent || '';
+  if (/Android/i.test(ua) && /; wv\)|Line\/|FBAN|FBAV|Instagram/i.test(ua)) {
+    /* เปิดอยู่ในเบราว์เซอร์ในแอป (ไลน์/Claude/เฟซ) ติดตั้งไม่ได้ → เด้งไป Chrome แล้วขึ้นปุ่มติดตั้งให้เลย */
+    location.href = 'intent://' + location.host + location.pathname + '?install=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.origin + location.pathname + '?install=1') + ';end';
+    return;
+  }
   var steps;
   if (inLine()) steps = ['<b>เปิดในเบราว์เซอร์ก่อน</b><br>กดปุ่ม ⋮ หรือ ⋯ มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์" (Chrome / Safari)', 'แล้วกดปุ่ม <b>📲 ติดตั้ง</b> อีกครั้ง'];
   else if (isIOS()) steps = ['กดปุ่ม <b>แชร์</b> <span style="font-size:22px">⬆️</span> (ด้านล่างหรือด้านบนของ Safari)', 'เลื่อนหา แล้วกด <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด "เพิ่ม"'];
