@@ -372,6 +372,12 @@ function apiRunner_(ok, fail){
   };
   API_FUNCS.forEach(function(fn){
     r[fn] = function(arg){
+      if (window.VIEWAS && arg && typeof arg === 'object') {   // ดูในมุมของคนอื่น: ส่งรหัสของผู้ดูแลจริง + ชื่อคนที่ดูแทน
+        arg = Object.assign({}, arg);
+        ['name', 'authName'].forEach(function(k){ if (arg[k] === VIEWAS.as) arg[k] = VIEWAS.real; });
+        ['pin', 'authPin'].forEach(function(k){ if (k in arg) arg[k] = VIEWAS.pin; });
+        arg.viewAs = VIEWAS.as;
+      }
       fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, arg: arg === undefined ? null : arg }) })
         .then(function(res){
           if (!res.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับผิดพลาด (' + res.status + ')');
@@ -438,7 +444,7 @@ function clearCache(){
   try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('c_') === 0 && k.indexOf('c_|') !== 0) localStorage.removeItem(k); }); } catch(e){}
 }
 function showError(msg){ document.getElementById('app').innerHTML = '<div class="err" style="display:block">' + esc(msg) + '</div><p style="text-align:center"><button class="ghost" onclick="logout()">กลับหน้าแรก</button></p>'; }
-function logout(){ hideNav(); syncBadge(false); clearCache(); store('os_person', null); store('os_pin', null); state.person = null; state.pin = null; showPeople(); }
+function logout(){ if (VIEWAS) { VIEWAS = null; vaBar(); } hideNav(); syncBadge(false); clearCache(); store('os_person', null); store('os_pin', null); state.person = null; state.pin = null; showPeople(); }
 
 /* ---------- หน้าเลือกชื่อ ---------- */
 function showPeople(){
@@ -1075,7 +1081,8 @@ var WAR_ROOM = '1TcqFz3UgLGHUbB4u0tWEGc43hB3e6lyAdmTfjQL0TT4';
 function adminLinks(){
   if (state.role !== 'ผู้ดูแล') return '';
   var L = function(id, t){ return '<a class="ghost" style="display:block;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid #cfe3da;border-radius:10px;text-decoration:none;color:#00744B;font-weight:600" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/' + id + '/edit">' + t + '</a>'; };
-  return '<div class="db-sech">🛠 หลังบ้าน (เห็นเฉพาะผู้ดูแลระบบ)</div><div class="card">'
+  return '<div class="db-sech">👁 ดูแอปในมุมของคนอื่น</div><div class="card">' + viewAsPicker() + '</div>'
+    + '<div class="db-sech">🛠 หลังบ้าน (เห็นเฉพาะผู้ดูแลระบบ)</div><div class="card">'
     + L(WAR_ROOM, '📋 ชีตหลัก One Sheet War Room (รหัส / สิทธิ์ / ตั้งค่า / Apps Script)')
     + L(DASH_BOOKS.clean.book, '🚿 ชีตข้อมูลล้างท่อ') + L(DASH_BOOKS.truck.book, '🚛 ชีตข้อมูลรถดูดเลน')
     + L(DASH_BOOKS.pump.book, '⚙️ ชีตข้อมูลบ่อสูบ') + L(DASH_BOOKS.sand.book, '🧱 ชีตข้อมูลกระสอบทราย')
@@ -1091,6 +1098,41 @@ function loadUsage(){
       + a.map(function(x){ return '<tr' + (x.n ? '' : ' style="color:var(--muted)"') + '><td>' + esc(x.name) + (x.last ? '<br><small style="color:var(--muted)">ล่าสุด ' + esc(x.last) + '</small>' : '<br><small>ยังไม่เคยเข้า</small>') + '</td><td>' + x.n7 + '</td><td>' + x.n30 + '</td><td>' + x.n + '</td></tr>'; }).join('')
       + '</tbody></table><p class="db-note">นับ 1 ครั้งทุกครั้งที่เปิดแอป' + (r.since ? ' · เริ่มนับ ' + esc(r.since) : '') + (never ? ' · ยังไม่เคยเข้า ' + never + ' คน' : '') + '</p>';
   }, function(m){ e.innerHTML = '<p class="hint" style="margin:0">' + (/ไม่รู้จักคำสั่ง/.test(m) ? 'ยังไม่เปิดใช้ ต้องวางโค้ดหลังบ้านชุดใหม่และ Deploy ก่อน' : esc(m)) + '</p>'; });
+}
+/* ---------- ดูแอปในมุมของคนอื่น (ผู้ดูแลเท่านั้น, ดูอย่างเดียว; หลังบ้านตรวจสิทธิ์ซ้ำ + กันบันทึก) ---------- */
+var VIEWAS = null;
+function viewAsPicker(){
+  var ppl = []; try { ppl = JSON.parse(store('c_|people') || '[]'); } catch(e){}
+  ppl = ppl.map(function(x){ return typeof x === 'string' ? { name: x, title: '', group: 'staff' } : x; }).filter(function(x){ return x.name !== state.person; });
+  var opt = function(g, t){ var a = ppl.filter(function(x){ return x.group === g; }); return a.length ? '<optgroup label="' + t + '">' + a.map(function(x){ return '<option value="' + esc(x.name) + '">' + esc(x.name) + (x.title ? ' · ' + esc(x.title) : '') + '</option>'; }).join('') + '</optgroup>' : ''; };
+  return '<p class="hint" style="margin:0 0 8px">เลือกชื่อ แล้วแอปจะแสดงหน้าตาแบบที่คนนั้นเห็นจริง (ผู้บริหาร / หัวหน้า / เจ้าหน้าที่) ดูอย่างเดียว บันทึกอะไรไม่ได้</p>'
+    + '<select id="vaSel"><option value="">— เลือกชื่อ —</option>' + opt('exec', 'ผู้บริหาร') + opt('staff', 'ผู้ปฏิบัติงาน') + '</select>'
+    + '<button class="primary" style="width:100%;margin-top:8px;padding:10px" onclick="startViewAs(document.getElementById(\'vaSel\').value)">👁 ดูในมุมของคนนี้</button>';
+}
+function vaBar(){
+  var b = document.getElementById('vaBar');
+  if (!VIEWAS) { if (b) b.remove(); document.body.style.paddingBottom = ''; return; }
+  if (!b) { b = document.createElement('div'); b.id = 'vaBar'; document.body.appendChild(b); }
+  b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:30;background:#7a2e0e;color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:14px;box-shadow:0 -2px 8px rgba(0,0,0,.2)';
+  b.innerHTML = '<span style="flex:1">👁 กำลังดูในมุมของ <b>' + esc(VIEWAS.as) + '</b> · ดูอย่างเดียว</span><button style="background:#fff;color:#7a2e0e;border:0;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700" onclick="stopViewAs()">ออก</button>';
+  document.body.style.paddingBottom = '56px';
+}
+function startViewAs(name){
+  if (!name) { toast('เลือกชื่อก่อน'); return; }
+  VIEWAS = { real: state.person, pin: state.pin, as: name };
+  state.person = name; state.filter = null; state.khet = null; ss('lastTab', null);
+  document.getElementById('app').innerHTML = '<div class="loading">กำลังเปิดในมุมของ ' + esc(name) + '…</div>';
+  google.script.run.withSuccessHandler(function(u){ setUser(u); vaBar(); goHome(); })
+    .withFailureHandler(function(e){ var m = e && e.message ? e.message : String(e); stopViewAs(true); toast(/ไม่รู้จักคำสั่ง|AUTH/.test(m) ? 'ยังเปิดไม่ได้: ' + m : m); })
+    .login({ name: name, pin: VIEWAS.pin });
+}
+function stopViewAs(quiet){
+  if (!VIEWAS) return;
+  var me = VIEWAS.real; VIEWAS = null; state.person = me; vaBar(); clearCache(); ss('lastTab', null); state.filter = null; state.khet = null;
+  var cu = null; try { cu = JSON.parse(store(ckey('user')) || 'null'); } catch(e){}
+  if (cu) setUser(cu);
+  if (!quiet) goHome();
+  google.script.run.withSuccessHandler(function(u){ store(ckey('user'), JSON.stringify(u)); setUser(u); if (!cu && !quiet) goHome(); }).withFailureHandler(function(){}).login({ name: me, pin: state.pin });
 }
 /* ดึงหน้ารีเฟรชแล้วอยู่หน้าเดิม (พี่ขอ 19 ธ.ค. 69): จำแท็บล่าสุดไว้ใน sessionStorage */
 function ss(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch(e){ return null; } }
