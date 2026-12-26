@@ -476,7 +476,7 @@ function tryName(name, pin){
     if (!cu) startPage(); else if (!same && state.tab) setNav(state.tab);
   }).withFailureHandler(function(err){
     var m = err && err.message ? err.message : String(err);
-    if (pin) store('os_pin', null);
+    if (pin && m.indexOf('AUTH:') >= 0) store('os_pin', null);   // ลบรหัสที่จำไว้เฉพาะเมื่อรหัสผิดจริง (เดิมเน็ตสะดุดตอนเปิดแอปก็ลบ ทำให้ต้องใส่รหัสใหม่บ่อย)
     if (m.indexOf('AUTH:') >= 0) { store(ckey('user'), null); showPin(name); }
     else if (cu) toast('เชื่อมต่อไม่ได้ กำลังแสดงข้อมูลชุดล่าสุดในเครื่อง'); else showError(m);
   }).login({ name: name, pin: pin || '' });
