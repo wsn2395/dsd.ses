@@ -452,7 +452,7 @@ function showPeople(){
   document.getElementById('hdr').textContent = 'กองระบบท่อระบายน้ำ';
   document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดรายชื่อ…</div>';
   callC('getPeople', null, 'people', function(list){
-    var h = '<div class="hero"><img src="'+document.querySelector('header .logo').src+'" alt=""><div><div class="hero-t">กองระบบท่อระบายน้ำ</div><div class="hero-s">สำนักการระบายน้ำ กรุงเทพมหานคร<br>ระบบติดตามงานและข้อมูลกอง</div></div></div><p class="hint">เลือกชื่อของคุณเพื่อเข้าใช้งาน</p><input class="search" placeholder="ค้นหาชื่อ" oninput="filterPeople(this.value)"><div class="people" id="plist">';
+    var h = '<div class="hero"><img src="'+document.querySelector('header .logo').src+'" alt=""><div><div class="hero-t">กองระบบท่อระบายน้ำ</div><div class="hero-s">สำนักการระบายน้ำ กรุงเทพมหานคร<br>ระบบติดตามงานและข้อมูลกอง</div></div></div>' + installTile() + '<p class="hint">เลือกชื่อของคุณเพื่อเข้าใช้งาน</p><input class="search" placeholder="ค้นหาชื่อ" oninput="filterPeople(this.value)"><div class="people" id="plist">';
     var people = list.map(function(x){ return typeof x === 'string' ? { name: x, title: '', group: 'staff' } : x; });
     var grp = function(g, title){
       var arr = people.filter(function(p){ return p.group === g; });
@@ -1318,7 +1318,7 @@ function renderOverview(o){
         + (mm.length ? mm.map(meetCard).join('') : '<p class="hint">ไม่มีประชุมที่เกี่ยวกับคุณใน 7 วันนี้</p>')
         + '<button class="ghost" style="width:100%;margin-bottom:8px" onclick="openTab(\'meet\')">📅 ดูประชุมทั้งหมด ›</button>';
     }
-    h += '</div>';
+    h += '</div>' + installTile();
     h += '<div class="db-sech">📊 Dashboard</div><div class="db-tiles">';
     var osTile = '<div class="db-tile" onclick="openTab(\'onesheet\')"><div class="db-ti">🏗️ โครงการ (One Sheet)</div>'
       + (os.done == null || state.exec
@@ -2225,6 +2225,36 @@ function saveTruckForm(){
     toast('บันทึกแล้ว'); openTab('truck');
   }, function(msg){ b.disabled = false; b.textContent = 'บันทึก'; toast(msg); });
 }
+
+/* ---------- 📲 ติดตั้งแอปลงหน้าจอ (พี่สั่ง 26 ธ.ค. 69: ให้คนใช้เข้าถึงง่ายที่สุด) ----------
+   Android/Chrome: กดแล้วขึ้นหน้าต่างติดตั้งของระบบ  ·  iPhone: Apple ไม่ให้ติดตั้งด้วยปุ่ม → รูปสอน 2 ขั้น
+   เปิดจากไลน์: ต้องเปิดใน Chrome/Safari ก่อน (เบราว์เซอร์ในไลน์ติดตั้งไม่ได้ และมักลบรหัสที่จำไว้) */
+var installEvt = null;
+function isStandalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function inLine(){ return /\bLine\//i.test(navigator.userAgent) || /FBAN|FBAV|Instagram/i.test(navigator.userAgent); }
+function installTile(){ return isStandalone() ? '' : '<button class="ghost inst-tile" style="width:100%;margin:0 0 10px;text-align:left;padding:12px 14px;border:1px dashed #00744B" onclick="installApp()">📲 <b>ติดตั้งแอปลงหน้าจอ</b><br><small style="opacity:.8">ครั้งต่อไปกดไอคอนเปิดได้เลย ไม่ต้องหาลิงก์ และไม่ต้องล็อกอินใหม่</small></button>'; }
+function showInstallBtn(){ if (isStandalone()) document.querySelectorAll('.inst-tile').forEach(function(b){ b.remove(); }); }
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); installEvt = e; showInstallBtn(); });
+window.addEventListener('appinstalled', function(){ installEvt = null; showInstallBtn(); toast('ติดตั้งแล้ว ✓ เปิดจากไอคอนบนหน้าจอได้เลย'); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function(){});
+function installApp(){
+  if (installEvt) { installEvt.prompt(); installEvt.userChoice.then(function(){ installEvt = null; showInstallBtn(); }); return; }
+  var steps;
+  if (inLine()) steps = ['<b>เปิดในเบราว์เซอร์ก่อน</b><br>กดปุ่ม ⋮ หรือ ⋯ มุมขวาบน แล้วเลือก "เปิดในเบราว์เซอร์" (Chrome / Safari)', 'แล้วกดปุ่ม <b>📲 ติดตั้ง</b> อีกครั้ง'];
+  else if (isIOS()) steps = ['กดปุ่ม <b>แชร์</b> <span style="font-size:22px">⬆️</span> (ด้านล่างหรือด้านบนของ Safari)', 'เลื่อนหา แล้วกด <b>"เพิ่มไปยังหน้าจอโฮม"</b> แล้วกด "เพิ่ม"'];
+  else steps = ['กดปุ่ม <b>⋮</b> มุมขวาบนของ Chrome', 'กด <b>"ติดตั้งแอป"</b> หรือ <b>"เพิ่มลงในหน้าจอหลัก"</b>'];
+  var o = document.createElement('div'); o.id = 'instTip';
+  o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px';
+  o.onclick = function(e){ if (e.target === o) o.remove(); };
+  o.innerHTML = '<div style="background:#fff;border-radius:16px;padding:18px 18px 14px;max-width:380px;width:100%">'
+    + '<div style="font-weight:700;font-size:18px;margin-bottom:10px">📲 ติดตั้งแอปลงหน้าจอ</div>'
+    + steps.map(function(t, i){ return '<div style="display:flex;gap:10px;margin:10px 0;line-height:1.5"><span style="flex:none;width:26px;height:26px;border-radius:50%;background:#00744B;color:#fff;text-align:center;line-height:26px;font-weight:700">' + (i + 1) + '</span><span>' + t + '</span></div>'; }).join('')
+    + '<p class="hint" style="margin:8px 0 12px">ติดตั้งแล้วเปิดจากไอคอนได้เลย ไม่ต้องหาลิงก์ และล็อกอินค้างไว้</p>'
+    + '<button class="primary" style="width:100%;padding:10px" onclick="document.getElementById(\'instTip\').remove()">เข้าใจแล้ว</button></div>';
+  document.body.appendChild(o);
+}
+showInstallBtn();
 
 /* ---------- เริ่ม ---------- */
 (function(){
