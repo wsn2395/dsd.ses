@@ -153,7 +153,7 @@
     .tiles{grid-template-columns:repeat(3,1fr)}
     .people{grid-template-columns:1fr 1fr}
     #plist{display:grid;grid-template-columns:1fr 1fr;gap:0 12px} #plist .sec{grid-column:1/-1}
-    .nav{justify-content:center}
+    .nav>:first-child{margin-left:auto} .nav>:last-child{margin-right:auto}   /* กลางเมื่อแถบสั้น แต่ถ้ายาวเกินจอยังเลื่อนเห็นปุ่มแรกได้ (justify-content:center ทำให้ปุ่มซ้ายถูกตัดหาย) */
   }
   @media print{
     body{background:#fff}
