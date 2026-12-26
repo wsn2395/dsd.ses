@@ -468,11 +468,11 @@ function showPeople(){
   document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดรายชื่อ…</div>';
   callC('getPeople', null, 'people', function(list){
     var h = '<div class="bnr"><picture><source media="(min-width:700px)" srcset="banner-wide.svg"><img src="banner.svg" alt=""></picture><div class="bnr-t"><b>กองระบบท่อระบายน้ำ</b><span>สำนักการระบายน้ำ<br>กรุงเทพมหานคร</span></div></div>' + installTile() + '<input class="search" placeholder="🔍 พิมพ์ชื่อเพื่อค้นหา" oninput="filterPeople(this.value)"><p class="hint">เลือกกลุ่มงาน แล้วแตะชื่อของคุณ</p><div class="people" id="plist">';
-    var people = list.map(function(x){ return typeof x === 'string' ? { name: x, title: '', group: 'staff' } : x; });
-    var GN = { exec: ['👔', 'ผู้บริหาร'], staff: ['📐', 'กลุ่มงานวิศวกรรมท่อระบายน้ำ'] };
-    var order = [];
+    var people = list.map(function(x){ var p = typeof x === 'string' ? { name: x, title: '', group: 'staff' } : x; if (/ทดสอบ|ผู้ดูแลระบบ/.test(p.name)) p = { name: p.name, title: p.title, group: 'sys' }; return p; });
+    var GN = { exec: ['👔', 'ผู้บริหาร'], staff: ['📐', 'กลุ่มงานวิศวกรรมท่อระบายน้ำ'], sys: ['🛠', 'ผู้ดูแลระบบ และบัญชีทดสอบ'] };
+    var order = [], rk = function(g){ return g === 'exec' ? 0 : g === 'staff' ? 1 : g === 'sys' ? 9 : 2; };
     people.forEach(function(p){ var g = p.group || 'staff'; if (order.indexOf(g) < 0) order.push(g); });
-    order.sort(function(a, b){ return (a === 'exec' ? 0 : a === 'staff' ? 1 : 2) - (b === 'exec' ? 0 : b === 'staff' ? 1 : 2); });
+    order.sort(function(a, b){ return rk(a) - rk(b); });
     var last = store('os_grp');
     if (order.indexOf(last) < 0) last = order.length === 1 ? order[0] : null;
     h += order.map(function(g){
