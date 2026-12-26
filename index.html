@@ -78,6 +78,13 @@
   .ph-box{background:#fff;border:1px dashed #98a2b3;border-radius:10px;padding:12px}
   .ph-prev{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .ph-prev img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+  .ph-pk-h{font-weight:600;font-size:14px;margin:12px 0 6px} .ph-pk-h small{font-weight:400;color:var(--muted)}
+  .ph-pk{display:flex;flex-wrap:wrap;gap:8px}
+  .ph-pi{position:relative;width:96px;height:96px;border-radius:10px;border:3px solid transparent;overflow:hidden;cursor:pointer;background:#f2f4f7;display:flex;align-items:center;justify-content:center}
+  .ph-pi img{width:100%;height:100%;object-fit:cover;opacity:.55}
+  .ph-pi.on{border-color:#00744B} .ph-pi.on img,.ph-pi.auto img{opacity:1} .ph-pi.auto{border-color:#bcdcef}
+  .ph-pi b{position:absolute;left:4px;top:4px;background:#00744B;color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font-size:14px}
+  .ph-del{position:absolute;right:3px;bottom:3px;border:0;background:rgba(255,255,255,.9);border-radius:8px;padding:2px 5px;font-size:14px}
   .nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:52px;z-index:4;-webkit-overflow-scrolling:touch}
   .nav button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;white-space:nowrap}
   .nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -357,7 +364,7 @@
 /* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
    จำลอง google.script.run ให้โค้ดเดิมใช้ต่อได้โดยไม่ต้องแก้ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzWT5mDP_uuUGUjuwKum8knbUcTgGRRAYnb-SQuKJKRWPUx3wQwITvBMcVq5806USb8-w/exec';
-var API_FUNCS = ['getPhotos', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin'];
+var API_FUNCS = ['getPhotos', 'savePhotoPick', 'deletePhoto', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin'];
 function apiRunner_(ok, fail){
   var r = {
     withSuccessHandler: function(f){ return apiRunner_(f, fail); },
@@ -385,7 +392,7 @@ var google = { script: { run: apiRunner_() } };
 
 <script>
 var state = { person: null, pin: null, admin: false, projects: [], current: null, filter: null };
-function setFilter(n){ state.filter = (n && n !== state.filter) ? n : null; showList(); }
+function setFilter(n){ state.filter = (n && n !== state.filter) ? n : null; showList(state.viewOnly, state.viewMine); }
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e) { return null; } }
@@ -592,30 +599,8 @@ function showList(view, mineOnly){
       if (outE.length) h += outSec(outE);
     } else if (state.admin) {
       // ----- แดชบอร์ดสถานะ -----
-      var active = list.filter(function(p){ return p.budget !== '2570' && p.inOS; });
-      var done = active.filter(function(p){ return p.confirmed; }).length;
-      var pct = active.length ? Math.round(done / active.length * 100) : 0;
-      var by = {};
-      active.forEach(function(p){ var k = p.holder || '(ไม่ระบุ)'; by[k] = by[k] || {d:0,t:0}; by[k].t++; if (p.confirmed) by[k].d++; });
-      var people = Object.keys(by).sort(function(a,b){ return (by[b].t-by[b].d) - (by[a].t-by[a].d) || a.localeCompare(b,'th'); });
-      h += '<div class="dash"><div class="dash-top"><div><div class="dash-big">' + done + ' / ' + active.length + '</div><div class="dash-sub">โครงการที่อัพเดทแล้ว (ไม่นับงบ 2570)</div></div>'
-        + '<div class="dash-pct" style="color:' + (pct === 100 ? 'var(--ok)' : 'var(--navy)') + '">' + pct + '%</div></div>'
-        + '<div class="bar" style="height:10px"><i style="width:' + pct + '%;background:' + (pct === 100 ? 'var(--ok)' : 'var(--navy)') + '"></i></div>'
-        + '<div class="dash-h">แยกตามผู้ถือเอกสาร <small>(แตะชื่อเพื่อดูเฉพาะคนนั้น)</small></div>';
-      people.forEach(function(n){
-        var x = by[n], left = x.t - x.d;
-        h += '<div class="dash-row' + (state.filter === n ? ' on' : '') + '" data-n="' + esc(n) + '" onclick="setFilter(this.dataset.n)">'
-          + '<span class="dot ' + (left ? 'no' : 'ok') + '"></span><span class="dash-name">' + esc(n) + '</span>'
-          + '<span class="dash-cnt">' + x.d + '/' + x.t + '</span>'
-          + '<span class="dash-left ' + (left ? 'no' : 'ok') + '">' + (left ? 'ค้าง ' + left : 'ครบ') + '</span></div>';
-      });
-      h += '</div>';
-      if (state.filter) {
-        var f = list.filter(function(p){ return (p.holder || '(ไม่ระบุ)') === state.filter; });
-        h += '<div class="sec sec-mine"><span>โครงการของ ' + esc(state.filter) + ' (' + f.length + ')</span><button class="ghost" style="padding:6px 12px" onclick="setFilter(null)">ดูทั้งหมด</button></div>';
-        f.forEach(function(p){ h += card(p); });
-        document.getElementById('app').innerHTML = h; return;
-      }
+      h += statusDash(list);
+      if (state.filter) { h += filterSec(list, card); document.getElementById('app').innerHTML = h; return; }
       var osList = list.filter(function(p){ return p.inOS; }), outList = list.filter(function(p){ return !p.inOS; });
       var mine = osList.filter(isMine), others = osList.filter(function(p){ return !isMine(p); });
       var sec = function(title, arr, cls){
@@ -628,6 +613,8 @@ function showList(view, mineOnly){
       h += sec('โครงการที่คุณดูแล', mine, 'sec-mine') + (state.viewMine ? '' : sec('โครงการของคนอื่น', others, 'sec-other'));
       if (outList.length && !state.viewMine) h += outSec(outList);
     } else {
+      // เจ้าหน้าที่ทุกคนเห็นสรุปว่าใครอัพเดทแล้วบ้าง (เหมือนผู้ดูแล) แต่แก้ได้เฉพาะงานตัวเอง
+      if (state.viewOnly && !state.viewMine) { h += statusDash(list); if (state.filter) { h += filterSec(list, card); document.getElementById('app').innerHTML = h; window.scrollTo(0, 0); return; } }
       var osL = list.filter(function(p){ return p.inOS; }), outL = list.filter(function(p){ return !p.inOS; });
       var myL = osL.filter(function(p){ return state.viewMine ? isMine(p) : p.canEdit; }), viewL = osL.filter(function(p){ return !p.canEdit; });
       var todo = todoOf(myL);
@@ -647,6 +634,34 @@ function showList(view, mineOnly){
     window.scrollTo(0, 0);
     setPdf(pdfOneSheet);
   });
+}
+
+function statusDash(list){
+      var active = list.filter(function(p){ return p.budget !== '2570' && p.inOS; });
+      var done = active.filter(function(p){ return p.confirmed; }).length;
+      var pct = active.length ? Math.round(done / active.length * 100) : 0;
+      var by = {};
+      active.forEach(function(p){ var k = p.holder || '(ไม่ระบุ)'; by[k] = by[k] || {d:0,t:0}; by[k].t++; if (p.confirmed) by[k].d++; });
+      var people = Object.keys(by).sort(function(a,b){ return (by[b].t-by[b].d) - (by[a].t-by[a].d) || a.localeCompare(b,'th'); });
+      var h = '<div class="dash"><div class="dash-top"><div><div class="dash-big">' + done + ' / ' + active.length + '</div><div class="dash-sub">โครงการที่อัพเดทแล้ว (ไม่นับงบ 2570)</div></div>'
+        + '<div class="dash-pct" style="color:' + (pct === 100 ? 'var(--ok)' : 'var(--navy)') + '">' + pct + '%</div></div>'
+        + '<div class="bar" style="height:10px"><i style="width:' + pct + '%;background:' + (pct === 100 ? 'var(--ok)' : 'var(--navy)') + '"></i></div>'
+        + '<div class="dash-h">แยกตามผู้ถือเอกสาร <small>(แตะชื่อเพื่อดูเฉพาะคนนั้น)</small></div>';
+      people.forEach(function(n){
+        var x = by[n], left = x.t - x.d;
+        h += '<div class="dash-row' + (state.filter === n ? ' on' : '') + '" data-n="' + esc(n) + '" onclick="setFilter(this.dataset.n)">'
+          + '<span class="dot ' + (left ? 'no' : 'ok') + '"></span><span class="dash-name">' + esc(n) + '</span>'
+          + '<span class="dash-cnt">' + x.d + '/' + x.t + '</span>'
+          + '<span class="dash-left ' + (left ? 'no' : 'ok') + '">' + (left ? 'ค้าง ' + left : 'ครบ') + '</span></div>';
+      });
+      h += '</div>';
+      return h;
+}
+function filterSec(list, card){
+        var f = list.filter(function(p){ return (p.holder || '(ไม่ระบุ)') === state.filter; });
+        var h = '<div class="sec sec-mine"><span>โครงการของ ' + esc(state.filter) + ' (' + f.length + ')</span><button class="ghost" style="padding:6px 12px" onclick="setFilter(null)">ดูทั้งหมด</button></div>';
+        f.forEach(function(p){ h += card(p); });
+        return h;
 }
 
 /* ---------- หน้าแก้ไข ---------- */
@@ -942,13 +957,67 @@ function showOsPdf(){
 function photoField(p){
   pendingPhotos = [];
   var left = PHOTO_MAX - (p.photos || 0);
-  return '<label>รูปภาพความคืบหน้า <small>(สูงสุด ' + PHOTO_MAX + ' รูป · แนบแล้วสัปดาห์นี้ ' + (p.photos || 0) + ' รูป)</small></label>'
+  var h = '<label>รูปภาพความคืบหน้า <small>(สูงสุด ' + PHOTO_MAX + ' รูป · แนบแล้ว ' + (p.photos || 0) + ' รูป)</small></label>'
     + '<div class="ph-box">'
     + (left > 0 ? '<input id="f_photo" type="file" accept="image/*" multiple onchange="pickPhotos(this)">'
-               : '<div class="info">แนบครบ ' + PHOTO_MAX + ' รูปแล้ว</div>')
+               : '<div class="info">แนบครบ ' + PHOTO_MAX + ' รูปแล้ว ถ้าจะส่งรูปใหม่ ให้กด 🗑 ลบรูปเก่าก่อน</div>')
     + '<div class="ph-prev" id="ph_prev"></div>'
-    + (p.photos ? '<p style="margin:10px 0 0"><button class="ghost" style="padding:8px 12px" onclick="clearPhotos()">ลบรูปที่แนบแล้วของสัปดาห์นี้</button></p>' : '')
+    + (p.photos ? '<div id="ph_pick"></div><p style="margin:10px 0 0"><button class="ghost" style="padding:8px 12px" onclick="clearPhotos()">ลบรูปที่แนบแล้วทั้งหมด</button></p>' : '')
     + '</div>';
+  if (p.photos) setTimeout(loadPick, 0);
+  return h;
+}
+/* ---------- เลือกรูปที่จะโชว์ใน One Sheet (สูงสุด 3 รูป เรียงตามลำดับที่แตะ) ---------- */
+var PICK_MAX = 3, pickState = null;
+function loadPick(){
+  var box = document.getElementById('ph_pick'), p = state.current; if (!box || !p) return;
+  box.innerHTML = '<p class="info" style="margin:10px 0 0">กำลังโหลดรูปที่แนบแล้ว…</p>';
+  call('getPhotos', { authName: state.person, authPin: state.pin, row: p.row, pname: p.name, all: true }, function(list){
+    if (!list || !list.length || typeof list[0] !== 'object') { box.innerHTML = ''; return; }   // หลังบ้านยังเป็นรุ่นเก่า
+    var sel = list.filter(function(x){ return x.pick >= 0; }).sort(function(a, b){ return a.pick - b.pick; }).map(function(x){ return x.id; });
+    pickState = { list: list, sel: sel, saved: sel.join(',') };
+    drawPick();
+  }, function(){ box.innerHTML = ''; });
+}
+function drawPick(){
+  var box = document.getElementById('ph_pick'); if (!box || !pickState) return;
+  var st = pickState, auto = !st.sel.length, changed = st.sel.join(',') !== st.saved;
+  var shown = auto ? st.list.slice(-PICK_MAX).map(function(x){ return x.id; }) : st.sel;
+  box.innerHTML = '<div class="ph-pk-h">รูปที่โชว์ใน One Sheet <small>' + (auto ? '(ยังไม่ได้เลือก ระบบใช้ ' + Math.min(PICK_MAX, st.list.length) + ' รูปล่าสุด)' : '(เลือกแล้ว ' + st.sel.length + '/' + PICK_MAX + ')') + '</small></div>'
+    + '<div class="ph-pk">' + st.list.map(function(x){
+      var n = st.sel.indexOf(x.id), on = n >= 0, dim = auto && shown.indexOf(x.id) >= 0;
+      return '<div class="ph-pi' + (on ? ' on' : '') + (dim ? ' auto' : '') + '" data-id="' + esc(x.id) + '" onclick="togglePick(this.dataset.id)">'
+        + (x.src ? '<img src="' + esc(x.src) + '" alt="">' : '<span class="info">โหลดรูปไม่ได้</span>')
+        + (on ? '<b>' + (n + 1) + '</b>' : '')
+        + '<button class="ph-del" title="ลบรูปนี้" data-id="' + esc(x.id) + '" onclick="event.stopPropagation();delPhoto(this.dataset.id)">🗑</button></div>';
+    }).join('') + '</div>'
+    + '<p class="info" style="margin:6px 0 0">แตะรูปเพื่อเลือก/เลิกเลือก ตัวเลข = ลำดับในสไลด์ · 🗑 = ลบรูปนั้น</p>'
+    + (changed ? '<p style="margin:8px 0 0"><button class="primary" style="padding:10px 14px;font-size:15px" onclick="savePick(this)">บันทึกรูปที่โชว์</button></p>' : '');
+}
+function togglePick(id){
+  var st = pickState, i = st.sel.indexOf(id);
+  if (i >= 0) st.sel.splice(i, 1);
+  else if (st.sel.length >= PICK_MAX) { toast('เลือกได้สูงสุด ' + PICK_MAX + ' รูป แตะรูปที่เลือกไว้เพื่อเอาออกก่อน'); return; }
+  else st.sel.push(id);
+  drawPick();
+}
+function savePick(btn){
+  var p = state.current; btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  call('savePhotoPick', { row: p.row, name: p.name, authName: state.person, authPin: state.pin, ids: pickState.sel }, function(r){
+    pickState.sel = (r && r.pick) || []; pickState.saved = pickState.sel.join(','); p._ph = null;
+    toast(pickState.sel.length ? 'บันทึกรูปที่โชว์แล้ว' : 'กลับไปใช้รูปล่าสุดแล้ว'); drawPick();
+  }, function(msg){ btn.disabled = false; btn.textContent = 'บันทึกรูปที่โชว์'; toast(msg); });
+}
+function delPhoto(id){
+  if (!confirm('ลบรูปนี้? (ไฟล์ย้ายไปถังขยะ Drive กู้คืนได้ 30 วัน)')) return;
+  var p = state.current;
+  call('deletePhoto', { row: p.row, name: p.name, authName: state.person, authPin: state.pin, id: id }, function(r){
+    p.photos = (r && r.count) || 0; p._ph = null; toast('ลบรูปแล้ว');
+    pickState.list = pickState.list.filter(function(x){ return x.id !== id; });
+    pickState.sel = pickState.sel.filter(function(x){ return x !== id; });
+    pickState.saved = pickState.saved.split(',').filter(function(x){ return x && x !== id; }).join(',');
+    if (!pickState.list.length) document.getElementById('ph_pick').innerHTML = ''; else drawPick();
+  }, function(msg){ toast(msg); });
 }
 function pickPhotos(inp){
   var left = PHOTO_MAX - (state.current.photos || 0);
@@ -988,7 +1057,7 @@ function uploadPhotos(btn){
   })();
 }
 function clearPhotos(){
-  if (!confirm('ลบรูปที่แนบแล้วของโครงการนี้ในสัปดาห์นี้ทั้งหมด?')) return;
+  if (!confirm('ลบรูปที่แนบแล้วของโครงการนี้ทั้งหมด?')) return;
   call('clearPhotos', { row: state.current.row, name: state.current.name, authName: state.person, authPin: state.pin },
     function(){ toast('ลบรูปแล้ว'); showList(); });
 }
@@ -1159,6 +1228,7 @@ function showStaffHome(){
       + T('ทั้งหมด', os.length, 'showList(true)') + T('เกี่ยวกับฉัน', my.length, 'showList(true,true)')
       + T('ยังไม่อัพเดท', myTodo, 'showList()', myTodo ? 'var(--no)' : 'var(--ok)') + '</div></div>'
       + B('✏️', 'อัพเดทโครงการ', 'กรอกความคืบหน้าโครงการของฉัน (ศุกร์ 08.00 – เสาร์ 23.59)', 'showList()', true)
+      + (state.exec ? '' : B('👥', 'ใครอัพเดทแล้วบ้าง', 'อัพเดทแล้ว ' + os.filter(function(p){ return p.confirmed; }).length + ' / ' + os.length + ' โครงการ · แยกตามผู้ถือเอกสาร', 'showList(true)'))
       + (tabOf('budget') ? B('📚', 'โครงการย้อนหลัง', 'โครงการตามปีงบประมาณ', 'openTab(\'budget\')') : '');
     var mb = document.getElementById('meetMineBox'); a.insertBefore(d, mb ? mb.nextSibling : a.firstChild);   // ประชุมของคุณอยู่บนสุด แล้วตามด้วยปุ่ม
   };
