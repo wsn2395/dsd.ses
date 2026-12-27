@@ -305,7 +305,8 @@ window.osWatch = function(j){
     return;
   }
   if (j && j.status === 'error') { bar.innerHTML = '<div class="t" style="color:var(--no)">สร้างไฟล์ไม่สำเร็จ: ' + esc(j.error || '') + '</div>'; return; }
-  bar.innerHTML = '<div class="t">⏳ กำลังสร้างไฟล์ ' + (j ? (j.done || 0) + '/' + (j.total || '?') + ' หน้า' + (j.step === 'export' ? ' · กำลังทำ PowerPoint/PDF' : '') : '') + '<br><small>ปิดหน้านี้ได้ ระบบทำต่อเอง กลับมาดูที่ปุ่ม "ตรวจและอนุมัติ"</small></div>';
+  var stp = { pptx: 'ขั้น 1/3 ทำ PowerPoint', pdf: 'ขั้น 2/3 ทำ PDF', export: 'ขั้น 3/3 บันทึกไฟล์' }[j && j.step] || '';
+  bar.innerHTML = '<div class="t">⏳ กำลังสร้างไฟล์ ' + (j ? (j.total || '?') + ' หน้า' + (stp ? ' · ' + stp : '') : '') + '<br><small>ใช้เวลาประมาณ 3–5 นาที ปิดหน้านี้ได้ ระบบทำต่อเอง กลับมาดูที่ปุ่ม "ตรวจและอนุมัติ"</small></div>';
   setTimeout(function(){ call('oneSheetStatus', authArg({ id: j && j.id }), osWatch, function(){ setTimeout(function(){ osWatch(j); }, 8000); }); }, 6000);
 };
 
