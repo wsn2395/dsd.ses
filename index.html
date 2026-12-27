@@ -1747,7 +1747,9 @@ function showSheetTab(t){
     app(h); renderRows(); window.scrollTo(0, 0); setPdf(pdfSheetTab); loadFiles(t);
   });
 }
-/* ---------- ส่งไฟล์ให้ระบบอ่าน ---------- */
+/* ---------- ส่งไฟล์ให้ระบบอ่าน (แท็บข้อมูลภาคสนาม + แดชบอร์ดงานพื้นที่ ไม่รวมโครงการ) ---------- */
+function canSendFile(t){ return !!t && !t.readOnly && t.perm === 'edit'; }
+function backCur(){ var t = state.cur; if (t && (t.type === 'dash' || DASH_BOOKS[t.key])) showDash(t); else showSheetTab(t); }
 function loadFiles(t){
   call('listFiles', authArg({ key: t.key }), function(list){
     var el = document.getElementById('flist'); if (!el || !list.length) return;
@@ -1762,11 +1764,11 @@ function fileForm(){
   var t = state.cur;
   app('<div class="card"><div class="title">📎 ส่งไฟล์ให้ระบบอ่าน · ' + esc(t.title) + '</div>'
     + '<div class="info">แนบไฟล์ที่มีอยู่แล้วได้เลย เช่น Excel แผนงาน/ผลงาน, PDF, รูปถ่ายเอกสาร (ไม่เกิน 10 MB ต่อไฟล์) ระบบจะเก็บไฟล์ไว้ แล้วอ่านข้อมูลเข้าตาราง' + esc(t.title) + 'ให้ภายในรอบประมวลผลถัดไป สถานะจะขึ้นในหน้านี้</div>'
-    + '<label>ประเภทไฟล์</label><select id="u_type">' + ['แผนงาน', 'ผลการดำเนินงาน', 'รายงานสถานะ', 'อื่น ๆ'].map(function(x){ return '<option>' + x + '</option>'; }).join('') + '</select>'
+    + '<label>ประเภทไฟล์</label><select id="u_type">' + ['แผนงาน', 'ผลการดำเนินงาน', 'รายงานสถานะ', 'ข้อมูลพื้นที่', 'อื่น ๆ'].map(function(x){ return '<option>' + x + '</option>'; }).join('') + '</select>'
     + '<label>ไฟล์</label><input id="u_file" type="file" multiple>'
     + '<label>อธิบายสั้น ๆ <small>(เช่น แผนเรียงกระสอบทราย ท่อ2 ธ.ค. 69)</small></label><textarea id="u_note" style="min-height:70px"></textarea>'
     + '<div class="err" id="uerr"></div>'
-    + '<div class="actions"><button class="ghost" data-back onclick="showSheetTab(state.cur)">กลับ</button><button class="primary" id="btnUp" onclick="sendFiles()">ส่งไฟล์</button></div></div>');
+    + '<div class="actions"><button class="ghost" data-back onclick="backCur()">กลับ</button><button class="primary" id="btnUp" onclick="sendFiles()">ส่งไฟล์</button></div></div>');
 }
 function sendFiles(){
   var files = Array.prototype.slice.call(document.getElementById('u_file').files || []), e = document.getElementById('uerr'), btn = document.getElementById('btnUp');
@@ -1775,7 +1777,7 @@ function sendFiles(){
   if (big.length) { e.textContent = 'ไฟล์ใหญ่เกิน 10 MB: ' + big.map(function(f){ return f.name; }).join(', '); e.style.display = 'block'; return; }
   var note = document.getElementById('u_note').value, n = 0; btn.disabled = true;
   (function next(){
-    if (n >= files.length) { toast('ส่งไฟล์แล้ว ' + files.length + ' ไฟล์'); showSheetTab(state.cur); return; }
+    if (n >= files.length) { toast('ส่งไฟล์แล้ว ' + files.length + ' ไฟล์'); backCur(); return; }
     btn.textContent = 'กำลังส่ง ' + (n + 1) + '/' + files.length + '…';
     var r = new FileReader();
     r.onload = function(){
@@ -2082,7 +2084,9 @@ function showDash(t){
     state.dashData = state.dashData || {}; state.dashData[t.key] = d; state.dashTab = t;
     var h = ({ clean: htmlClean, sand: htmlSand, pump: htmlPump, truck: htmlTruck }[t.key] || function(){ return ''; })(d, t);
     if (!h) h = '<div class="db-tile ph"><div class="db-ti">' + t.icon + ' ' + esc(t.title) + '</div><div class="db-tv">coming soon...</div><div class="db-ts">รอข้อมูล</div></div>';
+    if (canSendFile(t)) { state.cur = t; h = '<button class="os-btn" onclick="fileForm()">📎 ส่งไฟล์' + esc(t.title) + ' (Excel / PDF / รูป)</button>' + h + '<div id="flist"></div>'; }
     app(h); window.scrollTo(0, 0);
+    if (canSendFile(t)) loadFiles(t);
     if (t.key === 'clean') drawCleanDist();
     if (t.key === 'sand') drawSandDist();
     if (t.key === 'pump') drawPumpList();
