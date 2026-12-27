@@ -468,7 +468,7 @@ function showPeople(){
   document.getElementById('app').innerHTML = '<div class="loading">กำลังโหลดรายชื่อ…</div>';
   callC('getPeople', null, 'people', function(list){
     var h = '<div class="bnr"><picture><source media="(min-width:700px)" srcset="banner-wide.svg"><img src="banner.svg" alt=""></picture><div class="bnr-t"><b>กองระบบท่อระบายน้ำ</b><span>สำนักการระบายน้ำ<br>กรุงเทพมหานคร</span></div></div>' + installTile() + '<input class="search" placeholder="🔍 พิมพ์ชื่อเพื่อค้นหา" oninput="filterPeople(this.value)"><p class="hint">เลือกกลุ่มงาน แล้วแตะชื่อของคุณ</p><div class="people" id="plist">';
-    var people = list.map(function(x){ var p = typeof x === 'string' ? { name: x, title: '', group: 'staff' } : x; if (/ทดสอบ|ผู้ดูแลระบบ/.test(p.name)) p = { name: p.name, title: p.title, group: 'sys' }; return p; });
+    var people = list.map(function(x){ var p = typeof x === 'string' ? { name: x, title: '', group: 'staff' } : x; if (/ทดสอบ|ผู้ดูแลระบบ/.test(p.name)) p = { name: p.name, title: p.title, group: 'sys' }; else if (p.group === 'staff') { var gm = String(p.title || '').match(/กลุ่มงาน(?!วิศวกรรมท่อระบายน้ำ)[^\s]+(\s*\d+)?/); if (gm) p = { name: p.name, title: p.title.replace(gm[0], '').trim(), group: gm[0].trim() }; } return p; });
     var GN = { exec: ['👔', 'ผู้บริหาร'], staff: ['📐', 'กลุ่มงานวิศวกรรมท่อระบายน้ำ'], sys: ['🛠', 'ผู้ดูแลระบบ และบัญชีทดสอบ'] };
     var order = [], rk = function(g){ return g === 'exec' ? 0 : g === 'staff' ? 1 : g === 'sys' ? 9 : 2; };
     people.forEach(function(p){ var g = p.group || 'staff'; if (order.indexOf(g) < 0) order.push(g); });
@@ -477,7 +477,7 @@ function showPeople(){
     if (order.indexOf(last) < 0) last = order.length === 1 ? order[0] : null;
     h += order.map(function(g){
       var arr = people.filter(function(p){ return (p.group || 'staff') === g; });
-      var gn = GN[g] || ['👥', g];
+      var gn = GN[g] || [/ซ่อม/.test(g) ? '🛠️' : /บำรุงรักษา/.test(g) ? '🔧' : '👥', g];
       return '<div class="pg' + (g === last ? ' open' : '') + '" data-g="' + esc(g) + '"><button class="pg-h" onclick="togGrp(this.parentNode)"><span>' + gn[0] + '</span><span class="pg-n">' + esc(gn[1]) + '</span><span class="pg-c">' + arr.length + ' คน</span><span class="pg-a">▼</span></button><div class="pg-l">'
         + arr.map(function(p){ return '<button class="btn-person" data-n="' + esc(p.name) + '" onclick="store(\'os_grp\',this.closest(\'.pg\').dataset.g);tryName(this.dataset.n)">' + esc(p.name) + (p.title ? '<small class="ptitle">' + esc(p.title) + '</small>' : '') + '</button>'; }).join('') + '</div></div>';
     }).join('');
