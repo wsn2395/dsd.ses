@@ -354,6 +354,25 @@
 .os-bx{flex:1 1 auto;display:flex;flex-direction:column;gap:3px;margin-top:2px;min-height:0}
 .os-box{flex:1 1 auto;padding:1px 6px;overflow:hidden}
 .os-box b{display:block}
+.os-hb{color:#3737ff;font-weight:700;text-decoration:underline}
+.os-rc.nc{font-size:14px;line-height:1.62}.os-nc{margin-top:8px;line-height:1.8}
+.osdv{background:#2a3438;font-family:OSTH,'TH Sarabun New',sans-serif;color:#fff}.osdv .dv-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dv-org{position:absolute;left:40px;top:32px;display:flex;align-items:center;gap:12px;font-size:19px;line-height:1.25}.dv-org img{width:50px;height:50px;border-radius:12px}
+.dv-c{position:absolute;top:0;bottom:0;left:0;width:600px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:40px;box-sizing:border-box}
+.dv-ln{width:90px;height:4px;border-radius:2px;background:var(--ac);margin:0 0 14px}.dv-tag{font-size:19px;letter-spacing:1.5px;color:var(--ac);font-weight:700}
+.dv-t1{font-family:OSSC,OSTH,sans-serif;font-weight:700;font-size:40px;line-height:1.2;margin-top:2px}
+.dv-yr{font-family:OSSC,OSTH,sans-serif;font-weight:700;font-size:170px;line-height:.95;color:var(--ac);margin-top:4px}
+.dv-n{margin-top:18px;border:2px solid var(--ac);font-weight:700;font-size:26px;border-radius:999px;padding:0 26px;background:rgba(0,0,0,.25)}
+.dv-d{position:absolute;left:0;width:600px;bottom:18px;text-align:center;font-size:16px;opacity:.75}.dv-bt{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--ac)}
+.osr-chips{display:flex;gap:6px;flex-wrap:wrap}.osr-chip{font-size:13px;padding:3px 10px;border-radius:14px;background:#eef2f6}.osr-chip.w{background:#fff3cd;color:#7a5200;font-weight:700}.osr-chip.ok{background:#dcf5e3;color:#1c6b36}
+.osr-pg{background:#fff;border-radius:10px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.15);overflow:hidden}
+.osr-hd{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:14px;border-bottom:1px solid #eee}.osr-hd b{flex:1}.osr-hd .nw{white-space:nowrap}
+.osr-tag{font-size:12px;background:#eef2f6;border-radius:6px;padding:1px 6px;white-space:nowrap}.osr-ed{padding:4px 10px;font-size:13px;white-space:nowrap}
+.osr-warn{background:#fff3cd;border-left:4px solid #f0ad00;padding:6px 10px;font-size:13.5px}.osr-warn ul{margin:2px 0 0 18px;padding:0}
+.osr-w{border-radius:0;box-shadow:none;margin:0;cursor:zoom-in}.osr-w .os-z{width:960px;height:540px}
+.osr-bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccd;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 -2px 8px rgba(0,0,0,.08);z-index:50}
+.osr-bar .t{flex:1;font-size:13.5px}.osr-go{font:inherit;font-size:15px;font-weight:700;background:#1c8a4a;color:#fff;border:0;border-radius:10px;padding:10px 16px;text-decoration:none;white-space:nowrap}
+.osr-old a{display:block;padding:8px 0;border-bottom:1px solid #eee;text-decoration:none;color:#00744B}
 .os-box.b1{background:#ffe0e0}.os-box.b2{background:#dcffdc}.os-box.b3{background:#fdf3d9}
 .os-bar{display:flex;align-items:center;gap:10px;margin:0 0 14px}.os-bar button{padding:8px 14px}.os-bar small{color:var(--muted)}
 .os-full{position:fixed;inset:0;background:#111;z-index:9999}
@@ -379,7 +398,7 @@
 /* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
    จำลอง google.script.run ให้โค้ดเดิมใช้ต่อได้โดยไม่ต้องแก้ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzWT5mDP_uuUGUjuwKum8knbUcTgGRRAYnb-SQuKJKRWPUx3wQwITvBMcVq5806USb8-w/exec';
-var API_FUNCS = ['getPhotos', 'savePhotoPick', 'deletePhoto', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin'];
+var API_FUNCS = ['getPhotos', 'savePhotoPick', 'deletePhoto', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin', 'buildOneSheet', 'oneSheetStatus', 'oneSheetHistory'];
 function apiRunner_(ok, fail){
   var r = {
     withSuccessHandler: function(f){ return apiRunner_(f, fail); },
@@ -1108,7 +1127,8 @@ var WAR_ROOM = '1TcqFz3UgLGHUbB4u0tWEGc43hB3e6lyAdmTfjQL0TT4';
 function adminLinks(){
   if (state.role !== 'ผู้ดูแล') return '';
   var L = function(id, t){ return '<a class="ghost" style="display:block;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid #cfe3da;border-radius:10px;text-decoration:none;color:#00744B;font-weight:600" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/' + id + '/edit">' + t + '</a>'; };
-  return '<div class="db-sech">👁 ดูแอปในมุมของคนอื่น</div><div class="card">' + viewAsPicker() + '</div>'
+  return '<div class="db-sech">🗂 One Sheet</div><div class="card">' + (window.osReviewTile ? osReviewTile() : '') + '<div id="osOld"></div></div>'
+    + '<div class="db-sech">👁 ดูแอปในมุมของคนอื่น</div><div class="card">' + viewAsPicker() + '</div>'
     + '<div class="db-sech">🛠 หลังบ้าน (เห็นเฉพาะผู้ดูแลระบบ)</div><div class="card">'
     + L(WAR_ROOM, '📋 ชีตหลัก One Sheet War Room (รหัส / สิทธิ์ / ตั้งค่า / Apps Script)')
     + L(DASH_BOOKS.clean.book, '🚿 ชีตข้อมูลล้างท่อ') + L(DASH_BOOKS.truck.book, '🚛 ชีตข้อมูลรถดูดเลน')
@@ -1296,7 +1316,7 @@ function showStaffHome(){
     d.innerHTML = '<div class="card" style="margin-bottom:8px"><div class="title" style="margin-bottom:8px">📊 สรุปโครงการ (One Sheet)</div><div class="tiles" style="grid-template-columns:repeat(3,1fr);gap:8px">'
       + T('ทั้งหมด', os.length, 'showList(true)') + T('เกี่ยวกับฉัน', my.length, 'showList(true,true)')
       + T('ยังไม่อัพเดท', myTodo, 'showList()', myTodo ? 'var(--no)' : 'var(--ok)') + '</div></div>'
-      + B('✏️', 'อัพเดทโครงการ', 'กรอกความคืบหน้าโครงการของฉัน (ศุกร์ 08.00 – เสาร์ 23.59)', 'showList()', true)
+      + (window.osReviewTile ? osReviewTile() : '') + B('✏️', 'อัพเดทโครงการ', 'กรอกความคืบหน้าโครงการของฉัน (ศุกร์ 08.00 – เสาร์ 23.59)', 'showList()', true)
       + (state.exec ? '' : B('👥', 'ใครอัพเดทแล้วบ้าง', 'อัพเดทแล้ว ' + os.filter(function(p){ return p.confirmed; }).length + ' / ' + os.length + ' โครงการ · แยกตามผู้ถือเอกสาร', 'showList(true)'))
       + (tabOf('budget') ? B('📚', 'โครงการย้อนหลัง', 'โครงการตามปีงบประมาณ', 'openTab(\'budget\')') : '');
     var mb = document.getElementById('meetMineBox'); a.insertBefore(d, mb ? mb.nextSibling : a.firstChild);   // ประชุมของคุณอยู่บนสุด แล้วตามด้วยปุ่ม
@@ -1381,7 +1401,7 @@ function renderOverview(o){
       if (state.dashMem && state.dashMem[t.key]) return put(state.dashMem[t.key]);
       if (t.type === 'dash') call('getDash', authArg({ key: t.key }), put, gv); else gv();   // หลังบ้านใหม่มี getDash ใช้ก่อน ไม่ได้ค่อยอ่านชีตตรง
     });
-    loadUsage();
+    loadUsage(); if (window.osLoadOld) osLoadOld("osOld");
     window.scrollTo(0, 0); setPdf(function(){ pdfClone('ภาพรวมกองระบบท่อระบายน้ำ', '', document.getElementById('app')); });
 }
 
@@ -2306,5 +2326,6 @@ showInstallBtn();
   if (n) { tryName(n, p || ''); } else { showPeople(); }
 })();
 </script>
+<script src="osapprove.js?v=1"></script>
 </body>
 </html>
