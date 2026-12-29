@@ -398,7 +398,7 @@
 /* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
    จำลอง google.script.run ให้โค้ดเดิมใช้ต่อได้โดยไม่ต้องแก้ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzWT5mDP_uuUGUjuwKum8knbUcTgGRRAYnb-SQuKJKRWPUx3wQwITvBMcVq5806USb8-w/exec';
-var API_FUNCS = ['getPhotos', 'savePhotoPick', 'deletePhoto', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin', 'buildOneSheet', 'oneSheetStatus', 'oneSheetHistory'];
+var API_FUNCS = ['savePushToken', 'removePushToken', 'pushTest', 'getPhotos', 'savePhotoPick', 'deletePhoto', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin', 'buildOneSheet', 'oneSheetStatus', 'oneSheetHistory'];
 function apiRunner_(ok, fail){
   var r = {
     withSuccessHandler: function(f){ return apiRunner_(f, fail); },
@@ -623,7 +623,7 @@ function showList(view, mineOnly){
       arr.forEach(function(p){ s += card(p); });
       return s;
     };
-    var h = osSeg(false);
+    var h = (window.pushTile ? pushTile() : '') + osSeg(false);
     if (!list.length) h += '<p class="hint">ไม่พบโครงการของชื่อนี้</p>';
     if (state.exec) {
       // ผู้บริหาร: เห็นเนื้องานและความคืบหน้า ไม่เห็นสถานะการอัพเดทของเจ้าหน้าที่
@@ -1365,7 +1365,7 @@ function renderOverview(o){
         + (mm.length ? mm.map(meetCard).join('') : '<p class="hint">ไม่มีประชุมที่เกี่ยวกับคุณใน 7 วันนี้</p>')
         + '<button class="ghost" style="width:100%;margin-bottom:8px" onclick="openTab(\'meet\')">📅 ดูประชุมทั้งหมด ›</button>';
     }
-    h += '</div>' + installTile();
+    h += '</div>' + installTile() + (window.pushTile ? pushTile() : '');
     h += '<div class="db-sech">📊 Dashboard</div><div class="db-tiles">';
     var osTile = '<div class="db-tile" onclick="openTab(\'onesheet\')"><div class="db-ti">🏗️ โครงการ (One Sheet)</div>'
       + (os.done == null || state.exec
@@ -2325,11 +2325,14 @@ function installApp(){
 showInstallBtn();
 
 /* ---------- เริ่ม ---------- */
+/* กดแจ้งเตือนแล้วเปิดแอปที่หน้านั้น (?go=meet / ?go=onesheet) */
+(function(){ var m = location.search.match(/[?&]go=(meet|onesheet)\b/); if (m) { ss('lastTab', m[1]); try { history.replaceState(null, '', location.pathname); } catch(e){} } })();
 (function(){
   var n = store('os_person'), p = store('os_pin');
   if (n) { tryName(n, p || ''); } else { showPeople(); }
 })();
 </script>
 <script src="osapprove.js?v=1"></script>
+<script src="push.js?v=1"></script>
 </body>
 </html>
