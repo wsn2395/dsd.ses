@@ -10,7 +10,7 @@ var THEMES = [   // 8 สีคนละเฉดชัดเจน (พี่�
   { k: 'orange', n: 'ส้มอาทิตย์',      i: '☀️', g1: '#FF9A3C', g2: '#E8530C', m: '#D9480F', s2: '#FFF0E0', bg: '#FFF8F0', w: 'sun' },
   { k: 'gold',   n: 'ทองรวงข้าว',      i: '🌾', g1: '#F2B824', g2: '#B7791F', m: '#A8680A', s2: '#FFF6D8', bg: '#FFFBEF', w: 'sun' },
   { k: 'coffee', n: 'น้ำตาลกาแฟ',      i: '☕', g1: '#A1887F', g2: '#5D4037', m: '#6D4C41', s2: '#F3EBE7', bg: '#FAF6F4', w: 'mist' },
-  { k: 'unicorn', n: 'ชมพูฟ้ายูนิคอร์น', i: '🦄', g1: '#F78FBF', g2: '#3FA9E6', m: '#D2528E', hg: '#D2528E 0%,#E57FB0 40%,#8CCBF0 72%,#3FA9E6 100%', s2: '#FBEAF3', bg: '#FDF5FA', w: 'unicorn' },
+  { k: 'unicorn', n: 'ชมพูฟ้ายูนิคอร์น', i: '🦄', g1: '#FFB0D6', g2: '#A8D4FF', m: '#7A3FA8', hg: '#FCDDEE 0%,#E6DAFB 50%,#D3E6FF 100%', light: 1, s2: '#F3E8FD', bg: '#FBF6FE', w: 'unicorn' },
   { k: 'graphite',n: 'เทากราไฟต์',     i: '⛈', g1: '#607D8B', g2: '#263238', m: '#37474F', s2: '#E3E8EB', bg: '#F2F4F6', w: 'storm', ac: '#FFC107' }
 ];
 /* ภาพหัวหน้าเข้าแอปตามธีม: ใช้ภาพเดิม (ท่อ กรท. กำแพงคลอง) เปลี่ยนแค่ท้องฟ้า/แสง/ฝน → banner-<ธีม>.svg ; ฝนซา = ภาพเดิม */
@@ -44,6 +44,9 @@ function apply(k){
       + '.sl-head{background:linear-gradient(120deg,' + m + ',' + t.g2 + ')!important}.sl-info b,.sl-sec h4{color:' + m + '!important}'
       + '.cal-d.today span,.wk-d.today span{background:' + t.g1 + '!important}.cal-d i,.wk-d i{color:' + t.g2 + '!important}'
       + '.cal-d.sel,.wk-d.sel{outline-color:' + t.g2 + '!important;background:' + mix(t.g2, '#ffffff', .88) + '!important}'
+      + (t.light ? 'header,header h1{color:#3B1C5A!important}header button{color:#3B1C5A!important;border-color:rgba(59,28,90,.35)!important;background:rgba(255,255,255,.45)!important}'
+        + '.nav button.on{background:#FFB0D6!important;border-color:#FFB0D6!important;color:#3B1C5A!important}'
+        + '.primary{background:linear-gradient(120deg,#FFB0D6,#C9B8F7 55%,#A8D4FF)!important;color:#3B1C5A!important}' : '')
       + '.inst-tile{border-color:' + m + '!important}.chip.st{color:' + t.g2 + '!important}'
       + decoCss(t) + (t.ac ? '.nav button.on{box-shadow:0 0 0 2px ' + t.ac + '}' : '')
       + '.bnr{background:' + t.s2 + '!important}';
