@@ -10,7 +10,7 @@ var THEMES = [   // 8 สีคนละเฉดชัดเจน (พี่�
   { k: 'orange', n: 'ส้มอาทิตย์',      i: '☀️', g1: '#FF9A3C', g2: '#E8530C', m: '#D9480F', s2: '#FFF0E0', bg: '#FFF8F0', w: 'sun' },
   { k: 'gold',   n: 'ทองรวงข้าว',      i: '🌾', g1: '#F2B824', g2: '#B7791F', m: '#A8680A', s2: '#FFF6D8', bg: '#FFFBEF', w: 'sun' },
   { k: 'coffee', n: 'น้ำตาลกาแฟ',      i: '☕', g1: '#A1887F', g2: '#5D4037', m: '#6D4C41', s2: '#F3EBE7', bg: '#FAF6F4', w: 'mist' },
-  { k: 'unicorn', n: 'ชมพูฟ้ายูนิคอร์น', i: '🦄', g1: '#F48FB1', g2: '#7E8CE0', m: '#C2569A', s2: '#FBEAF3', bg: '#FDF5FA', w: 'unicorn' },
+  { k: 'unicorn', n: 'ชมพูฟ้ายูนิคอร์น', i: '🦄', g1: '#F78FBF', g2: '#3FA9E6', m: '#D2528E', hg: '#D2528E 0%,#E57FB0 40%,#8CCBF0 72%,#3FA9E6 100%', s2: '#FBEAF3', bg: '#FDF5FA', w: 'unicorn' },
   { k: 'graphite',n: 'เทากราไฟต์',     i: '⛈', g1: '#607D8B', g2: '#263238', m: '#37474F', s2: '#E3E8EB', bg: '#F2F4F6', w: 'storm', ac: '#FFC107' }
 ];
 /* ภาพหัวหน้าเข้าแอปตามธีม: ใช้ภาพเดิม (ท่อ กรท. กำแพงคลอง) เปลี่ยนแค่ท้องฟ้า/แสง/ฝน → banner-<ธีม>.svg ; ฝนซา = ภาพเดิม */
@@ -37,7 +37,7 @@ function apply(k){
   else {
     var m = t.m, d = mix(m, '#000000', .22), lt = mix(m, '#ffffff', .9), lt2 = mix(m, '#ffffff', .82);
     st.textContent = ':root{--navy:' + m + ';--green:' + m + ';--green2:' + d + ';--water:' + t.g2 + ';--water2:' + mix(t.g2, '#ffffff', .88) + '}'
-      + 'header{background:linear-gradient(120deg,' + m + ' 0%,' + t.g2 + ' 100%)!important}'
+      + 'header{background:linear-gradient(120deg,' + (t.hg || (m + ' 0%,' + t.g2 + ' 100%')) + ')!important}'
       + '.primary{background:linear-gradient(120deg,' + m + ',' + t.g2 + ')!important}'
       + '.nav button.on{background:' + m + '!important;border-color:' + m + '!important}'
       + '.btn-person:active,.dash-row.on{background:' + lt + '!important}.me-tag{background:' + lt2 + '!important}'
@@ -74,7 +74,7 @@ window.showTheme = function(){
     + '<div style="font-weight:700;font-size:18px;margin-bottom:4px">🎨 เลือกสีแอป</div><div class="hint" style="margin:0 0 12px">แตะสีที่ชอบ เปลี่ยนทันที เครื่องนี้จะจำไว้</div>'
     + THEMES.map(function(t){
         return '<button data-k="' + t.k + '" style="display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fff;font:inherit;font-size:16px;text-align:left;border:2px solid ' + (t.k === cur ? t.m : '#e2e9e7') + '">'
-          + '<span style="width:44px;height:28px;border-radius:8px;flex:none;background:linear-gradient(120deg,' + t.g1 + ',' + t.g2 + ')"></span><span style="flex:1">' + t.i + ' ' + t.n + '</span>' + (t.k === cur ? '<b style="color:' + t.m + '">✓</b>' : '') + '</button>';
+          + '<span style="width:44px;height:28px;border-radius:8px;flex:none;background:linear-gradient(120deg,' + (t.hg || (t.g1 + ',' + t.g2)) + ')"></span><span style="flex:1">' + t.i + ' ' + t.n + '</span>' + (t.k === cur ? '<b style="color:' + t.m + '">✓</b>' : '') + '</button>';
       }).join('') + '</div>';
   o.querySelectorAll('button[data-k]').forEach(function(b){ b.onclick = function(){ apply(b.dataset.k); o.remove(); }; });
   document.body.appendChild(o);
