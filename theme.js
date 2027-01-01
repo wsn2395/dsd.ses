@@ -2,13 +2,14 @@
    - โลโก้เดิม แค่เปลี่ยนสีตามธีม / ไอคอนหน้าจอมือถือไม่เปลี่ยน
    - สีที่มีความหมาย (เขียว=ตามแผน แดง=ช้า ส้ม=เตือน สีสไลด์ One Sheet) ไม่เปลี่ยนตามธีม */
 (function(){
-var THEMES = [
-  { k: 'green',  n: 'แดดจ้า (เดิม)', g1: '#00A86B', g2: '#1E88E5', m: '#00744B' },
-  { k: 'navy',   n: 'ฝนซา',     g1: '#1E5FBF', g2: '#0B2F6B', m: '#12448F' },
-  { k: 'sea',    n: 'ฟ้าใส',      g1: '#19B5C9', g2: '#0E6F9E', m: '#0B6C86' },
-  { k: 'purple', n: 'ฝนพรำ',            g1: '#8E63D9', g2: '#4A3AA8', m: '#5A3FB0' },
-  { k: 'gray',   n: 'พายุ',         g1: '#5B6B7A', g2: '#26323D', m: '#33424F' },
-  { k: 'mist',   n: 'เมฆหมอก',   g1: '#9AAFC4', g2: '#5F7891', m: '#4D6279' }
+var THEMES = [   // ชื่อธีมตามสภาพอากาศ (พี่ตั้ง 2 ม.ค. 70)
+  { k: 'green',  n: 'เขียวฟ้า (เดิม)', g1: '#00A86B', g2: '#1E88E5', m: '#00744B' },
+  { k: 'sun',    n: 'แดดจ้า',   g1: '#FFB300', g2: '#F4511E', m: '#D9480F' },
+  { k: 'clear',  n: 'ฟ้าใส',    g1: '#4FC3F7', g2: '#1E88E5', m: '#1272C4' },
+  { k: 'drizzle',n: 'ฝนพรำ',    g1: '#6FA3B5', g2: '#3E6B80', m: '#3A6478' },
+  { k: 'rain',   n: 'ฝนซา',     g1: '#2B5C9E', g2: '#0D2547', m: '#163D73' },
+  { k: 'mist',   n: 'เมฆหมอก',  g1: '#B8C4CE', g2: '#7D8B97', m: '#5F6E7B' },
+  { k: 'storm',  n: 'พายุ',     g1: '#5C5470', g2: '#1F1B2E', m: '#3B3450' }
 ];
 function mix(a, b, t){ var p = function(h, i){ return parseInt(h.substr(1 + i * 2, 2), 16); }; var o = '#'; for (var i = 0; i < 3; i++) { var v = Math.round(p(a, i) * (1 - t) + p(b, i) * t); o += ('0' + v.toString(16)).slice(-2); } return o; }
 var logo = document.querySelector('header .logo'), logo0 = logo ? logo.src : '';
