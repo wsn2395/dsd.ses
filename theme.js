@@ -10,11 +10,12 @@ var THEMES = [   // 8 สีคนละเฉดชัดเจน (พี่�
   { k: 'orange', n: 'ส้มอาทิตย์',      i: '☀️', g1: '#FF9A3C', g2: '#E8530C', m: '#D9480F', s2: '#FFF0E0', bg: '#FFF8F0', w: 'sun' },
   { k: 'gold',   n: 'ทองรวงข้าว',      i: '🌾', g1: '#F2B824', g2: '#B7791F', m: '#A8680A', s2: '#FFF6D8', bg: '#FFFBEF', w: 'sun' },
   { k: 'coffee', n: 'น้ำตาลกาแฟ',      i: '☕', g1: '#A1887F', g2: '#5D4037', m: '#6D4C41', s2: '#F3EBE7', bg: '#FAF6F4', w: 'mist' },
+  { k: 'unicorn', n: 'ชมพูฟ้ายูนิคอร์น', i: '🦄', g1: '#F48FB1', g2: '#7E8CE0', m: '#C2569A', s2: '#FBEAF3', bg: '#FDF5FA', w: 'unicorn' },
   { k: 'graphite',n: 'เทากราไฟต์',     i: '⛈', g1: '#607D8B', g2: '#263238', m: '#37474F', s2: '#E3E8EB', bg: '#F2F4F6', w: 'storm', ac: '#FFC107' }
 ];
 /* ภาพหัวหน้าเข้าแอปตามธีม: ใช้ภาพเดิม (ท่อ กรท. กำแพงคลอง) เปลี่ยนแค่ท้องฟ้า/แสง/ฝน → banner-<ธีม>.svg ; ฝนซา = ภาพเดิม */
 function decoCss(t){
-  var d = { sun: '☀', clear: '☁', drizzle: '💧', rain: '💧', mist: '〰', storm: '⚡' }[t.w] || '';
+  var d = { unicorn: '✦', sun: '☀', clear: '☁', drizzle: '💧', rain: '💧', mist: '〰', storm: '⚡' }[t.w] || '';
   var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><text x="20" y="50" font-size="26" opacity=".07">' + d + '</text><text x="100" y="130" font-size="20" opacity=".06">' + d + '</text></svg>';
   return 'body{background:' + t.bg + ' url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")!important}';
 }
