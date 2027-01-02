@@ -1,4 +1,4 @@
-/* 📍 จุดเสี่ยงน้ำท่วม (ตัวอย่าง 2 ม.ค. 70) — หน้าแอปล้วน ไม่ต้อง deploy หลังบ้าน
+/* 📍 จุดเสี่ยงน้ำท่วม (2 ม.ค. 70) — ข้อมูลอ่านผ่านหลังบ้าน getRisk เห็นเฉพาะคนล็อกอิน (ไม่มีพิกัดในรีโป)
    ชุดข้อมูล: R68 = จุดเสี่ยงน้ำท่วม ปี 68 (เล่มแผน 69 บท ค, 216 จุด) · T = จุดเสี่ยงน้ำหนุน (ชุด 737, 120 จุด) — คนละชุด ห้ามรวมยอด
    แต่ละแถว [เขต, ชื่อจุด, สถานะ, lat, lng] */
 (function(){
@@ -7,8 +7,11 @@ var DATA = null, cbs = [];
 function load(cb){
   if (DATA) return cb(DATA);
   cbs.push(cb); if (cbs.length > 1) return;
-  fetch('risk.json?v=1').then(function(r){ return r.json(); }).then(function(d){ DATA = d; cbs.splice(0).forEach(function(f){ f(d); }); })
-    .catch(function(){ cbs.splice(0).forEach(function(f){ f(null); }); });
+  var done = function(d){ if (d) DATA = d; cbs.splice(0).forEach(function(f){ f(d || null); }); };
+  try { var c = JSON.parse(localStorage.getItem('c_risk') || 'null'); if (c && c.R68) { DATA = c; } } catch(e){}
+  if (DATA) { var f0 = cbs.splice(0); f0.forEach(function(f){ f(DATA); }); }
+  // ข้อมูลอยู่ในชีตที่ไม่แชร์ อ่านผ่านหลังบ้าน getRisk (ต้องล็อกอิน) แล้วเก็บในเครื่องไว้เปิดครั้งหน้าเร็วขึ้น
+  call('getRisk', authArg(), function(d){ try { localStorage.setItem('c_risk', JSON.stringify(d)); } catch(e){} var was = !!DATA; DATA = d; if (!was) done(d); }, function(){ if (!DATA) done(null); });
 }
 function mapUrl(p){ return 'https://www.google.com/maps/search/?api=1&query=' + p[3] + ',' + p[4]; }
 function e(s){ return window.esc ? esc(s) : String(s); }

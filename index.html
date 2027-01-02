@@ -391,7 +391,7 @@
   <button id="btnSwitch" style="display:none" onclick="logout()">ออกจากระบบ</button>
 </header>
 <script src="theme.js?v=1"></script>
-<script src="risk.js?v=1"></script>
+<script src="risk.js?v=2"></script>
 <nav id="nav" class="nav" style="display:none"></nav>
 <main id="app"><div class="loading">กำลังโหลด…</div></main>
 <div class="toast" id="toast"></div>
@@ -401,7 +401,7 @@
 /* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
    จำลอง google.script.run ให้โค้ดเดิมใช้ต่อได้โดยไม่ต้องแก้ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzWT5mDP_uuUGUjuwKum8knbUcTgGRRAYnb-SQuKJKRWPUx3wQwITvBMcVq5806USb8-w/exec';
-var API_FUNCS = ['savePushToken', 'removePushToken', 'pushTest', 'getPhotos', 'savePhotoPick', 'deletePhoto', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin', 'buildOneSheet', 'oneSheetStatus', 'oneSheetHistory'];
+var API_FUNCS = ['getRisk', 'savePushToken', 'removePushToken', 'pushTest', 'getPhotos', 'savePhotoPick', 'deletePhoto', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin', 'buildOneSheet', 'oneSheetStatus', 'oneSheetHistory'];
 function apiRunner_(ok, fail){
   var r = {
     withSuccessHandler: function(f){ return apiRunner_(f, fail); },
