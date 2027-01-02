@@ -5,7 +5,7 @@
    ใช้ Firebase Cloud Messaging (Web Push) โปรเจกต์เดียวกับแอปธุรการ แยก service worker ตาม scope /dsd.ses/
    ค่า PUSH_CFG เป็นค่าสาธารณะของเว็บ (ไม่ใช่รหัสลับ) ถ้ายังเป็น null ปุ่มแจ้งเตือนจะไม่ขึ้น */
 (function(){
-var PUSH_CFG = null;   // { apiKey, authDomain, projectId, messagingSenderId, appId, vapidKey } ใส่ตอนตั้ง Firebase เสร็จ
+var PUSH_CFG = {apiKey: 'AIzaSyCbt0Z2un6ypvlfzrsAWsw_B25shZptvoI', authDomain: 'dsd-apps-notify.firebaseapp.com', projectId: 'dsd-apps-notify', messagingSenderId: '167102925259', appId: '1:167102925259:web:b351fb36a27d5738b68e4e', vapidKey: 'BK0gW3Bi0uyRzlZman-xCrN48_PRwy_X_-Tvv5pTPZsJxuv8xQIbcWphNEGueM6tx0MFC1VECaLD1MnHcaDsrGY'};   // Firebase dsd-apps-notify (ค่าสาธารณะของเว็บ ใช้ร่วมกับแอปธุรการ)
 var FB_VER = '10.12.2';   // รุ่นเดียวกับแอปธุรการ
 window.PUSH_CFG = PUSH_CFG;
 
