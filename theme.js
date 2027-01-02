@@ -4,11 +4,11 @@
 (function(){
 var THEMES = [   // 8 สีคนละเฉดชัดเจน (พี่ให้ตั้งชื่อเอง 2 ม.ค. 70) ภาพหัวแอป = ภาพเดิม เปลี่ยนบรรยากาศ (w)
   { k: 'green',  n: 'เขียวกองท่อ (เดิม)', i: '💧', g1: '#00A86B', g2: '#1E88E5', m: '#00744B' },
-  { k: 'sky',    n: 'ฟ้าคราม',        i: '🌤', g1: '#29B6F6', g2: '#0277BD', m: '#0277BD', s2: '#E1F5FE', bg: '#EEF8FD', w: 'clear' },
+  { k: 'sky',    n: 'ฟ้าคราม',        i: '🌤', g1: '#29B6F6', g2: '#0277BD', m: '#0277BD', s2: '#E1F5FE', bg: '#EEF8FD', w: 'clear', soft: 1 },
   { k: 'navy',   n: 'น้ำเงินกรมท่า',   i: '🌧', g1: '#3F5FA8', g2: '#13275A', m: '#1B3672', s2: '#DCE4F5', bg: '#F0F3FA', w: 'rain' },
-  { k: 'violet', n: 'ม่วงอัญชัน',      i: '🌦', g1: '#9C6ADE', g2: '#5B2DA8', m: '#6534B8', s2: '#EDE4FA', bg: '#F7F3FD', w: 'drizzle' },
-  { k: 'orange', n: 'ส้มอาทิตย์',      i: '☀️', g1: '#FF9A3C', g2: '#E8530C', m: '#D9480F', s2: '#FFF0E0', bg: '#FFF8F0', w: 'sun' },
-  { k: 'gold',   n: 'ทองรวงข้าว',      i: '🌾', g1: '#F2B824', g2: '#B7791F', m: '#A8680A', s2: '#FFF6D8', bg: '#FFFBEF', w: 'sun' },
+  { k: 'violet', n: 'ม่วงอัญชัน',      i: '🌦', g1: '#9C6ADE', g2: '#5B2DA8', m: '#6534B8', s2: '#EDE4FA', bg: '#F7F3FD', w: 'drizzle', soft: 1 },
+  { k: 'orange', n: 'ส้มอาทิตย์',      i: '☀️', g1: '#FF9A3C', g2: '#E8530C', m: '#D9480F', s2: '#FFF0E0', bg: '#FFF8F0', w: 'sun', soft: 1 },
+  { k: 'gold',   n: 'ทองรวงข้าว',      i: '🌾', g1: '#F2B824', g2: '#B7791F', m: '#A8680A', s2: '#FFF6D8', bg: '#FFFBEF', w: 'sun', soft: 1 },
   { k: 'coffee', n: 'น้ำตาลกาแฟ',      i: '☕', g1: '#A1887F', g2: '#5D4037', m: '#6D4C41', s2: '#F3EBE7', bg: '#FAF6F4', w: 'mist' },
   { k: 'unicorn', n: 'ชมพูฟ้ายูนิคอร์น', i: '🦄', g1: '#FFB0D6', g2: '#A8D4FF', m: '#7A3FA8', hg: '#F7A6CF 0%,#D2B4F5 50%,#9CCBF7 100%', light: 1, s2: '#F1E2FB', bg: '#FAF3FD', w: 'unicorn' },
   { k: 'graphite',n: 'เทากราไฟต์',     i: '⛈', g1: '#607D8B', g2: '#263238', m: '#37474F', s2: '#E3E8EB', bg: '#F2F4F6', w: 'storm', ac: '#FFC107' }
@@ -49,7 +49,8 @@ function apply(k){
         + '.primary{background:linear-gradient(120deg,#FFB0D6,#C9B8F7 55%,#A8D4FF)!important;color:#3B1C5A!important}' : '')
       + '.inst-tile{border-color:' + m + '!important}.chip.st{color:' + t.g2 + '!important}'
       + decoCss(t) + (t.ac ? '.nav button.on{box-shadow:0 0 0 2px ' + t.ac + '}' : '')
-      + '.bnr{background:' + t.s2 + '!important}';
+      + '.bnr{background:' + t.s2 + '!important}'
+      + (t.soft ? '.bnr-t{background:linear-gradient(90deg,' + t.m + 'B3,' + t.m + '4D 45%,transparent 64%)!important;text-shadow:0 1px 4px rgba(0,0,0,.35)}' : '');
   }
   if (logo) logo.src = logoFor(t);
   window.THEME_NOW = t; setBanner();
