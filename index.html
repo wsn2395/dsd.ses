@@ -391,6 +391,7 @@
   <button id="btnSwitch" style="display:none" onclick="logout()">ออกจากระบบ</button>
 </header>
 <script src="theme.js?v=1"></script>
+<script src="risk.js?v=2"></script>
 <nav id="nav" class="nav" style="display:none"></nav>
 <main id="app"><div class="loading">กำลังโหลด…</div></main>
 <div class="toast" id="toast"></div>
@@ -400,7 +401,7 @@
 /* เชื่อมหน้าเว็บนี้ (GitHub Pages) กับ Apps Script เดิม
    จำลอง google.script.run ให้โค้ดเดิมใช้ต่อได้โดยไม่ต้องแก้ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzWT5mDP_uuUGUjuwKum8knbUcTgGRRAYnb-SQuKJKRWPUx3wQwITvBMcVq5806USb8-w/exec';
-var API_FUNCS = ['savePushToken', 'removePushToken', 'pushTest', 'getPhotos', 'savePhotoPick', 'deletePhoto', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin', 'buildOneSheet', 'oneSheetStatus', 'oneSheetHistory'];
+var API_FUNCS = ['getRisk', 'savePushToken', 'removePushToken', 'pushTest', 'getPhotos', 'savePhotoPick', 'deletePhoto', 'getUsage', 'uploadFile', 'listFiles', 'getPeople', 'login', 'getProjects', 'saveProject', 'uploadPhoto', 'clearPhotos', 'getTab', 'saveTabRow', 'deleteTabRow', 'getMeetings', 'addMeeting', 'getBudgetDb', 'getOverview', 'searchProjects', 'getDash', 'saveTruck', 'changePin', 'buildOneSheet', 'oneSheetStatus', 'oneSheetHistory'];
 function apiRunner_(ok, fail){
   var r = {
     withSuccessHandler: function(f){ return apiRunner_(f, fail); },
@@ -1383,6 +1384,7 @@ function renderOverview(o){
       if (!t.dash && DASH_BOOKS[k]) { var tt = DASH_TITLES[k]; t.title = tt[0]; t.icon = tt[1]; t.error = null; h += '<div id="dbt_' + k + '">' + dbSoon(t.icon, t.title).replace('coming soon...', 'กำลังโหลด…') + '</div>'; later.push(t); return; }
       h += dashTile(t);
     });
+    if (window.riskTile) h += riskTile();   // 📍 จุดเสี่ยงน้ำท่วม (risk.js)
     (o.tabs || []).forEach(function(t){
       if (order.indexOf(t.key) >= 0) return;
       if (DASH_TITLES[t.key]) { t.title = DASH_TITLES[t.key][0]; t.icon = DASH_TITLES[t.key][1]; }
